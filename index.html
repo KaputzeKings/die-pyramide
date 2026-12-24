@@ -1127,7 +1127,7 @@
 
     function createDefaultState() {
       return {
-        role: "host", // "host" | "player"
+        role: "player", // Default for all visitors: Code eingeben; Host clicks "Lobby hosten" or opens ?host=1
         analogMode: false, // false = Handy-Modus (Standard), true = Analoger 1-Gerät-Modus
         screen: "setup", // host: setup | board | pre_round | playing | round_summary | final_setup | final_playing | final_summary
         theme: "dark",
@@ -1917,8 +1917,8 @@
 
       const btnRole = document.getElementById("btn-switch-role");
       btnRole.innerHTML = state.role === "host"
-        ? `${ICONS.phone}<span class="btn-label-opt">Als Spieler beitreten</span>`
-        : `${ICONS.tv}<span class="btn-label-opt">iPad-Leitung</span>`;
+        ? `${ICONS.phone}<span class="btn-label-opt">Spieler-Ansicht</span>`
+        : `${ICONS.tv}<span class="btn-label-opt">Lobby hosten</span>`;
 
       const btnSnow = document.getElementById("btn-snow");
       btnSnow.innerHTML = `${ICONS.snowflake}<span class="btn-label-opt">Schnee</span>`;
@@ -2055,15 +2055,14 @@
       mainView.innerHTML = `
         ${!isAnalog ? `
           <section class="room-banner">
-            <div style="flex:1 1 320px; min-width:0;">
+            <div style="flex:1 1 340px; min-width:0;">
               <div class="meta-tag warn" style="margin-bottom:8px;">${ICONS.phone} Handy-Modus · Raum bereit</div>
-              <h1 style="margin:0 0 6px; font-size:1.3rem; font-weight:500;">Mit dem Handy beitreten</h1>
-              <div class="secondary" style="margin-bottom:10px;">Diesen Link am Handy öffnen und den 4-stelligen Raum-Code eingeben:</div>
+              <h1 style="margin:0 0 6px; font-size:1.35rem; font-weight:500;">Mit dem Handy beitreten</h1>
+              <div class="secondary" style="margin-bottom:10px;">Alle Spieler öffnen diese Adresse am Handy und geben den Code ein:</div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="mono-num" style="padding:8px 12px; border-radius:var(--r-ctrl); background:var(--bg-deep); border:1px solid var(--hairline-strong); color:var(--text); font-size:0.95rem; word-break:break-all;">${esc(shortUrl)}</span>
+                <span class="mono-num" style="padding:10px 14px; border-radius:var(--r-ctrl); background:var(--bg-deep); border:1px solid var(--accent-border); color:var(--text); font-size:clamp(0.95rem, 2.2vw, 1.18rem); font-weight:500; word-break:break-all;">${esc(shortUrl)}/</span>
                 <button id="btn-copy-join" class="btn btn-secondary btn-sm" type="button">Link kopieren</button>
               </div>
-              <div class="muted mono-num" style="margin-top:6px; font-size:0.78rem;">Direktlink mit Code: ${esc(directUrl)}</div>
             </div>
             <div style="text-align:center;">
               <div class="muted" style="margin-bottom:4px;">Raum-Code</div>
@@ -2139,7 +2138,7 @@
       if (copyJoinBtn) {
         copyJoinBtn.addEventListener("click", async () => {
           try {
-            await navigator.clipboard.writeText(directUrl);
+            await navigator.clipboard.writeText(shortUrl + "/");
             copyJoinBtn.textContent = "Kopiert";
             setTimeout(() => { copyJoinBtn.textContent = "Link kopieren"; }, 1800);
           } catch (e) {}
@@ -2286,6 +2285,7 @@
       if (board.filter(c => !c.played).length === 0) dealBoard(team.level);
       const currentBoard = state.boards[team.level];
 
+      const { shortUrl } = getJoinLinks(HostNet.roomCode || "");
       const makeTile = (cat, slotIdx) => {
         const isTop = slotIdx === 0;
         const isMid = slotIdx === 1 || slotIdx === 2;
@@ -2308,7 +2308,7 @@
               <span class="status-dot" style="background:${team.color}"></span>
               ${esc(team.name)}
               <span class="meta-tag"><span class="status-dot" style="background:${levelDotColor(team.level)}"></span>${levelLabel(team.level)}-Pyramide</span>
-              <span class="meta-tag mono-num">Code ${HostNet.roomCode || "----"}</span>
+              <span class="meta-tag mono-num">${esc(shortUrl)}/ · Code ${HostNet.roomCode || "----"}</span>
             </h2>
             <div class="turn-roles">
               <span>Erklärer: <strong style="font-weight:500;color:var(--text);">${esc(roles.explainerName)}</strong> ${roles.explainerClientId ? "(Handy verbunden)" : "(ohne Handy)"}</span>
@@ -3000,7 +3000,7 @@
       const rd = playerSession.roomData;
       const hs = rd?.hostState;
 
-      // Step 1: Enter Room Code (Fullscreen)
+      // Step 1: Enter Room Code (Fullscreen - Default Landing Page for all guests!)
       if (playerSession.step === "code" || !rd) {
         mainView.innerHTML = `
           <div class="player-canvas">
@@ -3012,7 +3012,10 @@
               </div>
               <input id="p-code-input" class="input-field player-input-big mono-num" inputmode="numeric" maxlength="5" placeholder="4829" value="${esc(playerSession.roomCode)}" style="font-size:1.85rem; letter-spacing:0.18em; text-align:center;" />
               ${playerSession.error ? `<div class="meta-tag err">${ICONS.x} ${esc(playerSession.error)}</div>` : ""}
-              <button id="btn-p-code" class="btn btn-primary btn-block player-cta-big" type="button">Weiter ${ICONS.arrowRight}</button>
+              <button id="btn-p-code" class="btn btn-primary btn-block player-cta-big" type="button">Beitreten ${ICONS.arrowRight}</button>
+              <div style="margin-top:12px; padding-top:14px; border-top:1px solid var(--hairline); display:flex; justify-content:center;">
+                <button id="btn-host-lobby" class="btn btn-secondary btn-sm" type="button">${ICONS.tv} Lobby hosten (iPad)</button>
+              </div>
             </div>
           </div>
         `;
@@ -3030,6 +3033,12 @@
         };
         document.getElementById("btn-p-code").addEventListener("click", submitCode);
         inp.addEventListener("keydown", e => { if (e.key === "Enter") submitCode(); });
+        document.getElementById("btn-host-lobby").addEventListener("click", async () => {
+          state.role = "host";
+          try { history.replaceState(null, "", "?host=1"); } catch (e) {}
+          await HostNet.ensureRoom();
+          render();
+        });
         return;
       }
 
@@ -3444,8 +3453,10 @@
       if (state.role === "host") {
         stopTimer();
         state.role = "player";
+        try { history.replaceState(null, "", location.pathname); } catch (e) {}
       } else {
         state.role = "host";
+        try { history.replaceState(null, "", "?host=1"); } catch (e) {}
         await HostNet.ensureRoom();
       }
       render();
@@ -3472,11 +3483,13 @@
       else if (key === "p") { e.preventDefault(); document.getElementById(state.screen === "playing" ? "btn-pause" : "btn-final-pause")?.click(); }
     });
 
-    // Boot
+    // Boot: EVERYONE starts on Code-Eingabe unless ?host=1 is set
     (async function boot() {
       const params = new URLSearchParams(location.search);
       const urlRoom = (params.get("room") || "").replace(/\D/g, "");
-      if (urlRoom || params.has("join") || (window.innerWidth < 700 && !params.has("host"))) {
+      if (params.has("host")) {
+        state.role = "host";
+      } else {
         state.role = "player";
         if (urlRoom) playerSession.roomCode = urlRoom;
       }
