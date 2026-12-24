@@ -402,8 +402,9 @@
     }
 
     .score-pill-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .score-team-name { font-weight: 500; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
-    .score-points { font-size: 1.75rem; font-weight: 500; font-family: var(--font-mono); font-variant-numeric: tabular-nums; line-height: 1.1; margin-top: 2px; }
+    .score-team-name { font-weight: 500; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+    .score-mid { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+    .score-points { font-size: 1.75rem; font-weight: 500; font-family: var(--font-mono); font-variant-numeric: tabular-nums; line-height: 1.1; }
     .score-meta { font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
     /* Turn Banner */
@@ -422,17 +423,40 @@
     .turn-info h2 { margin: 0 0 4px; font-size: 1.12rem; font-weight: 500; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .turn-roles { font-size: 0.92rem; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    /* Pyramid Board (supports 3, 4 or 5 rows dynamically) */
-    .pyramid-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 4px; }
-    .pyramid-row { display: flex; justify-content: center; gap: 10px; width: 100%; }
-    .pyramid-row-1 { max-width: 300px; }
-    .pyramid-row-2 { max-width: 580px; }
-    .pyramid-row-3 { max-width: 840px; }
-    .pyramid-row-4 { max-width: 1020px; }
-    .pyramid-row-5 { max-width: 1140px; }
+    /* Pyramid Board (supports 3, 4 or 5 rows dynamically with equal brick widths) */
+    .pyramid-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+    .pyramid-wrap {
+      --pyr-gap: 10px;
+      --pyr-rows: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--pyr-gap);
+      padding: 6px 0 4px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .pyramid-wrap[data-rows="3"] { max-width: 860px; }
+    .pyramid-wrap[data-rows="4"] { max-width: 960px; }
+    .pyramid-wrap[data-rows="5"] { max-width: 100%; }
+
+    .pyramid-row {
+      display: grid;
+      grid-template-columns: repeat(var(--row-cols, 1), minmax(0, 1fr));
+      gap: var(--pyr-gap);
+      width: calc((100% - (var(--pyr-rows) - 1) * var(--pyr-gap)) * var(--row-cols, 1) / var(--pyr-rows) + (var(--row-cols, 1) - 1) * var(--pyr-gap));
+      max-width: 100%;
+    }
+    .pyramid-row-1 { --row-cols: 1; }
+    .pyramid-row-2 { --row-cols: 2; }
+    .pyramid-row-3 { --row-cols: 3; }
+    .pyramid-row-4 { --row-cols: 4; }
+    .pyramid-row-5 { --row-cols: 5; }
 
     .pyramid-tile {
-      flex: 1 1 0;
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
       min-height: 92px;
       padding: 12px 10px;
       border-radius: var(--r-card);
@@ -454,24 +478,26 @@
     .pyramid-tile.top-tile:not(:disabled):hover { background: var(--surface-raised); }
     .pyramid-tile.played { opacity: 0.45; border-color: var(--hairline); background: var(--bg-deep); box-shadow: none; cursor: default; }
 
-    .tile-level { font-size: 0.74rem; font-weight: 500; color: var(--accent); display: inline-flex; align-items: center; gap: 4px; }
-    .tile-title { font-size: clamp(0.84rem, 1.9vw, 1.04rem); font-weight: 500; line-height: 1.22; color: var(--text); word-break: break-word; }
-    .tile-status { font-size: 0.74rem; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-muted); }
+    .tile-level { font-size: 0.7rem; font-weight: 500; color: var(--accent); display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
+    .tile-title { font-size: clamp(0.8rem, 1.45vw, 0.98rem); font-weight: 500; line-height: 1.22; color: var(--text); overflow-wrap: anywhere; hyphens: auto; max-width: 100%; }
+    .tile-status { font-size: 0.72rem; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-muted); }
 
-    @media (max-width: 600px) {
-      .pyramid-row { gap: 6px; }
-      .pyramid-tile { min-height: 76px; padding: 8px 5px; }
+    .pyramid-wrap.compact-tiles { --pyr-gap: 8px; }
+    .pyramid-wrap.compact-tiles .pyramid-tile { min-height: 78px; padding: 10px 8px; gap: 4px; }
+    .pyramid-wrap.compact-tiles .tile-level { font-size: 0.66rem; }
+    .pyramid-wrap.compact-tiles .tile-title { font-size: clamp(0.76rem, 1.25vw, 0.92rem); }
+
+    @media (max-width: 640px) {
+      .pyramid-wrap { --pyr-gap: 6px; }
+      .pyramid-wrap.compact-tiles { min-width: 560px; }
+      .pyramid-tile { min-height: 74px; padding: 8px 6px; }
       .pyramid-wrap.compact-tiles .tile-title { font-size: 0.76rem; }
       .pyramid-wrap.compact-tiles .tile-level { display: none; }
     }
 
     @media (min-width: 1024px) {
-      .pyramid-row-1 { max-width: 340px; }
-      .pyramid-row-2 { max-width: 640px; }
-      .pyramid-row-3 { max-width: 900px; }
-      .pyramid-row-4 { max-width: 1060px; }
-      .pyramid-row-5 { max-width: 1140px; }
-      .pyramid-tile { min-height: 108px; padding: 14px 12px; }
+      .pyramid-tile { min-height: 104px; padding: 14px 12px; }
+      .pyramid-wrap.compact-tiles .pyramid-tile { min-height: 86px; padding: 10px 10px; }
     }
 
     /* Active Stage & Live Animations */
@@ -1209,18 +1235,24 @@
       } catch (e) {}
     }
 
-    // Helper to load PeerJS lazily ONLY when no /api server is available (e.g., static GitHub Pages)
+    // Helper to load PeerJS lazily ONLY when no /api server is available (with fallback CDN)
     let peerJsPromise = null;
     function loadPeerJs() {
       if (window.Peer) return Promise.resolve(true);
       if (peerJsPromise) return peerJsPromise;
-      peerJsPromise = new Promise(resolve => {
+      const loadScript = src => new Promise(res => {
         const s = document.createElement("script");
-        s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
-        s.onload = () => resolve(!!window.Peer);
-        s.onerror = () => resolve(false);
+        s.src = src;
+        s.onload = () => res(!!window.Peer);
+        s.onerror = () => res(false);
         document.head.appendChild(s);
       });
+      peerJsPromise = loadScript("https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js")
+        .then(ok => ok ? true : loadScript("https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"))
+        .then(ok => {
+          if (!ok) peerJsPromise = null;
+          return ok;
+        });
       return peerJsPromise;
     }
 
@@ -1300,7 +1332,11 @@
           } catch (e) {}
         }
         // Static-host fallback: PeerJS WebRTC room (works on GitHub Pages / Netlify without Node backend)
-        this.roomCode = String(1000 + Math.floor(Math.random() * 9000));
+        let savedCode = "";
+        try { savedCode = sessionStorage.getItem("pyramide_host_room") || ""; } catch (e) {}
+        this.roomCode = /^\d{4}$/.test(savedCode) ? savedCode : String(1000 + Math.floor(Math.random() * 9000));
+        try { sessionStorage.setItem("pyramide_host_room", this.roomCode); } catch (e) {}
+        render();
         await this.initPeerHost();
         render();
       },
@@ -1309,6 +1345,7 @@
         this.peerReady = false;
         const ok = await loadPeerJs();
         if (!ok || !window.Peer) return;
+        if (this.keepAliveTimer) { clearInterval(this.keepAliveTimer); this.keepAliveTimer = null; }
         if (this.peer) { try { this.peer.destroy(); } catch (e) {} }
         this.peerConns.clear();
         this.peerPlayers.clear();
@@ -1317,6 +1354,7 @@
           this.peer = peer;
           peer.on("open", () => {
             this.peerReady = true;
+            try { sessionStorage.setItem("pyramide_host_room", this.roomCode); } catch (e) {}
             if (state.screen === "setup") render();
           });
           peer.on("disconnected", () => {
@@ -1325,9 +1363,15 @@
           peer.on("error", err => {
             if (err && err.type === "unavailable-id" && attempt < 6) {
               this.roomCode = String(1000 + Math.floor(Math.random() * 9000));
+              try { sessionStorage.setItem("pyramide_host_room", this.roomCode); } catch (e) {}
               this.initPeerHost(attempt + 1);
             }
           });
+          this.keepAliveTimer = setInterval(() => {
+            if (this.peer && !this.peer.destroyed && this.peer.disconnected) {
+              try { this.peer.reconnect(); } catch (e) {}
+            }
+          }, 20000);
           peer.on("connection", conn => {
             conn.on("data", msg => {
               if (!msg || msg.type !== "join" || !msg.clientId) return;
@@ -1425,9 +1469,14 @@
             });
           } catch (e) {}
         }
+        if (this.keepAliveTimer) { clearInterval(this.keepAliveTimer); this.keepAliveTimer = null; }
         if (this.peer) {
           for (const conn of this.peerConns.values()) {
-            try { if (conn.open) conn.send({ type: "closed" }); conn.close(); } catch (e) {}
+            try { if (conn.open) conn.send({ type: "closed" }); } catch (e) {}
+          }
+          await new Promise(r => setTimeout(r, 90));
+          for (const conn of this.peerConns.values()) {
+            try { conn.close(); } catch (e) {}
           }
           this.peerConns.clear();
           this.peerPlayers.clear();
@@ -1706,7 +1755,7 @@
           return false;
         }
       },
-      async joinViaPeer() {
+      async joinViaPeer(attempt = 0) {
         const ok = await loadPeerJs();
         if (!ok || !window.Peer) {
           playerSession.error = "Keine Verbindung zum Raum-Dienst möglich.";
@@ -1730,16 +1779,21 @@
         }
         return new Promise(resolve => {
           let settled = false;
+          let explicitlyClosed = false;
           const finish = (val) => { if (!settled) { settled = true; resolve(val); } };
           try {
             if (this.peer) { try { this.peer.destroy(); } catch (e) {} }
             const peer = new window.Peer({ config: HostNet.iceConfig });
             this.peer = peer;
             const timer = setTimeout(() => {
+              if (attempt < 1 && playerSession.roomCode) {
+                finish(this.joinViaPeer(attempt + 1));
+                return;
+              }
               playerSession.error = "Raum-Code nicht erreichbar. Prüfe den Code auf dem iPad.";
               render();
               finish(false);
-            }, 9000);
+            }, 7000);
             peer.on("open", () => {
               const conn = peer.connect("pyramide-weihnachten-" + playerSession.roomCode, { reliable: true });
               this.conn = conn;
@@ -1749,6 +1803,7 @@
               conn.on("data", msg => {
                 if (!msg) return;
                 if (msg.type === "closed") {
+                  explicitlyClosed = true;
                   clearTimeout(timer);
                   this.resetToJoin("Der Raum wurde geschlossen. Bitte neuen Code eingeben.");
                   finish(false);
@@ -1762,11 +1817,21 @@
                 }
               });
               conn.on("close", () => {
-                this.resetToJoin("Verbindung zum Raum beendet. Bitte neuen Code eingeben.");
+                if (explicitlyClosed || playerSession.step === "code") return;
+                // Reconnect silently if phone screen briefly locked on Wi-Fi
+                setTimeout(() => {
+                  if (!explicitlyClosed && state.role === "player" && playerSession.step !== "code" && playerSession.roomCode) {
+                    this.joinViaPeer(0);
+                  }
+                }, 1200);
               });
             });
-            peer.on("error", () => {
+            peer.on("error", err => {
               clearTimeout(timer);
+              if (err && err.type === "peer-unavailable" && attempt < 2 && playerSession.roomCode) {
+                setTimeout(() => finish(this.joinViaPeer(attempt + 1)), 1200);
+                return;
+              }
               playerSession.error = "Raum-Code nicht gefunden.";
               render();
               finish(false);
@@ -2153,7 +2218,7 @@
         ${!isAnalog ? `
           <section class="room-banner">
             <div style="flex:1 1 340px; min-width:0;">
-              <div class="meta-tag warn" style="margin-bottom:8px;">${ICONS.phone} Handy-Modus · Raum bereit</div>
+              <div class="meta-tag ${HostNet.hasServer || HostNet.peerReady ? "ok" : "warn"}" style="margin-bottom:8px;">${ICONS.phone} ${HostNet.hasServer || HostNet.peerReady ? "Handy-Modus · Raum bereit" : "Handy-Modus · Verbinde Raum…"}</div>
               <h1 style="margin:0 0 6px; font-size:1.35rem; font-weight:500;">Mit dem Handy beitreten</h1>
               <div class="secondary" style="margin-bottom:10px;">Alle Spieler öffnen diese Adresse am Handy und geben den Code ein:</div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -2389,9 +2454,11 @@
               <div class="score-pill ${active ? "active" : ""}">
                 <div class="score-pill-top">
                   <span class="score-team-name"><span class="status-dot" style="background:${t.color}"></span>${esc(t.name)}</span>
+                </div>
+                <div class="score-mid">
+                  <div class="score-points">${t.score}</div>
                   <span class="meta-tag"><span class="status-dot" style="background:${levelDotColor(t.level)}"></span>${levelLabel(t.level)}</span>
                 </div>
-                <div class="score-points">${t.score}</div>
                 <div class="score-meta">
                   <span class="mono-num">${t.turns} ${t.turns === 1 ? "Runde" : "Runden"}</span>
                   ${active
@@ -2439,7 +2506,7 @@
           rowTiles.push(makeTile(currentBoard[tileCursor], tileCursor, rowIdx, bal.rowCounts.length));
           tileCursor++;
         }
-        return `<div class="pyramid-row pyramid-row-${count}">${rowTiles.join("")}</div>`;
+        return `<div class="pyramid-row pyramid-row-${count}" style="--row-cols:${count};">${rowTiles.join("")}</div>`;
       }).join("");
 
       mainView.innerHTML = `
@@ -2470,8 +2537,10 @@
             <h2 class="section-title">Pyramiden-Feld wählen (${bal.totalFields} Felder)</h2>
             <span class="muted">Unten leicht, oben schwer · ${bal.termsPerCat} Begriffe in ${bal.effectiveSeconds} Sek · geheim für ${esc(roles.explainerName)}</span>
           </div>
-          <div class="pyramid-wrap ${bal.totalFields >= 10 ? "compact-tiles" : ""}">
-            ${pyramidRowsHtml}
+          <div class="pyramid-scroll">
+            <div class="pyramid-wrap ${bal.totalFields >= 10 ? "compact-tiles" : ""}" data-rows="${bal.rowCounts.length}" style="--pyr-rows:${bal.rowCounts.length};">
+              ${pyramidRowsHtml}
+            </div>
           </div>
         </section>
 
@@ -3624,6 +3693,20 @@
       else if (key === "arrowright" || key === "s") { e.preventDefault(); document.getElementById(state.screen === "playing" ? "btn-skip" : "btn-final-skip")?.click(); }
       else if (key === "x") { e.preventDefault(); document.getElementById(state.screen === "playing" ? "btn-taboo" : "btn-final-taboo")?.click(); }
       else if (key === "p") { e.preventDefault(); document.getElementById(state.screen === "playing" ? "btn-pause" : "btn-final-pause")?.click(); }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      if (state.role === "host" && !HostNet.hasServer) {
+        if (HostNet.peer && !HostNet.peer.destroyed && HostNet.peer.disconnected) {
+          try { HostNet.peer.reconnect(); } catch (e) {}
+        }
+        HostNet.pushState();
+      } else if (state.role === "player" && !HostNet.hasServer && playerSession.step !== "code" && playerSession.roomCode) {
+        if (!PlayerNet.conn || !PlayerNet.conn.open) {
+          PlayerNet.joinViaPeer(0);
+        }
+      }
     });
 
     // Boot: EVERYONE starts on Code-Eingabe unless ?host=1 is set
