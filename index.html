@@ -422,17 +422,19 @@
     .turn-info h2 { margin: 0 0 4px; font-size: 1.12rem; font-weight: 500; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .turn-roles { font-size: 0.92rem; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    /* Pyramid Board */
-    .pyramid-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 0 4px; }
-    .pyramid-row { display: flex; justify-content: center; gap: 12px; width: 100%; }
-    .pyramid-row-1 { max-width: 340px; }
-    .pyramid-row-2 { max-width: 680px; }
-    .pyramid-row-3 { max-width: 1020px; }
+    /* Pyramid Board (supports 3, 4 or 5 rows dynamically) */
+    .pyramid-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 4px; }
+    .pyramid-row { display: flex; justify-content: center; gap: 10px; width: 100%; }
+    .pyramid-row-1 { max-width: 300px; }
+    .pyramid-row-2 { max-width: 580px; }
+    .pyramid-row-3 { max-width: 840px; }
+    .pyramid-row-4 { max-width: 1020px; }
+    .pyramid-row-5 { max-width: 1140px; }
 
     .pyramid-tile {
       flex: 1 1 0;
-      min-height: 104px;
-      padding: 16px 12px;
+      min-height: 92px;
+      padding: 12px 10px;
       border-radius: var(--r-card);
       background: var(--surface-raised);
       border: 1px solid var(--hairline-strong);
@@ -442,7 +444,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 8px;
+      gap: 6px;
       transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
     }
 
@@ -452,20 +454,24 @@
     .pyramid-tile.top-tile:not(:disabled):hover { background: var(--surface-raised); }
     .pyramid-tile.played { opacity: 0.45; border-color: var(--hairline); background: var(--bg-deep); box-shadow: none; cursor: default; }
 
-    .tile-level { font-size: 0.78rem; font-weight: 500; color: var(--accent); display: inline-flex; align-items: center; gap: 4px; }
-    .tile-title { font-size: clamp(0.94rem, 2.1vw, 1.08rem); font-weight: 500; line-height: 1.25; color: var(--text); }
-    .tile-status { font-size: 0.78rem; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-muted); }
+    .tile-level { font-size: 0.74rem; font-weight: 500; color: var(--accent); display: inline-flex; align-items: center; gap: 4px; }
+    .tile-title { font-size: clamp(0.84rem, 1.9vw, 1.04rem); font-weight: 500; line-height: 1.22; color: var(--text); word-break: break-word; }
+    .tile-status { font-size: 0.74rem; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-muted); }
 
     @media (max-width: 600px) {
-      .pyramid-row { gap: 8px; }
-      .pyramid-tile { min-height: 88px; padding: 12px 8px; }
+      .pyramid-row { gap: 6px; }
+      .pyramid-tile { min-height: 76px; padding: 8px 5px; }
+      .pyramid-wrap.compact-tiles .tile-title { font-size: 0.76rem; }
+      .pyramid-wrap.compact-tiles .tile-level { display: none; }
     }
 
     @media (min-width: 1024px) {
-      .pyramid-row-1 { max-width: 380px; }
-      .pyramid-row-2 { max-width: 740px; }
-      .pyramid-row-3 { max-width: 1100px; }
-      .pyramid-tile { min-height: 128px; padding: 20px 16px; }
+      .pyramid-row-1 { max-width: 340px; }
+      .pyramid-row-2 { max-width: 640px; }
+      .pyramid-row-3 { max-width: 900px; }
+      .pyramid-row-4 { max-width: 1060px; }
+      .pyramid-row-5 { max-width: 1140px; }
+      .pyramid-tile { min-height: 108px; padding: 14px 12px; }
     }
 
     /* Active Stage & Live Animations */
@@ -893,54 +899,54 @@
     };
 
     // =========================================================================
-    // 1. INTEGRATED QUESTION BANK (Tiered 1=Basis, 2=Mitte, 3=Spitze)
+    // 1. INTEGRATED QUESTION BANK (12 Terms per Category for Scaled Play)
     // =========================================================================
     const BUILTIN_VORRUNDE_ADULT = [
-      { id: "a1", tier: 1, title: "Küche & Kulinarik", terms: ["Schneebesen", "Knoblauchpresse", "Sauerteig", "Röstzwiebeln", "Pellkartoffeln", "Backpapier", "Kräuterbutter"] },
-      { id: "a2", tier: 2, title: "Rund um die Welt", terms: ["Eiffelturm", "Kompass", "Zeitzone", "Reisepass", "Äquator", "Fjord", "Sahara"] },
-      { id: "a3", tier: 1, title: "Weihnachten & Winter", terms: ["Adventskranz", "Spekulatius", "Glühwein", "Mistelzweig", "Schlittschuh", "Räuchermann", "Christstollen"] },
-      { id: "a4", tier: 2, title: "Technik & Erfindungen", terms: ["Glühbirne", "WLAN-Router", "Mikroskop", "Staubsauger", "Powerbank", "Thermostat", "Fernbedienung"] },
-      { id: "a5", tier: 2, title: "Natur & Tierwelt", terms: ["Zugvogel", "Chamäleon", "Ebbe und Flut", "Korallenriff", "Biberdamm", "Nektar", "Bernstein"] },
-      { id: "a6", tier: 3, title: "Körper & Gesundheit", terms: ["Schlüsselbein", "Pulsschlag", "Fieberthermometer", "Muskelkater", "Sehnerv", "Pflaster", "Trommelfell"] },
-      { id: "a7", tier: 2, title: "Film, Bühne & Musik", terms: ["Scheinwerfer", "Drehbuch", "Dirigent", "Filmmusik", "Ohrwurm", "Vorhang", "Stuntman"] },
-      { id: "a8", tier: 2, title: "Berufe & Handwerk", terms: ["Schornsteinfeger", "Goldschmied", "Steuerberater", "Zimmermann", "Apotheker", "Lokführer", "Journalist"] },
-      { id: "a9", tier: 1, title: "Sport & Spiel", terms: ["Elfmeter", "Schachmatt", "Staffellauf", "Zielgerade", "Tischtennis", "Schiedsrichter", "Heimvorteil"] },
-      { id: "a10", tier: 3, title: "Geschichte & Antike", terms: ["Ritterrüstung", "Buchdruck", "Pharao", "Burggraben", "Mauerfall", "Sonnenuhr", "Lagerfeuer"] },
-      { id: "a11", tier: 3, title: "Wissenschaft & Weltall", terms: ["Schwerkraft", "Milchstraße", "Sonnenfinsternis", "Magnetfeld", "Reagenzglas", "Satellit", "Treibhauseffekt"] },
-      { id: "a12", tier: 1, title: "Alltag & Haushalt", terms: ["Wäscheklammer", "Briefkasten", "Türspion", "Kehrblech", "Fußmatte", "Verlängerungskabel", "Einkaufszettel"] },
-      { id: "a13", tier: 1, title: "Städte & Bauwerke", terms: ["Hängebrücke", "Wolkenkratzer", "Rathaus", "Leuchtturm", "Kopfsteinpflaster", "Marktplatz", "U-Bahn-Station"] },
-      { id: "a14", tier: 1, title: "Verkehr & Reisen", terms: ["Kreisverkehr", "Wartesaal", "Gepäckband", "Tankstelle", "Nachtzug", "Fährhafen", "Sicherheitsgurt"] },
-      { id: "a15", tier: 1, title: "Garten & Pflanzen", terms: ["Gießkanne", "Komposthaufen", "Löwenzahn", "Gewächshaus", "Heckenschere", "Blumenzwiebel", "Sonnenblume"] },
-      { id: "a16", tier: 3, title: "Musikinstrumente", terms: ["Akkordeon", "Kontrabass", "Stimmgabel", "Metronom", "Konzertflügel", "Querflöte", "Pauke"] },
-      { id: "a17", tier: 1, title: "Kleidung & Mode", terms: ["Reißverschluss", "Manschettenknopf", "Rollkragen", "Lederstiefel", "Regenschirm", "Fliege", "Strickjacke"] },
-      { id: "a18", tier: 2, title: "Wetter & Klima", terms: ["Regenbogen", "Hagelsturm", "Morgennebel", "Wetterbericht", "Gewitterwolke", "Bodenfrost", "Hitzeperiode"] },
-      { id: "a19", tier: 3, title: "Feste & Bräuche", terms: ["Polterabend", "Richtfest", "Osterfeuer", "Feuerwerk", "Tischrede", "Wichteln", "Jubiläum"] },
-      { id: "a20", tier: 1, title: "Süßes & Café", terms: ["Bienenstich", "Cappuccino", "Marzipan", "Windbeutel", "Praline", "Zimtrolle", "Eisdiele"] },
-      { id: "a21", tier: 1, title: "Büro & Schule", terms: ["Aktenordner", "Textmarker", "Tacker", "Locher", "Kalenderblatt", "Flipchart", "Kugelschreiber"] },
-      { id: "a22", tier: 2, title: "Deutschland & Europa", terms: ["Zugspitze", "Bodensee", "Brandenburger Tor", "Donau", "Nordseeinsel", "Mittelmeer", "Alpenpass"] },
-      { id: "a23", tier: 3, title: "Medien & Sprache", terms: ["Schlagzeile", "Podcast", "Kreuzworträtsel", "Eselsbrücke", "Taschenbuch", "Sprichwort", "Livestream"] },
-      { id: "a24", tier: 2, title: "Freizeit & Hobbys", terms: ["Flohmarkt", "Brettspiel", "Campingplatz", "Fotoalbum", "Kletterwand", "Puzzle", "Lagerfeuerlied"] }
+      { id: "a1", tier: 1, title: "Küche & Kulinarik", terms: ["Schneebesen", "Knoblauchpresse", "Sauerteig", "Röstzwiebeln", "Pellkartoffeln", "Backpapier", "Kräuterbutter", "Pfannenwender", "Suppenkelle", "Bratapfel", "Zimtstange", "Auflaufform"] },
+      { id: "a2", tier: 2, title: "Rund um die Welt", terms: ["Eiffelturm", "Kompass", "Zeitzone", "Reisepass", "Äquator", "Fjord", "Sahara", "Kolosseum", "Polarkreis", "Nil", "Gondel", "Grand Canyon"] },
+      { id: "a3", tier: 1, title: "Weihnachten & Winter", terms: ["Adventskranz", "Spekulatius", "Glühwein", "Mistelzweig", "Schlittschuh", "Räuchermann", "Christstollen", "Lametta", "Nussknacker", "Lebkuchenhaus", "Weihnachtsmarkt", "Tannenduft"] },
+      { id: "a4", tier: 2, title: "Technik & Erfindungen", terms: ["Glühbirne", "WLAN-Router", "Mikroskop", "Staubsauger", "Powerbank", "Thermostat", "Fernbedienung", "Bluetooth", "Solaranlage", "Geschirrspüler", "Induktionsherd", "Drohne"] },
+      { id: "a5", tier: 2, title: "Natur & Tierwelt", terms: ["Zugvogel", "Chamäleon", "Ebbe und Flut", "Korallenriff", "Biberdamm", "Nektar", "Bernstein", "Winterschlaf", "Schwarm", "Moos", "Treibholz", "Eisbär"] },
+      { id: "a6", tier: 3, title: "Körper & Gesundheit", terms: ["Schlüsselbein", "Pulsschlag", "Fieberthermometer", "Muskelkater", "Sehnerv", "Pflaster", "Trommelfell", "Blutdruck", "Achillessehne", "Stoffwechsel", "Gleichgewicht", "Zwerchfell"] },
+      { id: "a7", tier: 2, title: "Film, Bühne & Musik", terms: ["Scheinwerfer", "Drehbuch", "Dirigent", "Filmmusik", "Ohrwurm", "Vorhang", "Stuntman", "Oscarverleihung", "Zugabe", "Stehplatz", "Synchronsprecher", "Kinoleinwand"] },
+      { id: "a8", tier: 2, title: "Berufe & Handwerk", terms: ["Schornsteinfeger", "Goldschmied", "Steuerberater", "Zimmermann", "Apotheker", "Lokführer", "Journalist", "Gärtner", "Optiker", "Architekt", "Steinmetz", "Konditor"] },
+      { id: "a9", tier: 1, title: "Sport & Spiel", terms: ["Elfmeter", "Schachmatt", "Staffellauf", "Zielgerade", "Tischtennis", "Schiedsrichter", "Heimvorteil", "Verlängerung", "Badminton", "Auswechselbank", "Pokal", "Startschuss"] },
+      { id: "a10", tier: 3, title: "Geschichte & Antike", terms: ["Ritterrüstung", "Buchdruck", "Pharao", "Burggraben", "Mauerfall", "Sonnenuhr", "Lagerfeuer", "Pyramide", "Amphitheater", "Zugbrücke", "Pergament", "Schatzkarte"] },
+      { id: "a11", tier: 3, title: "Wissenschaft & Weltall", terms: ["Schwerkraft", "Milchstraße", "Sonnenfinsternis", "Magnetfeld", "Reagenzglas", "Satellit", "Treibhauseffekt", "Komet", "Polarlicht", "Raumstation", "Molekül", "Umlaufbahn"] },
+      { id: "a12", tier: 1, title: "Alltag & Haushalt", terms: ["Wäscheklammer", "Briefkasten", "Türspion", "Kehrblech", "Fußmatte", "Verlängerungskabel", "Einkaufszettel", "Schuhanzieher", "Kleiderbügel", "Wäschekorb", "Spülschwamm", "Wecker"] },
+      { id: "a13", tier: 1, title: "Städte & Bauwerke", terms: ["Hängebrücke", "Wolkenkratzer", "Rathaus", "Leuchtturm", "Kopfsteinpflaster", "Marktplatz", "U-Bahn-Station", "Fußgängerzone", "Stadtmauer", "Springbrunnen", "Kirchturm", "Bahnhofshalle"] },
+      { id: "a14", tier: 1, title: "Verkehr & Reisen", terms: ["Kreisverkehr", "Wartesaal", "Gepäckband", "Tankstelle", "Nachtzug", "Fährhafen", "Sicherheitsgurt", "Bordkarte", "Raststätte", "Leitplanke", "Stau", "Kofferwaage"] },
+      { id: "a15", tier: 1, title: "Garten & Pflanzen", terms: ["Gießkanne", "Komposthaufen", "Löwenzahn", "Gewächshaus", "Heckenschere", "Blumenzwiebel", "Sonnenblume", "Rasenmäher", "Unkraut", "Vogelhäuschen", "Blumenbeet", "Gartenzaun"] },
+      { id: "a16", tier: 3, title: "Musikinstrumente", terms: ["Akkordeon", "Kontrabass", "Stimmgabel", "Metronom", "Konzertflügel", "Querflöte", "Pauke", "Saxophon", "Harfe", "Cello", "Tamburin", "Posaune"] },
+      { id: "a17", tier: 1, title: "Kleidung & Mode", terms: ["Reißverschluss", "Manschettenknopf", "Rollkragen", "Lederstiefel", "Regenschirm", "Fliege", "Strickjacke", "Kaschmirschal", "Wollmütze", "Gürtel", "Sonnenhut", "Knopfleiste"] },
+      { id: "a18", tier: 2, title: "Wetter & Klima", terms: ["Regenbogen", "Hagelsturm", "Morgennebel", "Wetterbericht", "Gewitterwolke", "Bodenfrost", "Hitzeperiode", "Platzregen", "Rückenwind", "Schneeverwehung", "Tauwetter", "Dauerregen"] },
+      { id: "a19", tier: 3, title: "Feste & Bräuche", terms: ["Polterabend", "Richtfest", "Osterfeuer", "Feuerwerk", "Tischrede", "Wichteln", "Jubiläum", "Laternenumzug", "Bleigießen", "Ständchen", "Sektempfang", "Geburtstagskerze"] },
+      { id: "a20", tier: 1, title: "Süßes & Café", terms: ["Bienenstich", "Cappuccino", "Marzipan", "Windbeutel", "Praline", "Zimtrolle", "Eisdiele", "Käsekuchen", "Latte Macchiato", "Schokobrunnen", "Waffeleisen", "Apfelstrudel"] },
+      { id: "a21", tier: 1, title: "Büro & Schule", terms: ["Aktenordner", "Textmarker", "Tacker", "Locher", "Kalenderblatt", "Flipchart", "Kugelschreiber", "Büroklammer", "Notizblock", "Stempel", "Schreibtischlampe", "Whiteboard"] },
+      { id: "a22", tier: 2, title: "Deutschland & Europa", terms: ["Zugspitze", "Bodensee", "Brandenburger Tor", "Donau", "Nordseeinsel", "Mittelmeer", "Alpenpass", "Schwarzwald", "Elbphilharmonie", "Rhein", "Kölner Dom", "Nordkap"] },
+      { id: "a23", tier: 3, title: "Medien & Sprache", terms: ["Schlagzeile", "Podcast", "Kreuzworträtsel", "Eselsbrücke", "Taschenbuch", "Sprichwort", "Livestream", "Zungenbrecher", "Leserbrief", "Ausrufezeichen", "Untertitel", "Hörbuch"] },
+      { id: "a24", tier: 2, title: "Freizeit & Hobbys", terms: ["Flohmarkt", "Brettspiel", "Campingplatz", "Fotoalbum", "Kletterwand", "Puzzle", "Lagerfeuerlied", "Stricknadel", "Geocaching", "Tischkicker", "Sauna", "Sternwarte"] }
     ];
 
     const BUILTIN_VORRUNDE_KIDS = [
-      { id: "k1", tier: 1, title: "Tiere auf dem Bauernhof", terms: ["Kuh", "Schwein", "Traktor", "Scheune", "Hahn", "Schaf", "Pferd"] },
-      { id: "k2", tier: 1, title: "Wilde Tiere im Zoo", terms: ["Elefant", "Giraffe", "Pinguin", "Löwe", "Känguru", "Flamingo", "Affe"] },
-      { id: "k3", tier: 1, title: "Schule & Schulranzen", terms: ["Tafel", "Radiergummi", "Pause", "Buntstift", "Hausaufgabe", "Lineal", "Turnhalle"] },
-      { id: "k4", tier: 1, title: "Weihnachten & Nikolaus", terms: ["Weihnachtsbaum", "Schlitten", "Rentier", "Plätzchen", "Geschenk", "Wunschzettel", "Stern"] },
-      { id: "k5", tier: 2, title: "Märchen & Fantasie", terms: ["Drache", "Prinzessin", "Zauberstab", "Ritter", "Einhorn", "Zwerg", "Schloss"] },
-      { id: "k6", tier: 1, title: "Obst & Gemüse", terms: ["Erdbeere", "Banane", "Karotte", "Wassermelone", "Apfel", "Tomate", "Gurke"] },
-      { id: "k7", tier: 1, title: "Leckeres Essen", terms: ["Pizza", "Pfannkuchen", "Eis", "Spaghetti", "Pommes", "Schokolade", "Brezel"] },
-      { id: "k8", tier: 2, title: "Spielzeug & Kinderzimmer", terms: ["Teddybär", "Bauklötze", "Luftballon", "Seifenblase", "Drachensteigen", "Schaukel", "Rutsche"] },
-      { id: "k9", tier: 2, title: "Sport & Bewegung", terms: ["Fußball", "Fahrrad", "Schwimmen", "Trampolin", "Torwart", "Klettern", "Rennen"] },
-      { id: "k10", tier: 2, title: "Fahrzeuge & Unterwegs", terms: ["Feuerwehrauto", "Eisenbahn", "Flugzeug", "Hubschrauber", "Schiff", "Bagger", "Ampel"] },
-      { id: "k11", tier: 2, title: "Sommer & Strand", terms: ["Sandburg", "Sonnencreme", "Muschel", "Sonnenbrille", "Badehose", "Picknick", "Eiswagen"] },
-      { id: "k12", tier: 2, title: "Winter & Schnee", terms: ["Schneemann", "Schneeball", "Handschuhe", "Schal", "Schlittenfahren", "Eiszapfen", "Kamin"] },
-      { id: "k13", tier: 3, title: "Berufe zum Staunen", terms: ["Feuerwehrmann", "Ärztin", "Polizist", "Bäcker", "Astronaut", "Tierarzt", "Kapitän"] },
-      { id: "k14", tier: 3, title: "Mein Körper", terms: ["Nase", "Ellenbogen", "Zähne", "Bauchnabel", "Finger", "Ohren", "Herz"] },
-      { id: "k15", tier: 1, title: "Zuhause & Wohnen", terms: ["Kissen", "Kühlschrank", "Badewanne", "Zahnbürste", "Sofa", "Wecker", "Spiegel"] },
-      { id: "k16", tier: 3, title: "Natur & Himmel", terms: ["Sonne", "Regenbogen", "Wolke", "Blitz", "Schmetterling", "Marienkäfer", "Blume"] },
-      { id: "k17", tier: 3, title: "Musik & Geräusche", terms: ["Gitarre", "Trommel", "Klavier", "Singen", "Klatschen", "Pfeifen", "Flöte"] },
-      { id: "k18", tier: 1, title: "Kleidung", terms: ["Gummistiefel", "Mütze", "Socken", "Regenjacke", "Schlafanzug", "Turnschuhe", "Brille"] }
+      { id: "k1", tier: 1, title: "Tiere auf dem Bauernhof", terms: ["Kuh", "Schwein", "Traktor", "Scheune", "Hahn", "Schaf", "Pferd", "Ente", "Ziege", "Hund", "Katze", "Heuballen"] },
+      { id: "k2", tier: 1, title: "Wilde Tiere im Zoo", terms: ["Elefant", "Giraffe", "Pinguin", "Löwe", "Känguru", "Flamingo", "Affe", "Zebra", "Eisbär", "Krokodil", "Nashorn", "Papagei"] },
+      { id: "k3", tier: 1, title: "Schule & Schulranzen", terms: ["Tafel", "Radiergummi", "Pause", "Buntstift", "Hausaufgabe", "Lineal", "Turnhalle", "Schere", "Klebestift", "Brotdose", "Heft", "Federmappe"] },
+      { id: "k4", tier: 1, title: "Weihnachten & Nikolaus", terms: ["Weihnachtsbaum", "Schlitten", "Rentier", "Plätzchen", "Geschenk", "Wunschzettel", "Stern", "Weihnachtsmann", "Nikolausstiefel", "Kugel", "Kerze", "Engel"] },
+      { id: "k5", tier: 2, title: "Märchen & Fantasie", terms: ["Drache", "Prinzessin", "Zauberstab", "Ritter", "Einhorn", "Zwerg", "Schloss", "Hexe", "Schatztruhe", "Krone", "Froschkönig", "Meerjungfrau"] },
+      { id: "k6", tier: 1, title: "Obst & Gemüse", terms: ["Erdbeere", "Banane", "Karotte", "Wassermelone", "Apfel", "Tomate", "Gurke", "Kirsche", "Birne", "Traube", "Maiskolben", "Himbeere"] },
+      { id: "k7", tier: 1, title: "Leckeres Essen", terms: ["Pizza", "Pfannkuchen", "Eis", "Spaghetti", "Pommes", "Schokolade", "Brezel", "Waffel", "Kuchen", "Nudeln", "Brötchen", "Ketchup"] },
+      { id: "k8", tier: 2, title: "Spielzeug & Kinderzimmer", terms: ["Teddybär", "Bauklötze", "Luftballon", "Seifenblase", "Drachensteigen", "Schaukel", "Rutsche", "Puppenhaus", "Puzzle", "Kreide", "Murmel", "Springseil"] },
+      { id: "k9", tier: 2, title: "Sport & Bewegung", terms: ["Fußball", "Fahrrad", "Schwimmen", "Trampolin", "Torwart", "Klettern", "Rennen", "Inliner", "Turnen", "Hüpfen", "Rolle vorwärts", "Schlittschuh"] },
+      { id: "k10", tier: 2, title: "Fahrzeuge & Unterwegs", terms: ["Feuerwehrauto", "Eisenbahn", "Flugzeug", "Hubschrauber", "Schiff", "Bagger", "Ampel", "Polizeiauto", "Roller", "Müllauto", "Traktor", "Rakete"] },
+      { id: "k11", tier: 2, title: "Sommer & Strand", terms: ["Sandburg", "Sonnencreme", "Muschel", "Sonnenbrille", "Badehose", "Picknick", "Eiswagen", "Schwimmring", "Welle", "Strandball", "Sonnenschirm", "Flipflops"] },
+      { id: "k12", tier: 2, title: "Winter & Schnee", terms: ["Schneemann", "Schneeball", "Handschuhe", "Schal", "Schlittenfahren", "Eiszapfen", "Kamin", "Schneeflocke", "Iglu", "Kakao", "Mütze", "Schneeengel"] },
+      { id: "k13", tier: 3, title: "Berufe zum Staunen", terms: ["Feuerwehrmann", "Ärztin", "Polizist", "Bäcker", "Astronaut", "Tierarzt", "Kapitän", "Pilotin", "Zauberer", "Lehrerin", "Koch", "Gärtner"] },
+      { id: "k14", tier: 3, title: "Mein Körper", terms: ["Nase", "Ellenbogen", "Zähne", "Bauchnabel", "Finger", "Ohren", "Herz", "Knie", "Zunge", "Schulter", "Fußzehe", "Wimpern"] },
+      { id: "k15", tier: 1, title: "Zuhause & Wohnen", terms: ["Kissen", "Kühlschrank", "Badewanne", "Zahnbürste", "Sofa", "Wecker", "Spiegel", "Bettdecke", "Lampe", "Klingel", "Stuhl", "Handtuch"] },
+      { id: "k16", tier: 3, title: "Natur & Himmel", terms: ["Sonne", "Regenbogen", "Wolke", "Blitz", "Schmetterling", "Marienkäfer", "Blume", "Mond", "Sternschnuppe", "Pilz", "Regentropfen", "Igel"] },
+      { id: "k17", tier: 3, title: "Musik & Geräusche", terms: ["Gitarre", "Trommel", "Klavier", "Singen", "Klatschen", "Pfeifen", "Flöte", "Klingel", "Wecker", "Donner", "Kichern", "Rassel"] },
+      { id: "k18", tier: 1, title: "Kleidung", terms: ["Gummistiefel", "Mütze", "Socken", "Regenjacke", "Schlafanzug", "Turnschuhe", "Brille", "Handschuh", "T-Shirt", "Pullover", "Hose", "Gürtel"] }
     ];
 
     const BUILTIN_FINALE_ADULT = [
@@ -985,6 +991,7 @@
     ];
 
     const TEAM_COLORS = ["#d8a24a", "#7aa8c2", "#3f9b6e", "#d15353", "#b895c8", "#c98b5b"];
+    const TEAM_PRESET_NAMES = ["Team Tannenbaum", "Team Schneemann", "Team Rentier", "Team Stern", "Team Lebkuchen"];
 
     // =========================================================================
     // 2. SNOWFALL & CLOCK ENGINE
@@ -1136,7 +1143,8 @@
         settings: {
           roundSeconds: 60,
           finalSeconds: 60,
-          bonusFullCategory: 2
+          bonusFullCategory: 2,
+          pyramidSize: "auto" // "auto" | 6 | 10 | 15
         },
         teams: [
           { id: "t1", name: "Team Tannenbaum", players: ["Anna", "Lukas"], level: "adult", manualLevel: false, score: 0, turns: 0, explainerIdx: 0, color: TEAM_COLORS[0] },
@@ -1473,16 +1481,23 @@
       saveHostState();
     }
 
+    function formatGuesserList(names) {
+      if (!names || names.length === 0) return "Partner";
+      if (names.length === 1) return names[0];
+      if (names.length === 2) return `${names[0]} & ${names[1]}`;
+      return `${names.slice(0, -1).join(", ")} & ${names[names.length - 1]}`;
+    }
+
     function getActiveExplainerAndGuesser(team) {
       const joined = getTeamJoinedPlayers(team.id);
       if (joined.length >= 2) {
         const expIdx = team.explainerIdx % joined.length;
-        const guessIdx = (expIdx + 1) % joined.length;
+        const guessers = joined.filter((_, i) => i !== expIdx);
         return {
           explainerName: joined[expIdx].name,
-          guesserName: joined[guessIdx].name,
+          guesserName: formatGuesserList(guessers.map(g => g.name)),
           explainerClientId: joined[expIdx].clientId,
-          guesserClientId: joined[guessIdx].clientId
+          guesserClientId: guessers[0]?.clientId || null
         };
       }
       if (joined.length === 1) {
@@ -1495,10 +1510,12 @@
           guesserClientId: expIsJoined ? null : joined[0].clientId
         };
       }
-      const roles = getCurrentRoles(team);
+      const players = getTeamPlayers(team);
+      const expIdx = team.explainerIdx % players.length;
+      const guessers = players.filter((_, i) => i !== expIdx);
       return {
-        explainerName: roles.explainer,
-        guesserName: roles.guesser,
+        explainerName: players[expIdx],
+        guesserName: formatGuesserList(guessers),
         explainerClientId: null,
         guesserClientId: null
       };
@@ -1815,27 +1832,105 @@
       return [...custom, ...base];
     }
 
+    function getTeamEffectiveCount(team) {
+      const joined = getTeamJoinedPlayers(team.id);
+      if (joined.length > 0) return joined.length;
+      if (state.analogMode) return getTeamPlayers(team).length;
+      return 2;
+    }
+
+    function getBalancedParams() {
+      const counts = state.teams.map(t => getTeamEffectiveCount(t));
+      const totalPlayers = counts.reduce((a, b) => a + b, 0);
+      const maxTeamSize = Math.max(2, ...counts);
+
+      // Scale words per category & round seconds fairly with team size (1 explainer + N-1 guessers)
+      let termsPerCat = 7;
+      let extraSeconds = 0;
+      if (maxTeamSize === 3) { termsPerCat = 9; extraSeconds = 15; }
+      else if (maxTeamSize >= 4) { termsPerCat = 11; extraSeconds = 25; }
+      const effectiveSeconds = (state.settings.roundSeconds || 60) + extraSeconds;
+
+      // Scale pyramid size (6 = 1-2-3, 10 = 1-2-3-4, 15 = 1-2-3-4-5) so every player gets enough turns
+      let totalFields = 6;
+      const pref = state.settings.pyramidSize;
+      if (pref === 6 || pref === 10 || pref === 15 || pref === "6" || pref === "10" || pref === "15") {
+        totalFields = Number(pref);
+      } else {
+        if (state.teams.length >= 4 || totalPlayers >= 10) totalFields = 15;
+        else if (state.teams.length === 3 || totalPlayers >= 6) totalFields = 10;
+        else totalFields = 6;
+      }
+      const rowCounts = totalFields === 15 ? [1, 2, 3, 4, 5] : (totalFields === 10 ? [1, 2, 3, 4] : [1, 2, 3]);
+      return { totalFields, rowCounts, termsPerCat, effectiveSeconds, maxTeamSize, totalPlayers };
+    }
+
+    function setTeamCount(targetCount) {
+      const count = Math.max(2, Math.min(5, Number(targetCount)));
+      while (state.teams.length < count) {
+        const i = state.teams.length;
+        state.teams.push({
+          id: "t" + (i + 1) + "_" + Date.now().toString(36).slice(-3),
+          name: TEAM_PRESET_NAMES[i] || `Team ${i + 1}`,
+          players: [`Spieler ${i + 1}A`, `Spieler ${i + 1}B`],
+          level: "adult",
+          manualLevel: false,
+          score: 0,
+          turns: 0,
+          explainerIdx: 0,
+          color: TEAM_COLORS[i % TEAM_COLORS.length]
+        });
+      }
+      if (state.teams.length > count) {
+        state.teams.length = count;
+      }
+      if (state.activeTeamIdx >= state.teams.length) state.activeTeamIdx = 0;
+      saveHostState();
+      dealBoard("adult");
+      dealBoard("kids");
+      HostNet.pushState();
+    }
+
     function dealBoard(level) {
       const pool = getPoolForLevel(level);
+      const { totalFields } = getBalancedParams();
       let used = state.usedCategoryIds[level] || [];
+
       const pickTier = (tier, count) => {
+        if (count <= 0) return [];
         let tierPool = pool.filter(c => (c.tier || 2) === tier);
         let avail = tierPool.filter(c => !used.includes(c.id));
         if (avail.length < count) {
           used = used.filter(id => !tierPool.some(c => c.id === id));
           avail = tierPool.slice();
         }
-        return shuffle(avail).slice(0, count);
+        return shuffle(avail).slice(0, Math.min(count, avail.length));
       };
-      const picked = [...pickTier(3, 1), ...pickTier(2, 2), ...pickTier(1, 3)];
+
+      // Tier distribution by pyramid size: top hardest (tier 3), middle (tier 2), bottom (tier 1)
+      let c3 = 1, c2 = 2, c1 = 3;
+      if (totalFields === 10) { c3 = 2; c2 = 4; c1 = 4; }
+      else if (totalFields === 15) { c3 = 3; c2 = 6; c1 = 6; }
+
+      const picked = [...pickTier(3, c3), ...pickTier(2, c2), ...pickTier(1, c1)];
+      // Fill any remainder if custom/kids pool has fewer in a tier
+      while (picked.length < totalFields) {
+        const extra = pool.find(c => !picked.some(p => p.id === c.id));
+        if (!extra) break;
+        picked.push(extra);
+      }
+
       state.usedCategoryIds[level] = [...used, ...picked.map(c => c.id)];
-      state.boards[level] = picked.map((cat, idx) => ({ ...cat, slot: idx, played: false, playedBy: null, pointsEarned: 0 }));
+      state.boards[level] = picked.slice(0, totalFields).map((cat, idx) => ({
+        ...cat, slot: idx, played: false, playedBy: null, pointsEarned: 0
+      }));
       saveHostState();
     }
 
     function ensureBoardsReady() {
-      if (!state.boards.adult || state.boards.adult.length < 6) dealBoard("adult");
-      if (!state.boards.kids || state.boards.kids.length < 6) dealBoard("kids");
+      const { totalFields } = getBalancedParams();
+      if (!state.boards.adult || state.boards.adult.length !== totalFields) dealBoard("adult");
+      if (!state.boards.kids || state.boards.kids.length !== totalFields) dealBoard("kids");
     }
 
     function levelLabel(level) { return level === "kids" ? "Kinder" : "Erwachsene"; }
@@ -2052,6 +2147,8 @@
       const adultTotal = BUILTIN_VORRUNDE_ADULT.length + state.customCategories.adult.length;
       const kidsTotal = BUILTIN_VORRUNDE_KIDS.length + state.customCategories.kids.length;
 
+      const bal = getBalancedParams();
+
       mainView.innerHTML = `
         ${!isAnalog ? `
           <section class="room-banner">
@@ -2083,22 +2180,35 @@
         <section class="panel">
           <div class="section-header">
             <div>
-              <h2 class="section-title">${ICONS.users} ${isAnalog ? "Teams und Spieler (Analog)" : "Live-Vorschau der Teams"}</h2>
-              <div class="muted">${isAnalog ? "Teamnamen, Spielernamen und Schwierigkeit festlegen" : "Teamnamen bearbeitbar · Spieler erscheinen automatisch nach Handy-Login"}</div>
+              <h2 class="section-title">${ICONS.users} ${isAnalog ? "Gruppen und Spieler (Analog)" : "Live-Vorschau der Gruppen"}</h2>
+              <div class="muted">${isAnalog ? "Gruppenanzahl, Namen und Schwierigkeit festlegen" : "Gruppenanzahl wählen, Namen bearbeiten · Spieler erscheinen live nach Handy-Login"}</div>
             </div>
-            ${state.teams.length < 6 ? `<button id="btn-add-team" class="btn btn-secondary btn-sm" type="button">${ICONS.plus} Team hinzufügen</button>` : ""}
+            <div style="min-width:220px;">
+              <div class="segmented" style="grid-template-columns:repeat(4, 1fr);">
+                ${[2, 3, 4, 5].map(n => `<button type="button" class="seg-btn mono-num ${state.teams.length === n ? "active" : ""}" data-team-count="${n}">${n} Gr.</button>`).join("")}
+              </div>
+            </div>
           </div>
           <div class="teams-grid">${teamsHtml}</div>
         </section>
 
         <section class="panel">
           <div class="section-header">
-            <h2 class="section-title">${ICONS.sliders} Spieltempo &amp; Modus</h2>
-            <span class="meta-tag mono-num">${adultTotal} Erwachsenen- · ${kidsTotal} Kinder-Kategorien</span>
+            <div>
+              <h2 class="section-title">${ICONS.sliders} Balance, Pyramide &amp; Modus</h2>
+              <div class="muted">Aktuelle Balance: <strong class="mono-num" style="color:var(--text);font-weight:500;">${bal.totalFields} Pyramiden-Felder</strong> (${bal.rowCounts.join("-")}) · <strong class="mono-num" style="color:var(--text);font-weight:500;">${bal.termsPerCat} Begriffe/Kategorie</strong> · <strong class="mono-num" style="color:var(--text);font-weight:500;">${bal.effectiveSeconds} s</strong></div>
+            </div>
+            <span class="meta-tag mono-num">${adultTotal} Erw. · ${kidsTotal} Kinder-Kategorien</span>
           </div>
           <div class="settings-grid">
             <div>
-              <label class="field-label">Rundenzeit Vorrunde</label>
+              <label class="field-label">Pyramiden-Größe</label>
+              <div class="segmented" style="grid-template-columns:repeat(4, 1fr);">
+                ${[["auto","Auto"],[6,"6"],[10,"10"],[15,"15"]].map(([val, lbl]) => `<button type="button" class="seg-btn mono-num ${String(state.settings.pyramidSize || "auto") === String(val) ? "active" : ""}" data-pyr-size="${val}">${lbl}</button>`).join("")}
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Basis-Rundenzeit</label>
               <div class="segmented segmented-3">
                 ${[45, 60, 75].map(s => `<button type="button" class="seg-btn mono-num ${state.settings.roundSeconds === s ? "active" : ""}" data-round-sec="${s}">${s} s</button>`).join("")}
               </div>
@@ -2179,6 +2289,25 @@
           const i = Number(e.currentTarget.dataset.removeTeam);
           state.teams.splice(i, 1);
           if (state.activeTeamIdx >= state.teams.length) state.activeTeamIdx = 0;
+          saveHostState();
+          HostNet.pushState();
+          renderSetup();
+        });
+      });
+
+      mainView.querySelectorAll("[data-team-count]").forEach(el => {
+        el.addEventListener("click", e => {
+          setTeamCount(Number(e.currentTarget.dataset.teamCount));
+          renderSetup();
+        });
+      });
+
+      mainView.querySelectorAll("[data-pyr-size]").forEach(el => {
+        el.addEventListener("click", e => {
+          const val = e.currentTarget.dataset.pyrSize;
+          state.settings.pyramidSize = val === "auto" ? "auto" : Number(val);
+          dealBoard("adult");
+          dealBoard("kids");
           saveHostState();
           HostNet.pushState();
           renderSetup();
@@ -2281,23 +2410,37 @@
       ensureBoardsReady();
       const team = state.teams[state.activeTeamIdx];
       const roles = getActiveExplainerAndGuesser(team);
+      const bal = getBalancedParams();
       const board = state.boards[team.level];
-      if (board.filter(c => !c.played).length === 0) dealBoard(team.level);
+      if (board.filter(c => !c.played).length === 0 || board.length !== bal.totalFields) dealBoard(team.level);
       const currentBoard = state.boards[team.level];
 
       const { shortUrl } = getJoinLinks(HostNet.roomCode || "");
-      const makeTile = (cat, slotIdx) => {
-        const isTop = slotIdx === 0;
-        const isMid = slotIdx === 1 || slotIdx === 2;
-        const tierLabel = isTop ? `${ICONS.star} Spitze · Schwer (+${state.settings.bonusFullCategory} Bonus)` : (isMid ? "Mitte · Mittel (+1 Bonus)" : "Basis · Einstieg");
+      const makeTile = (cat, slotIdx, rowIdx, totalRows) => {
+        if (!cat) return "";
+        const isTop = rowIdx === 0;
+        const isBottom = rowIdx === totalRows - 1;
+        const tierLabel = isTop
+          ? `${ICONS.star} Spitze · Schwer (+${state.settings.bonusFullCategory} Bonus)`
+          : (isBottom ? "Basis · Einstieg" : "Mitte · Mittel (+1 Bonus)");
+        const activeTerms = Math.min(bal.termsPerCat, cat.terms.length);
         return `
           <button type="button" class="pyramid-tile ${isTop ? "top-tile" : ""} ${cat.played ? "played" : ""}" ${cat.played ? "disabled" : ""} data-pick-slot="${cat.slot}">
             <span class="tile-level">${tierLabel}</span>
             <span class="tile-title">${esc(cat.title)}</span>
-            <span class="tile-status">${cat.played ? `Gespielt · ${cat.pointsEarned} Pkt` : `${cat.terms.length} Begriffe`}</span>
+            <span class="tile-status">${cat.played ? `Gespielt · ${cat.pointsEarned} Pkt` : `${activeTerms} Begriffe`}</span>
           </button>
         `;
       };
+      let tileCursor = 0;
+      const pyramidRowsHtml = bal.rowCounts.map((count, rowIdx) => {
+        const rowTiles = [];
+        for (let i = 0; i < count; i++) {
+          rowTiles.push(makeTile(currentBoard[tileCursor], tileCursor, rowIdx, bal.rowCounts.length));
+          tileCursor++;
+        }
+        return `<div class="pyramid-row pyramid-row-${count}">${rowTiles.join("")}</div>`;
+      }).join("");
 
       mainView.innerHTML = `
         ${renderScoreboardHtml(state.teams, state.activeTeamIdx, true)}
@@ -2324,13 +2467,11 @@
 
         <section class="panel">
           <div class="section-header" style="margin-bottom:8px;">
-            <h2 class="section-title">Pyramiden-Feld wählen</h2>
-            <span class="muted">Unten leicht, oben schwer · geheime Begriffe erscheinen nur auf dem Handy von ${esc(roles.explainerName)}</span>
+            <h2 class="section-title">Pyramiden-Feld wählen (${bal.totalFields} Felder)</h2>
+            <span class="muted">Unten leicht, oben schwer · ${bal.termsPerCat} Begriffe in ${bal.effectiveSeconds} Sek · geheim für ${esc(roles.explainerName)}</span>
           </div>
-          <div class="pyramid-wrap">
-            <div class="pyramid-row pyramid-row-1">${makeTile(currentBoard[0], 0)}</div>
-            <div class="pyramid-row pyramid-row-2">${makeTile(currentBoard[1], 1)}${makeTile(currentBoard[2], 2)}</div>
-            <div class="pyramid-row pyramid-row-3">${makeTile(currentBoard[3], 3)}${makeTile(currentBoard[4], 4)}${makeTile(currentBoard[5], 5)}</div>
+          <div class="pyramid-wrap ${bal.totalFields >= 10 ? "compact-tiles" : ""}">
+            ${pyramidRowsHtml}
           </div>
         </section>
 
@@ -2370,16 +2511,18 @@
           const slot = Number(e.currentTarget.dataset.pickSlot);
           const cat = state.boards[team.level][slot];
           if (!cat || cat.played) return;
+          const activeBal = getBalancedParams();
+          const chosenWords = shuffle(cat.terms).slice(0, Math.min(activeBal.termsPerCat, cat.terms.length));
           state.currentRound = {
             teamIdx: state.activeTeamIdx,
             level: team.level,
             slot: slot,
             title: cat.title,
             isTop: slot === 0,
-            items: shuffle(cat.terms).slice(0, 7).map(w => ({ word: w, status: "pending" })),
-            queue: [0, 1, 2, 3, 4, 5, 6],
-            timeLeft: state.settings.roundSeconds,
-            totalTime: state.settings.roundSeconds,
+            items: chosenWords.map(w => ({ word: w, status: "pending" })),
+            queue: chosenWords.map((_, idx) => idx),
+            timeLeft: activeBal.effectiveSeconds,
+            totalTime: activeBal.effectiveSeconds,
             paused: false
           };
           state.lastEvent = null;
