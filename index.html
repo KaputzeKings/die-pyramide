@@ -1,0 +1,3497 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#161513" />
+  <title>Die Pyramide – Familienquiz</title>
+  <style>
+    :root {
+      --bg-deep: #12110f;
+      --bg: #161513;
+      --surface: #1d1b18;
+      --surface-raised: #26231f;
+      --hairline: rgba(239, 233, 222, 0.09);
+      --hairline-strong: rgba(239, 233, 222, 0.16);
+      --text: #efe9de;
+      --text-secondary: #aaa398;
+      --text-muted: #827b71;
+      --accent: #d8a24a;
+      --accent-ink: #161513;
+      --accent-tint: rgba(216, 162, 74, 0.14);
+      --accent-border: rgba(216, 162, 74, 0.42);
+      --pine: #3f9b6e;
+      --pine-tint: rgba(63, 155, 110, 0.16);
+      --berry: #d15353;
+      --berry-tint: rgba(209, 83, 83, 0.16);
+      --ice: #7aa8c2;
+      --word-paper: #faf6ed;
+      --word-ink: #1f1b16;
+      --pine-decor: #537b63;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --r-panel: 16px;
+      --r-card: 12px;
+      --r-ctrl: 8px;
+      --r-tag: 4px;
+      --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.32);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    body.theme-light {
+      --bg-deep: #efe9df;
+      --bg: #f6f2ea;
+      --surface: #fdfbf7;
+      --surface-raised: #efe9df;
+      --hairline: rgba(31, 27, 22, 0.09);
+      --hairline-strong: rgba(31, 27, 22, 0.18);
+      --text: #1f1b16;
+      --text-secondary: #5e554a;
+      --text-muted: #7b7266;
+      --accent: #a66f18;
+      --accent-ink: #fdfbf7;
+      --accent-tint: rgba(166, 111, 24, 0.11);
+      --accent-border: rgba(166, 111, 24, 0.42);
+      --pine: #257a51;
+      --pine-tint: rgba(37, 122, 81, 0.12);
+      --berry: #b83737;
+      --berry-tint: rgba(184, 55, 55, 0.12);
+      --ice: #3a7594;
+      --word-paper: #1f1b16;
+      --word-ink: #faf6ed;
+      --pine-decor: #4d755d;
+      --shadow-float: 0 8px 24px rgba(31, 27, 22, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      transition: background-color 220ms var(--ease), color 220ms var(--ease);
+    }
+
+    button, input, select, textarea { font: inherit; color: inherit; touch-action: manipulation; }
+    button { cursor: pointer; border: none; background: none; user-select: none; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 320ms var(--ease);
+    }
+
+    body.is-playing #snow-canvas { opacity: 0.28; }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 16px 16px 32px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell { padding: 20px 24px 36px; gap: 20px; }
+    }
+
+    @media (min-width: 1024px) {
+      .app-shell { padding: 24px 32px 40px; gap: 24px; }
+    }
+
+    .ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+    .ico-18 { width: 18px; height: 18px; }
+
+    .garland-strip {
+      width: 100%;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: var(--pine-decor);
+      opacity: 0.85;
+      margin: -4px 0 4px;
+    }
+
+    .garland-strip svg { width: 100%; max-width: 680px; height: 28px; display: block; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-height: 56px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--r-ctrl);
+      background: var(--surface-raised);
+      border: 1px solid var(--hairline-strong);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-weight: 600; font-size: 1.12rem; letter-spacing: -0.01em; line-height: 1.2; }
+    .brand-sub { font-size: 0.82rem; color: var(--text-muted); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .clock-pill {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--r-ctrl);
+      background: var(--bg-deep);
+      border: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--r-ctrl);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .icon-btn:hover { background: var(--surface-raised); color: var(--text); border-color: var(--hairline-strong); }
+    .icon-btn:active { transform: scale(0.97); }
+    .icon-btn.is-active { color: var(--text); border-color: var(--accent-border); background: var(--accent-tint); }
+
+    @media (max-width: 640px) {
+      .icon-btn .btn-label-opt { display: none; }
+      .icon-btn { padding: 0 10px; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-panel);
+      padding: 20px;
+    }
+
+    @media (min-width: 768px) { .panel { padding: 24px; } }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 500;
+      margin: 0;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .muted { color: var(--text-muted); font-size: 0.88rem; }
+    .secondary { color: var(--text-secondary); font-size: 0.92rem; }
+    .mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .btn {
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: var(--r-ctrl);
+      font-weight: 500;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), opacity 150ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-secondary { background: var(--surface-raised); border: 1px solid var(--hairline); color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--hairline-strong); background: var(--bg-deep); }
+    .btn-pine { background: var(--pine); color: #faf6ed; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+    .btn-pine:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-berry { background: var(--berry-tint); border: 1px solid rgba(209, 83, 83, 0.35); color: var(--berry); }
+    .btn-berry:hover:not(:disabled) { background: var(--berry); color: #faf6ed; }
+    .btn-amber { background: var(--accent-tint); border: 1px solid var(--accent-border); color: var(--text); }
+    .btn-amber:hover:not(:disabled) { background: var(--surface-raised); }
+    .btn-sm { min-height: 36px; padding: 4px 12px; font-size: 0.86rem; }
+    .btn-block { width: 100%; }
+
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: var(--r-tag);
+      background: var(--surface-raised);
+      border: 1px solid var(--hairline);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .meta-tag.ok { color: var(--pine); background: var(--pine-tint); border-color: rgba(63, 155, 110, 0.28); }
+    .meta-tag.err { color: var(--berry); background: var(--berry-tint); border-color: rgba(209, 83, 83, 0.28); }
+    .meta-tag.warn { color: var(--accent); background: var(--accent-tint); border-color: var(--accent-border); }
+
+    /* Room Code Hero Banner on iPad Host */
+    .room-banner {
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--r-panel);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .room-code-box {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(2rem, 4.8vw, 2.85rem);
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      background: var(--bg-deep);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--r-card);
+      padding: 12px 20px;
+      line-height: 1;
+    }
+
+    .teams-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+
+    .team-card {
+      background: var(--bg-deep);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .team-card-head { display: flex; align-items: center; gap: 8px; }
+
+    .input-field {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--r-ctrl);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 0.96rem;
+      outline: none;
+      transition: border-color 140ms var(--ease);
+    }
+
+    .input-field:focus { border-color: var(--accent); }
+    .field-label { display: block; font-size: 0.8rem; font-weight: 500; color: var(--text-muted); margin-bottom: 4px; }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: var(--r-ctrl);
+      border: 1px solid var(--hairline);
+    }
+
+    .segmented-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .seg-btn {
+      min-height: 36px;
+      border-radius: 5px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .seg-btn.active {
+      background: var(--surface-raised);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--hairline-strong);
+    }
+
+    .player-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+
+    /* Scoreboard */
+    .scoreboard { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+
+    .score-pill {
+      flex: 1 1 172px;
+      min-width: 156px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+    }
+
+    .score-pill.active {
+      border-color: var(--accent-border);
+      background: var(--surface-raised);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .score-pill-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .score-team-name { font-weight: 500; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+    .score-points { font-size: 1.75rem; font-weight: 500; font-family: var(--font-mono); font-variant-numeric: tabular-nums; line-height: 1.1; margin-top: 2px; }
+    .score-meta { font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    /* Turn Banner */
+    .turn-banner {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .turn-info h2 { margin: 0 0 4px; font-size: 1.12rem; font-weight: 500; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .turn-roles { font-size: 0.92rem; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Pyramid Board */
+    .pyramid-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 0 4px; }
+    .pyramid-row { display: flex; justify-content: center; gap: 12px; width: 100%; }
+    .pyramid-row-1 { max-width: 340px; }
+    .pyramid-row-2 { max-width: 680px; }
+    .pyramid-row-3 { max-width: 1020px; }
+
+    .pyramid-tile {
+      flex: 1 1 0;
+      min-height: 104px;
+      padding: 16px 12px;
+      border-radius: var(--r-card);
+      background: var(--surface-raised);
+      border: 1px solid var(--hairline-strong);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .pyramid-tile:not(:disabled):hover { border-color: var(--accent-border); background: var(--bg-deep); }
+    .pyramid-tile:not(:disabled):active { transform: scale(0.98); }
+    .pyramid-tile.top-tile { border-color: var(--accent-border); background: var(--accent-tint); }
+    .pyramid-tile.top-tile:not(:disabled):hover { background: var(--surface-raised); }
+    .pyramid-tile.played { opacity: 0.45; border-color: var(--hairline); background: var(--bg-deep); box-shadow: none; cursor: default; }
+
+    .tile-level { font-size: 0.78rem; font-weight: 500; color: var(--accent); display: inline-flex; align-items: center; gap: 4px; }
+    .tile-title { font-size: clamp(0.94rem, 2.1vw, 1.08rem); font-weight: 500; line-height: 1.25; color: var(--text); }
+    .tile-status { font-size: 0.78rem; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-muted); }
+
+    @media (max-width: 600px) {
+      .pyramid-row { gap: 8px; }
+      .pyramid-tile { min-height: 88px; padding: 12px 8px; }
+    }
+
+    @media (min-width: 1024px) {
+      .pyramid-row-1 { max-width: 380px; }
+      .pyramid-row-2 { max-width: 740px; }
+      .pyramid-row-3 { max-width: 1100px; }
+      .pyramid-tile { min-height: 128px; padding: 20px 16px; }
+    }
+
+    /* Active Stage & Live Animations */
+    .stage-container { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 12px 16px;
+    }
+
+    .timer-box { display: flex; align-items: center; gap: 12px; }
+    .timer-digits { font-size: clamp(1.75rem, 4vw, 2.25rem); font-weight: 500; font-family: var(--font-mono); font-variant-numeric: tabular-nums; line-height: 1; transition: color 180ms var(--ease); }
+    .timer-digits.urgent { color: var(--berry); }
+
+    .progress-track { height: 4px; width: 100%; background: var(--surface-raised); border-radius: var(--r-tag); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); transition: transform 950ms linear, background-color 220ms var(--ease); transform-origin: left center; will-change: transform; }
+    .progress-fill.urgent { background: var(--berry); }
+
+    @keyframes viewEnter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes wordSwap {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes modalEnter {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes flashGreen {
+      0% { background-color: rgba(63, 155, 110, 0.38); border-color: var(--pine); transform: scale(0.985); }
+      20% { background-color: rgba(63, 155, 110, 0.32); }
+      100% { background-color: var(--surface); border-color: var(--hairline); transform: scale(1); }
+    }
+
+    @keyframes flashRed {
+      0% { background-color: rgba(209, 83, 83, 0.38); border-color: var(--berry); transform: scale(0.985); }
+      20% { background-color: rgba(209, 83, 83, 0.32); }
+      100% { background-color: var(--surface); border-color: var(--hairline); transform: scale(1); }
+    }
+
+    @keyframes flashAmber {
+      0% { background-color: rgba(216, 162, 74, 0.38); border-color: var(--accent); transform: scale(0.985); }
+      20% { background-color: rgba(216, 162, 74, 0.32); }
+      100% { background-color: var(--surface); border-color: var(--hairline); transform: scale(1); }
+    }
+
+    @keyframes flashPaperGreen {
+      0% { background-color: #2f9463; color: #faf6ed; border-color: #3f9b6e; transform: scale(0.985); }
+      22% { background-color: #36a36e; color: #faf6ed; }
+      100% { background-color: var(--word-paper); color: var(--word-ink); border-color: var(--hairline-strong); transform: scale(1); }
+    }
+
+    @keyframes flashPaperRed {
+      0% { background-color: #c44343; color: #faf6ed; border-color: #d15353; transform: scale(0.985); }
+      22% { background-color: #cf4e4e; color: #faf6ed; }
+      100% { background-color: var(--word-paper); color: var(--word-ink); border-color: var(--hairline-strong); transform: scale(1); }
+    }
+
+    @keyframes flashPaperAmber {
+      0% { background-color: #cc912e; color: #161513; border-color: #d8a24a; transform: scale(0.985); }
+      22% { background-color: #d89c36; color: #161513; }
+      100% { background-color: var(--word-paper); color: var(--word-ink); border-color: var(--hairline-strong); transform: scale(1); }
+    }
+
+    @keyframes fullScreenPulse {
+      0% { opacity: 0; }
+      14% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    #screen-flash-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0;
+    }
+
+    #screen-flash-overlay.pulse-correct {
+      background: rgba(56, 168, 112, 0.44);
+      animation: fullScreenPulse 980ms var(--ease) forwards;
+    }
+
+    #screen-flash-overlay.pulse-taboo {
+      background: rgba(214, 72, 72, 0.44);
+      animation: fullScreenPulse 980ms var(--ease) forwards;
+    }
+
+    #screen-flash-overlay.pulse-skip {
+      background: rgba(226, 165, 52, 0.42);
+      animation: fullScreenPulse 980ms var(--ease) forwards;
+    }
+
+    .view-animate { animation: viewEnter 300ms var(--ease) both; }
+    .word-animate { animation: wordSwap 240ms var(--ease) both; }
+    .flash-correct { animation: flashGreen 980ms var(--ease) both; }
+    .flash-taboo { animation: flashRed 980ms var(--ease) both; }
+    .flash-skip { animation: flashAmber 980ms var(--ease) both; }
+    .word-card.flash-correct { animation: flashPaperGreen 980ms var(--ease) both; }
+    .word-card.flash-taboo { animation: flashPaperRed 980ms var(--ease) both; }
+    .word-card.flash-skip { animation: flashPaperAmber 980ms var(--ease) both; }
+
+    .word-card {
+      flex: 1;
+      min-height: 240px;
+      background: var(--word-paper);
+      color: var(--word-ink);
+      border-radius: var(--r-panel);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+      border: 1px solid var(--hairline-strong);
+      box-shadow: var(--shadow-float);
+      position: relative;
+      user-select: none;
+    }
+
+    @media (min-width: 1024px) {
+      .word-card { min-height: 300px; padding: 32px; }
+    }
+
+    .word-card-corner { position: absolute; top: 12px; color: var(--pine-decor); opacity: 0.45; pointer-events: none; }
+    .word-card-corner.left { left: 12px; }
+    .word-card-corner.right { right: 12px; transform: scaleX(-1); }
+    .word-card-cat { font-size: 0.88rem; font-weight: 500; opacity: 0.68; }
+    .word-main { font-size: clamp(1.85rem, 5.8vw, 3.25rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; word-break: break-word; max-width: 100%; }
+    .word-masked { filter: blur(18px); opacity: 0.2; transition: filter 150ms var(--ease), opacity 150ms var(--ease); }
+
+    .spectator-stage {
+      flex: 1;
+      min-height: 220px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-panel);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .stats-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+    }
+
+    @media (min-width: 600px) {
+      .stats-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .stat-box {
+      background: var(--bg-deep);
+      border: 1px solid var(--hairline);
+      border-radius: var(--r-card);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 1.75rem; font-weight: 500; line-height: 1.1; }
+    .stat-lbl { font-size: 0.8rem; color: var(--text-muted); }
+
+    .dots-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(130, 123, 113, 0.35); transition: transform 150ms var(--ease), background-color 150ms var(--ease); }
+    .dot.done { background: var(--pine); }
+    .dot.taboo { background: var(--berry); }
+    .dot.skipped { background: var(--accent); }
+    .dot.current { transform: scale(1.3); background: var(--accent); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+
+    .controls-bar { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 12px; }
+    .controls-bar .btn { min-height: 64px; font-size: 1rem; border-radius: var(--r-card); }
+    @media (min-width: 1024px) { .controls-bar .btn { min-height: 76px; font-size: 1.08rem; } }
+    @media (max-width: 520px) {
+      .controls-bar { grid-template-columns: 1fr 1fr; }
+      .controls-bar .btn-correct-main { grid-column: 1 / -1; order: -1; min-height: 68px; font-size: 1.08rem; }
+    }
+
+    .kbd-hints { display: none; justify-content: center; gap: 16px; font-size: 0.78rem; color: var(--text-muted); }
+    @media (hover: hover) and (pointer: fine) { .kbd-hints { display: flex; } }
+    kbd { font-family: var(--font-mono); font-size: 0.74rem; padding: 2px 6px; border-radius: var(--r-tag); background: var(--surface); border: 1px solid var(--hairline-strong); color: var(--text-secondary); }
+
+    .final-brick {
+      flex: 1 1 0;
+      min-height: 64px;
+      padding: 8px 12px;
+      border-radius: var(--r-ctrl);
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 500;
+      font-size: 0.84rem;
+      gap: 4px;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
+    }
+
+    .final-brick.active { border-color: var(--accent-border); background: var(--accent-tint); }
+    .final-brick.solved { background: var(--pine); color: #faf6ed; border-color: var(--pine); }
+    .final-brick.taboo { background: var(--berry-tint); border-color: rgba(209, 83, 83, 0.35); color: var(--berry); opacity: 0.72; }
+
+    .review-list { display: flex; flex-direction: column; gap: 8px; }
+    .review-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      min-height: 44px; padding: 8px 16px; border-radius: var(--r-ctrl);
+      background: var(--bg-deep); border: 1px solid var(--hairline); text-align: left; width: 100%;
+      transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+    }
+    .review-item:hover { border-color: var(--hairline-strong); background: var(--surface-raised); }
+    .review-word { font-weight: 500; font-size: 0.96rem; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(12, 11, 10, 0.72); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+
+    .modal-card {
+      width: 100%; max-width: 560px; max-height: 90dvh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--hairline-strong); border-radius: var(--r-panel);
+      padding: 24px; box-shadow: var(--shadow-float); display: flex; flex-direction: column; gap: 16px;
+      animation: modalEnter 260ms var(--ease) both;
+    }
+
+    .hidden { display: none !important; }
+    .divider { height: 1px; background: var(--hairline); margin: 4px 0; }
+
+    .summary-hero {
+      text-align: center; padding: 20px; border-radius: var(--r-card);
+      background: var(--bg-deep); border: 1px solid var(--hairline);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+
+    .callout-quiet {
+      padding: 12px 16px; border-radius: var(--r-ctrl);
+      background: var(--bg-deep); border: 1px solid var(--hairline);
+      font-size: 0.9rem; color: var(--text-secondary);
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+
+    /* Fullscreen Edge-to-Edge Player Phone Layout */
+    body.is-player .app-shell {
+      max-width: 100%;
+      padding: 12px 16px 20px;
+      gap: 12px;
+    }
+
+    body.is-player .topbar {
+      min-height: 44px;
+      padding-bottom: 8px;
+    }
+
+    body.is-player .garland-strip {
+      height: 20px;
+      margin: -4px 0 0;
+    }
+
+    body.is-player #live-clock {
+      display: none;
+    }
+
+    .player-canvas {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 8px 0 4px;
+    }
+
+    .player-hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      padding: 16px 8px;
+    }
+
+    .player-hero-title {
+      margin: 0;
+      font-size: clamp(1.85rem, 8vw, 3rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+    }
+
+    .player-hero-sub {
+      font-size: clamp(1.05rem, 4.2vw, 1.35rem);
+      color: var(--text-secondary);
+      max-width: 28rem;
+    }
+
+    .player-input-big {
+      min-height: 56px;
+      font-size: 1.25rem;
+      padding: 12px 16px;
+      border-radius: var(--r-card);
+    }
+
+    .player-cta-big {
+      min-height: 56px;
+      font-size: 1.05rem;
+      border-radius: var(--r-card);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <div id="screen-flash-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4L20.5 19H3.5L12 4Z"/>
+            <path d="M7.75 11.5H16.25"/>
+            <path d="M5.6 15.25H18.4"/>
+            <path d="M12 1.75V3.25"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Die Pyramide</div>
+          <div class="brand-sub" id="brand-sub-text">Weihnachtsausgabe für die Familie</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="clock-pill" id="live-clock" title="Aktuelle Uhrzeit">--:--</span>
+        <button id="btn-switch-role" class="icon-btn" type="button" title="Zwischen iPad-Leiter und Spieler-Handy wechseln"></button>
+        <button id="btn-snow" class="icon-btn is-active" type="button" title="Schneefall"></button>
+        <button id="btn-sound" class="icon-btn" type="button" title="Ton"></button>
+        <button id="btn-theme" class="icon-btn" type="button" title="Farbschema"></button>
+        <button id="btn-custom" class="icon-btn" type="button" title="Eigene Kategorien"></button>
+        <button id="btn-rules" class="icon-btn" type="button" title="Spielregeln"></button>
+        <button id="btn-close-room" class="icon-btn" type="button" title="Raum schließen und neuen Code erstellen" style="color:var(--berry);"></button>
+      </div>
+    </header>
+
+    <div class="garland-strip" aria-hidden="true">
+      <svg viewBox="0 0 680 28" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 8 Q170 24 340 12 Q510 24 660 8" opacity="0.55"/>
+        <path d="M85 13 l-6 -6 M105 15 l-5 -7 M125 16 l-4 -7 M145 17 l4 -7 M165 18 l5 -7 M185 18 l6 -6"/>
+        <path d="M225 16 l-5 -6 M245 15 l-4 -7 M265 14 l4 -7 M285 13 l5 -6"/>
+        <path d="M395 13 l-5 -6 M415 14 l-4 -7 M435 15 l4 -7 M455 16 l5 -6"/>
+        <path d="M495 18 l-6 -6 M515 18 l-5 -7 M535 17 l-4 -7 M555 16 l4 -7 M575 15 l5 -7 M595 13 l6 -6"/>
+        <g stroke="#d8a24a">
+          <path d="M340 4 L342 9.5 L347.5 11.5 L342 13.5 L340 19 L338 13.5 L332.5 11.5 L338 9.5 Z"/>
+          <circle cx="155" cy="22" r="3.2"/><path d="M155 17.5 v1.3"/>
+          <circle cx="525" cy="22" r="3.2"/><path d="M525 17.5 v1.3"/>
+        </g>
+        <g stroke="#d15353"><circle cx="255" cy="20" r="1.8"/><circle cx="425" cy="20" r="1.8"/></g>
+      </svg>
+    </div>
+
+    <main id="main-view" style="flex:1; display:flex; flex-direction:column; gap:16px;"></main>
+  </div>
+
+  <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
+
+  <script>
+  (function() {
+    "use strict";
+
+    // =========================================================================
+    // 0. LINE ICON SET (16px / 18px, stroke-width 1.5, currentColor)
+    // =========================================================================
+    const ICONS = {
+      snowflake: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.93 7l14.14 10M19.07 7L4.93 17M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/></svg>',
+      volumeOn: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+      volumeOff: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>',
+      sun: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+      moon: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+      edit: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+      help: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
+      users: '<svg class="ico ico-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      sliders: '<svg class="ico ico-18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>',
+      plus: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+      x: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+      check: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+      swap: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>',
+      shuffle: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>',
+      trophy: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+      timer: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>',
+      pause: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>',
+      play: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+      eye: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+      eyeOff: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>',
+      skip: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>',
+      stop: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>',
+      arrowLeft: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>',
+      arrowRight: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
+      star: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+      rotate: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+      tv: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>',
+      phone: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+      lock: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+      clock: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+      pineCorner: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 C8 12, 16 6, 26 4"/><path d="M10 12 L6 7 M14 9 L11 4 M19 6 L18 2 M12 15 L17 16 M16 11 L21 12"/><circle cx="8" cy="18" r="1.6" stroke="#d15353"/></svg>'
+    };
+
+    // =========================================================================
+    // 1. INTEGRATED QUESTION BANK (Tiered 1=Basis, 2=Mitte, 3=Spitze)
+    // =========================================================================
+    const BUILTIN_VORRUNDE_ADULT = [
+      { id: "a1", tier: 1, title: "Küche & Kulinarik", terms: ["Schneebesen", "Knoblauchpresse", "Sauerteig", "Röstzwiebeln", "Pellkartoffeln", "Backpapier", "Kräuterbutter"] },
+      { id: "a2", tier: 2, title: "Rund um die Welt", terms: ["Eiffelturm", "Kompass", "Zeitzone", "Reisepass", "Äquator", "Fjord", "Sahara"] },
+      { id: "a3", tier: 1, title: "Weihnachten & Winter", terms: ["Adventskranz", "Spekulatius", "Glühwein", "Mistelzweig", "Schlittschuh", "Räuchermann", "Christstollen"] },
+      { id: "a4", tier: 2, title: "Technik & Erfindungen", terms: ["Glühbirne", "WLAN-Router", "Mikroskop", "Staubsauger", "Powerbank", "Thermostat", "Fernbedienung"] },
+      { id: "a5", tier: 2, title: "Natur & Tierwelt", terms: ["Zugvogel", "Chamäleon", "Ebbe und Flut", "Korallenriff", "Biberdamm", "Nektar", "Bernstein"] },
+      { id: "a6", tier: 3, title: "Körper & Gesundheit", terms: ["Schlüsselbein", "Pulsschlag", "Fieberthermometer", "Muskelkater", "Sehnerv", "Pflaster", "Trommelfell"] },
+      { id: "a7", tier: 2, title: "Film, Bühne & Musik", terms: ["Scheinwerfer", "Drehbuch", "Dirigent", "Filmmusik", "Ohrwurm", "Vorhang", "Stuntman"] },
+      { id: "a8", tier: 2, title: "Berufe & Handwerk", terms: ["Schornsteinfeger", "Goldschmied", "Steuerberater", "Zimmermann", "Apotheker", "Lokführer", "Journalist"] },
+      { id: "a9", tier: 1, title: "Sport & Spiel", terms: ["Elfmeter", "Schachmatt", "Staffellauf", "Zielgerade", "Tischtennis", "Schiedsrichter", "Heimvorteil"] },
+      { id: "a10", tier: 3, title: "Geschichte & Antike", terms: ["Ritterrüstung", "Buchdruck", "Pharao", "Burggraben", "Mauerfall", "Sonnenuhr", "Lagerfeuer"] },
+      { id: "a11", tier: 3, title: "Wissenschaft & Weltall", terms: ["Schwerkraft", "Milchstraße", "Sonnenfinsternis", "Magnetfeld", "Reagenzglas", "Satellit", "Treibhauseffekt"] },
+      { id: "a12", tier: 1, title: "Alltag & Haushalt", terms: ["Wäscheklammer", "Briefkasten", "Türspion", "Kehrblech", "Fußmatte", "Verlängerungskabel", "Einkaufszettel"] },
+      { id: "a13", tier: 1, title: "Städte & Bauwerke", terms: ["Hängebrücke", "Wolkenkratzer", "Rathaus", "Leuchtturm", "Kopfsteinpflaster", "Marktplatz", "U-Bahn-Station"] },
+      { id: "a14", tier: 1, title: "Verkehr & Reisen", terms: ["Kreisverkehr", "Wartesaal", "Gepäckband", "Tankstelle", "Nachtzug", "Fährhafen", "Sicherheitsgurt"] },
+      { id: "a15", tier: 1, title: "Garten & Pflanzen", terms: ["Gießkanne", "Komposthaufen", "Löwenzahn", "Gewächshaus", "Heckenschere", "Blumenzwiebel", "Sonnenblume"] },
+      { id: "a16", tier: 3, title: "Musikinstrumente", terms: ["Akkordeon", "Kontrabass", "Stimmgabel", "Metronom", "Konzertflügel", "Querflöte", "Pauke"] },
+      { id: "a17", tier: 1, title: "Kleidung & Mode", terms: ["Reißverschluss", "Manschettenknopf", "Rollkragen", "Lederstiefel", "Regenschirm", "Fliege", "Strickjacke"] },
+      { id: "a18", tier: 2, title: "Wetter & Klima", terms: ["Regenbogen", "Hagelsturm", "Morgennebel", "Wetterbericht", "Gewitterwolke", "Bodenfrost", "Hitzeperiode"] },
+      { id: "a19", tier: 3, title: "Feste & Bräuche", terms: ["Polterabend", "Richtfest", "Osterfeuer", "Feuerwerk", "Tischrede", "Wichteln", "Jubiläum"] },
+      { id: "a20", tier: 1, title: "Süßes & Café", terms: ["Bienenstich", "Cappuccino", "Marzipan", "Windbeutel", "Praline", "Zimtrolle", "Eisdiele"] },
+      { id: "a21", tier: 1, title: "Büro & Schule", terms: ["Aktenordner", "Textmarker", "Tacker", "Locher", "Kalenderblatt", "Flipchart", "Kugelschreiber"] },
+      { id: "a22", tier: 2, title: "Deutschland & Europa", terms: ["Zugspitze", "Bodensee", "Brandenburger Tor", "Donau", "Nordseeinsel", "Mittelmeer", "Alpenpass"] },
+      { id: "a23", tier: 3, title: "Medien & Sprache", terms: ["Schlagzeile", "Podcast", "Kreuzworträtsel", "Eselsbrücke", "Taschenbuch", "Sprichwort", "Livestream"] },
+      { id: "a24", tier: 2, title: "Freizeit & Hobbys", terms: ["Flohmarkt", "Brettspiel", "Campingplatz", "Fotoalbum", "Kletterwand", "Puzzle", "Lagerfeuerlied"] }
+    ];
+
+    const BUILTIN_VORRUNDE_KIDS = [
+      { id: "k1", tier: 1, title: "Tiere auf dem Bauernhof", terms: ["Kuh", "Schwein", "Traktor", "Scheune", "Hahn", "Schaf", "Pferd"] },
+      { id: "k2", tier: 1, title: "Wilde Tiere im Zoo", terms: ["Elefant", "Giraffe", "Pinguin", "Löwe", "Känguru", "Flamingo", "Affe"] },
+      { id: "k3", tier: 1, title: "Schule & Schulranzen", terms: ["Tafel", "Radiergummi", "Pause", "Buntstift", "Hausaufgabe", "Lineal", "Turnhalle"] },
+      { id: "k4", tier: 1, title: "Weihnachten & Nikolaus", terms: ["Weihnachtsbaum", "Schlitten", "Rentier", "Plätzchen", "Geschenk", "Wunschzettel", "Stern"] },
+      { id: "k5", tier: 2, title: "Märchen & Fantasie", terms: ["Drache", "Prinzessin", "Zauberstab", "Ritter", "Einhorn", "Zwerg", "Schloss"] },
+      { id: "k6", tier: 1, title: "Obst & Gemüse", terms: ["Erdbeere", "Banane", "Karotte", "Wassermelone", "Apfel", "Tomate", "Gurke"] },
+      { id: "k7", tier: 1, title: "Leckeres Essen", terms: ["Pizza", "Pfannkuchen", "Eis", "Spaghetti", "Pommes", "Schokolade", "Brezel"] },
+      { id: "k8", tier: 2, title: "Spielzeug & Kinderzimmer", terms: ["Teddybär", "Bauklötze", "Luftballon", "Seifenblase", "Drachensteigen", "Schaukel", "Rutsche"] },
+      { id: "k9", tier: 2, title: "Sport & Bewegung", terms: ["Fußball", "Fahrrad", "Schwimmen", "Trampolin", "Torwart", "Klettern", "Rennen"] },
+      { id: "k10", tier: 2, title: "Fahrzeuge & Unterwegs", terms: ["Feuerwehrauto", "Eisenbahn", "Flugzeug", "Hubschrauber", "Schiff", "Bagger", "Ampel"] },
+      { id: "k11", tier: 2, title: "Sommer & Strand", terms: ["Sandburg", "Sonnencreme", "Muschel", "Sonnenbrille", "Badehose", "Picknick", "Eiswagen"] },
+      { id: "k12", tier: 2, title: "Winter & Schnee", terms: ["Schneemann", "Schneeball", "Handschuhe", "Schal", "Schlittenfahren", "Eiszapfen", "Kamin"] },
+      { id: "k13", tier: 3, title: "Berufe zum Staunen", terms: ["Feuerwehrmann", "Ärztin", "Polizist", "Bäcker", "Astronaut", "Tierarzt", "Kapitän"] },
+      { id: "k14", tier: 3, title: "Mein Körper", terms: ["Nase", "Ellenbogen", "Zähne", "Bauchnabel", "Finger", "Ohren", "Herz"] },
+      { id: "k15", tier: 1, title: "Zuhause & Wohnen", terms: ["Kissen", "Kühlschrank", "Badewanne", "Zahnbürste", "Sofa", "Wecker", "Spiegel"] },
+      { id: "k16", tier: 3, title: "Natur & Himmel", terms: ["Sonne", "Regenbogen", "Wolke", "Blitz", "Schmetterling", "Marienkäfer", "Blume"] },
+      { id: "k17", tier: 3, title: "Musik & Geräusche", terms: ["Gitarre", "Trommel", "Klavier", "Singen", "Klatschen", "Pfeifen", "Flöte"] },
+      { id: "k18", tier: 1, title: "Kleidung", terms: ["Gummistiefel", "Mütze", "Socken", "Regenjacke", "Schlafanzug", "Turnschuhe", "Brille"] }
+    ];
+
+    const BUILTIN_FINALE_ADULT = [
+      { title: "Dinge, die man im Badezimmer findet", tier: 1 },
+      { title: "Rote Lebensmittel", tier: 1 },
+      { title: "Sportarten mit einem Ball", tier: 1 },
+      { title: "Dinge aus Holz", tier: 1 },
+      { title: "Dinge mit Rädern", tier: 1 },
+      { title: "Italienische Spezialitäten", tier: 1 },
+      { title: "Elektrische Küchengeräte", tier: 1 },
+      { title: "Bekannte Inseln", tier: 1 },
+      { title: "Kleidungsstücke für den Winter", tier: 1 },
+      { title: "Dinge, die man aufblasen kann", tier: 2 },
+      { title: "Berufe mit Uniform", tier: 2 },
+      { title: "Sachen, die man falten kann", tier: 2 },
+      { title: "Dinge, die im Dunkeln leuchten", tier: 2 },
+      { title: "Flüssigkeiten im Haushalt", tier: 2 },
+      { title: "Länder, die an Deutschland grenzen", tier: 2 },
+      { title: "Dinge, die kleiner werden, je öfter man sie benutzt", tier: 3 },
+      { title: "Dinge mit Zähnen", tier: 3 },
+      { title: "Sachen, die man nicht kaufen kann", tier: 3 },
+      { title: "Erfindungen der letzten 150 Jahre", tier: 3 },
+      { title: "Dinge, die man schlagen kann", tier: 3 },
+      { title: "Berühmte Bauwerke der Welt", tier: 3 }
+    ];
+
+    const BUILTIN_FINALE_KIDS = [
+      { title: "Tiere, die fliegen können", tier: 1 },
+      { title: "Gelbe Dinge", tier: 1 },
+      { title: "Sachen im Schulranzen", tier: 1 },
+      { title: "Tiere, die im Wasser leben", tier: 1 },
+      { title: "Süßigkeiten", tier: 1 },
+      { title: "Dinge auf dem Weihnachtsmarkt oder unterm Baum", tier: 1 },
+      { title: "Dinge, die rund sind", tier: 2 },
+      { title: "Sachen, die man anziehen kann", tier: 2 },
+      { title: "Tiere mit vier Beinen", tier: 2 },
+      { title: "Dinge, die laute Geräusche machen", tier: 2 },
+      { title: "Dinge, die schmelzen können", tier: 3 },
+      { title: "Sachen, die schneller sind als ein Fahrrad", tier: 3 },
+      { title: "Märchenfiguren", tier: 3 },
+      { title: "Dinge, die man nur nachts am Himmel sieht", tier: 3 }
+    ];
+
+    const TEAM_COLORS = ["#d8a24a", "#7aa8c2", "#3f9b6e", "#d15353", "#b895c8", "#c98b5b"];
+
+    // =========================================================================
+    // 2. SNOWFALL & CLOCK ENGINE
+    // =========================================================================
+    const SnowEngine = {
+      canvas: null, ctx: null, flakes: [], raf: null, enabled: true, w: 0, h: 0,
+      init() {
+        this.canvas = document.getElementById("snow-canvas");
+        if (!this.canvas) return;
+        this.ctx = this.canvas.getContext("2d");
+        this.resize();
+        window.addEventListener("resize", () => this.resize());
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) this.enabled = false;
+        this.sync();
+      },
+      resize() {
+        if (!this.canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.w = window.innerWidth;
+        this.h = window.innerHeight;
+        this.canvas.width = Math.floor(this.w * dpr);
+        this.canvas.height = Math.floor(this.h * dpr);
+        if (this.ctx) this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const count = Math.min(60, Math.max(26, Math.floor((this.w * this.h) / 23000)));
+        this.flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * this.w, y: Math.random() * this.h,
+          r: 1.1 + Math.random() * 2.1, vy: 0.35 + Math.random() * 0.65,
+          vx: (Math.random() - 0.5) * 0.35, phase: Math.random() * Math.PI * 2,
+          alpha: 0.24 + Math.random() * 0.42
+        }));
+      },
+      sync() {
+        if (!this.canvas) return;
+        if (!this.enabled) {
+          if (this.raf) cancelAnimationFrame(this.raf);
+          this.raf = null;
+          if (this.ctx) this.ctx.clearRect(0, 0, this.w, this.h);
+          return;
+        }
+        if (!this.raf) this.loop();
+      },
+      loop() {
+        if (!this.enabled || !this.ctx) return;
+        const isLight = document.body.classList.contains("theme-light");
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.w, this.h);
+        const fillBase = isLight ? "148, 138, 122" : "245, 240, 232";
+        for (let i = 0; i < this.flakes.length; i++) {
+          const f = this.flakes[i];
+          f.phase += 0.012;
+          f.x += f.vx + Math.sin(f.phase) * 0.24;
+          f.y += f.vy;
+          if (f.y > this.h + 6) { f.y = -6; f.x = Math.random() * this.w; }
+          if (f.x > this.w + 6) f.x = -6;
+          else if (f.x < -6) f.x = this.w + 6;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${fillBase}, ${isLight ? f.alpha * 0.55 : f.alpha})`;
+          ctx.fill();
+        }
+        this.raf = requestAnimationFrame(() => this.loop());
+      }
+    };
+
+    function formatClock() {
+      return new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function updateClockUI() {
+      const t = formatClock();
+      const topClock = document.getElementById("live-clock");
+      if (topClock) topClock.innerHTML = `${ICONS.clock} ${t}`;
+      document.querySelectorAll("[data-live-clock]").forEach(el => {
+        el.textContent = t;
+      });
+    }
+    setInterval(updateClockUI, 1000);
+
+    // =========================================================================
+    // 3. AUDIO ENGINE (Web Audio API)
+    // =========================================================================
+    const AudioEngine = {
+      ctx: null, enabled: true,
+      unlock() {
+        if (!this.enabled) return;
+        try {
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) this.ctx = new Ctx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+        } catch (e) {}
+      },
+      tone(freq, dur, type = "sine", vol = 0.14, delay = 0) {
+        if (!this.enabled) return;
+        this.unlock();
+        if (!this.ctx) return;
+        try {
+          const t = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        } catch (e) {}
+      },
+      ding() { this.tone(880, 0.11, "triangle", 0.16, 0); this.tone(1318.5, 0.22, "triangle", 0.18, 0.07); },
+      skip() { this.tone(420, 0.08, "sine", 0.09, 0); },
+      buzz() { this.tone(150, 0.26, "sawtooth", 0.12, 0); this.tone(115, 0.28, "sawtooth", 0.1, 0.08); },
+      tick() { this.tone(980, 0.045, "sine", 0.08, 0); },
+      timeUp() { this.tone(330, 0.18, "triangle", 0.18, 0); this.tone(262, 0.22, "triangle", 0.18, 0.18); this.tone(196, 0.45, "triangle", 0.2, 0.36); },
+      fanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.tone(n, 0.25, "triangle", 0.16, i * 0.09)); }
+    };
+
+    // =========================================================================
+    // 4. STATE, PER-TAB IDENTITY & LIVE ROOM SYNC (SSE + BroadcastChannel)
+    // =========================================================================
+    const STORAGE_KEY = "die_pyramide_host_v2";
+
+    function getTabClientId() {
+      try {
+        let cid = sessionStorage.getItem("pyramide_cid");
+        if (!cid) {
+          cid = "c_" + Math.random().toString(36).slice(2, 10);
+          sessionStorage.setItem("pyramide_cid", cid);
+        }
+        return cid;
+      } catch (e) {
+        return "c_" + Math.random().toString(36).slice(2, 10);
+      }
+    }
+
+    const MY_CLIENT_ID = getTabClientId();
+
+    function createDefaultState() {
+      return {
+        role: "host", // "host" | "player"
+        analogMode: false, // false = Handy-Modus (Standard), true = Analoger 1-Gerät-Modus
+        screen: "setup", // host: setup | board | pre_round | playing | round_summary | final_setup | final_playing | final_summary
+        theme: "dark",
+        sound: true,
+        snow: true,
+        settings: {
+          roundSeconds: 60,
+          finalSeconds: 60,
+          bonusFullCategory: 2
+        },
+        teams: [
+          { id: "t1", name: "Team Tannenbaum", players: ["Anna", "Lukas"], level: "adult", manualLevel: false, score: 0, turns: 0, explainerIdx: 0, color: TEAM_COLORS[0] },
+          { id: "t2", name: "Team Schneemann", players: ["Mia", "Ben"], level: "kids", manualLevel: false, score: 0, turns: 0, explainerIdx: 0, color: TEAM_COLORS[1] }
+        ],
+        activeTeamIdx: 0,
+        boards: { adult: [], kids: [] },
+        usedCategoryIds: { adult: [], kids: [] },
+        customCategories: { adult: [], kids: [] },
+        currentRound: null,
+        finalRound: null,
+        lastEvent: null // { type: 'correct'|'taboo'|'skip', seq: number, label: string }
+      };
+    }
+
+    let state = loadHostState();
+
+    function loadHostState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.teams) && parsed.teams.length >= 2) {
+            if (parsed.screen === "playing" || parsed.screen === "final_playing") {
+              parsed.screen = parsed.screen === "playing" ? "board" : "final_setup";
+            }
+            return { ...createDefaultState(), ...parsed };
+          }
+        }
+      } catch (e) {}
+      return createDefaultState();
+    }
+
+    function saveHostState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // Player phone local session state (per tab in sessionStorage)
+    let playerSession = {
+      step: "code", // code | name | team | level | lobby
+      roomCode: "",
+      name: "",
+      teamId: "t1",
+      level: "adult",
+      error: "",
+      roomData: null, // latest payload from server
+      lastEventSeqSeen: 0,
+      lastSecretWord: ""
+    };
+
+    try {
+      const savedPlayer = sessionStorage.getItem("pyramide_player_v2");
+      if (savedPlayer) {
+        playerSession = { ...playerSession, ...JSON.parse(savedPlayer), error: "" };
+      }
+    } catch (e) {}
+
+    function savePlayerSession() {
+      try {
+        const { roomData, error, ...persist } = playerSession;
+        sessionStorage.setItem("pyramide_player_v2", JSON.stringify(persist));
+      } catch (e) {}
+    }
+
+    // Helper to load PeerJS lazily ONLY when no /api server is available (e.g., static GitHub Pages)
+    let peerJsPromise = null;
+    function loadPeerJs() {
+      if (window.Peer) return Promise.resolve(true);
+      if (peerJsPromise) return peerJsPromise;
+      peerJsPromise = new Promise(resolve => {
+        const s = document.createElement("script");
+        s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+        s.onload = () => resolve(!!window.Peer);
+        s.onerror = () => resolve(false);
+        document.head.appendChild(s);
+      });
+      return peerJsPromise;
+    }
+
+    function getJoinLinks(code) {
+      const isLoopback = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      const base = (isLoopback && HostNet.hasServer && HostNet.lanIp && HostNet.lanIp !== "localhost")
+        ? `http://${HostNet.lanIp}:${HostNet.port}`
+        : `${location.origin}${location.pathname.replace(/index\.html$/, "")}`.replace(/\/$/, "");
+      return {
+        shortUrl: base,
+        directUrl: code ? `${base}/?room=${code}` : base
+      };
+    }
+
+    // Host Room Network State (SSE via server.js, or PeerJS WebRTC fallback on static HTTPS hosts)
+    const HostNet = {
+      hasServer: false,
+      lanIp: "localhost",
+      port: 8766,
+      roomCode: "",
+      hostToken: "",
+      joinedPlayers: [], // live array from server or PeerJS
+      sse: null,
+      bc: null,
+      peer: null,
+      peerReady: false,
+      peerConns: new Map(), // clientId -> DataConnection
+      peerPlayers: new Map(), // clientId -> player object
+      iceConfig: {
+        iceServers: [
+          { urls: "stun:stun.l.google.com:19302" },
+          { urls: "stun:stun1.l.google.com:19302" }
+        ]
+      },
+      async init() {
+        try {
+          const res = await fetch("/api/ping", { cache: "no-store" });
+          if (res.ok) {
+            const info = await res.json();
+            this.hasServer = true;
+            this.lanIp = info.lanIp || "localhost";
+            this.port = info.port || location.port || 8766;
+          }
+        } catch (e) {
+          this.hasServer = false;
+        }
+        if (typeof BroadcastChannel !== "undefined") {
+          this.bc = new BroadcastChannel("die_pyramide_room_bc");
+        }
+        if (state.role === "host") {
+          await this.ensureRoom();
+        }
+      },
+      async ensureRoom() {
+        if (this.roomCode) return;
+        if (this.hasServer) {
+          try {
+            const savedRoom = sessionStorage.getItem("pyramide_host_room");
+            const parsedSaved = savedRoom ? JSON.parse(savedRoom) : null;
+            const res = await fetch("/api/room/create", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                roomCode: parsedSaved?.roomCode || "",
+                hostState: buildPublicAndSecretHostPayload()
+              })
+            });
+            const data = await res.json();
+            if (data.ok) {
+              this.roomCode = data.roomCode;
+              this.hostToken = data.hostToken;
+              try { sessionStorage.setItem("pyramide_host_room", JSON.stringify({ roomCode: data.roomCode, hostToken: data.hostToken })); } catch (e) {}
+              this.openHostStream();
+              render();
+              return;
+            }
+          } catch (e) {}
+        }
+        // Static-host fallback: PeerJS WebRTC room (works on GitHub Pages / Netlify without Node backend)
+        this.roomCode = String(1000 + Math.floor(Math.random() * 9000));
+        await this.initPeerHost();
+        render();
+      },
+      async initPeerHost(attempt = 0) {
+        if (this.hasServer || !this.roomCode) return;
+        this.peerReady = false;
+        const ok = await loadPeerJs();
+        if (!ok || !window.Peer) return;
+        if (this.peer) { try { this.peer.destroy(); } catch (e) {} }
+        this.peerConns.clear();
+        this.peerPlayers.clear();
+        try {
+          const peer = new window.Peer("pyramide-weihnachten-" + this.roomCode, { config: this.iceConfig });
+          this.peer = peer;
+          peer.on("open", () => {
+            this.peerReady = true;
+            if (state.screen === "setup") render();
+          });
+          peer.on("disconnected", () => {
+            try { peer.reconnect(); } catch (e) {}
+          });
+          peer.on("error", err => {
+            if (err && err.type === "unavailable-id" && attempt < 6) {
+              this.roomCode = String(1000 + Math.floor(Math.random() * 9000));
+              this.initPeerHost(attempt + 1);
+            }
+          });
+          peer.on("connection", conn => {
+            conn.on("data", msg => {
+              if (!msg || msg.type !== "join" || !msg.clientId) return;
+              this.peerConns.set(msg.clientId, conn);
+              const existing = this.peerPlayers.get(msg.clientId) || {};
+              this.peerPlayers.set(msg.clientId, {
+                clientId: msg.clientId,
+                name: String(msg.name !== undefined ? msg.name : (existing.name || "")).trim().slice(0, 28),
+                teamId: String(msg.teamId !== undefined ? msg.teamId : (existing.teamId || "t1")),
+                level: (msg.level === "kids" || msg.level === "adult") ? msg.level : (existing.level || "adult"),
+                joinedAt: existing.joinedAt || Date.now()
+              });
+              this.joinedPlayers = Array.from(this.peerPlayers.values());
+              applyJoinedPlayersToTeams(this.joinedPlayers);
+              this.broadcastPeerStates();
+              if (state.screen === "setup" || state.screen === "board") render();
+            });
+            conn.on("close", () => {
+              for (const [cid, c] of this.peerConns.entries()) {
+                if (c === conn) this.peerConns.delete(cid);
+              }
+            });
+          });
+        } catch (e) {}
+      },
+      buildPeerClientPayload(clientId) {
+        const hs = buildPublicAndSecretHostPayload();
+        const isExplainer = hs.explainerClientId && hs.explainerClientId === clientId;
+        const { secretForExplainer, ...publicHs } = hs;
+        publicHs.currentRound = hs.publicRound || null;
+        publicHs.finalRound = hs.publicFinal || null;
+        return {
+          roomCode: this.roomCode,
+          players: this.joinedPlayers,
+          hostState: publicHs,
+          mySecret: isExplainer ? (secretForExplainer || null) : null
+        };
+      },
+      broadcastPeerStates() {
+        if (this.hasServer) return;
+        for (const [cid, conn] of this.peerConns.entries()) {
+          if (conn && conn.open) {
+            try { conn.send({ type: "state", state: this.buildPeerClientPayload(cid) }); } catch (e) {}
+          }
+        }
+      },
+      openHostStream() {
+        if (!this.hasServer || !this.roomCode) return;
+        if (this.sse) this.sse.close();
+        this.sse = new EventSource(`/api/stream?room=${encodeURIComponent(this.roomCode)}&clientId=${encodeURIComponent(MY_CLIENT_ID)}`);
+        this.sse.addEventListener("state", ev => {
+          try {
+            const payload = JSON.parse(ev.data);
+            const prevCount = this.joinedPlayers.length;
+            this.joinedPlayers = payload.players || [];
+            applyJoinedPlayersToTeams(this.joinedPlayers);
+            if (this.joinedPlayers.length !== prevCount || state.screen === "setup" || state.screen === "board") {
+              render();
+            }
+          } catch (e) {}
+        });
+      },
+      async pushState() {
+        if (state.role !== "host") return;
+        const payload = buildPublicAndSecretHostPayload();
+        if (this.bc) {
+          try { this.bc.postMessage({ type: "host_state", roomCode: this.roomCode, payload }); } catch (e) {}
+        }
+        if (!this.hasServer) {
+          this.broadcastPeerStates();
+          return;
+        }
+        if (!this.roomCode || !this.hostToken) return;
+        try {
+          await fetch("/api/room/host-state", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              roomCode: this.roomCode,
+              hostToken: this.hostToken,
+              hostState: payload
+            })
+          });
+        } catch (e) {}
+      },
+      async closeAndRecreateRoom() {
+        stopTimer();
+        if (this.sse) { this.sse.close(); this.sse = null; }
+        if (this.hasServer && this.roomCode && this.hostToken) {
+          try {
+            await fetch("/api/room/close", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ roomCode: this.roomCode, hostToken: this.hostToken })
+            });
+          } catch (e) {}
+        }
+        if (this.peer) {
+          for (const conn of this.peerConns.values()) {
+            try { if (conn.open) conn.send({ type: "closed" }); conn.close(); } catch (e) {}
+          }
+          this.peerConns.clear();
+          this.peerPlayers.clear();
+          try { this.peer.destroy(); } catch (e) {}
+          this.peer = null;
+        }
+        try { sessionStorage.removeItem("pyramide_host_room"); } catch (e) {}
+        this.roomCode = "";
+        this.hostToken = "";
+        this.joinedPlayers = [];
+
+        const fresh = createDefaultState();
+        fresh.theme = state.theme;
+        fresh.sound = state.sound;
+        fresh.snow = state.snow;
+        fresh.analogMode = state.analogMode;
+        fresh.settings = state.settings;
+        fresh.customCategories = state.customCategories;
+        fresh.teams = state.teams.map(t => ({
+          ...t,
+          players: [],
+          score: 0,
+          turns: 0,
+          explainerIdx: 0,
+          level: "adult",
+          manualLevel: false
+        }));
+        state = fresh;
+        saveHostState();
+        await this.ensureRoom();
+        render();
+      }
+    };
+
+    function getTeamJoinedPlayers(teamId) {
+      return (HostNet.joinedPlayers || []).filter(p => p.teamId === teamId && p.name);
+    }
+
+    function applyJoinedPlayersToTeams(players) {
+      state.teams.forEach(team => {
+        const joined = players.filter(p => p.teamId === team.id && p.name);
+        if (joined.length > 0) {
+          team.players = joined.map(p => p.name);
+          if (!team.manualLevel) {
+            // If any player in the team selects kids, default team to kids (fair for kids/mixed teams); if all adult -> adult
+            const hasKids = joined.some(p => p.level === "kids");
+            team.level = hasKids ? "kids" : "adult";
+          }
+        }
+      });
+      saveHostState();
+    }
+
+    function getActiveExplainerAndGuesser(team) {
+      const joined = getTeamJoinedPlayers(team.id);
+      if (joined.length >= 2) {
+        const expIdx = team.explainerIdx % joined.length;
+        const guessIdx = (expIdx + 1) % joined.length;
+        return {
+          explainerName: joined[expIdx].name,
+          guesserName: joined[guessIdx].name,
+          explainerClientId: joined[expIdx].clientId,
+          guesserClientId: joined[guessIdx].clientId
+        };
+      }
+      if (joined.length === 1) {
+        const names = getTeamPlayers(team);
+        const expIsJoined = (team.explainerIdx % 2) === 0;
+        return {
+          explainerName: expIsJoined ? joined[0].name : (names[1] || "Partner"),
+          guesserName: expIsJoined ? (names[1] || "Partner") : joined[0].name,
+          explainerClientId: expIsJoined ? joined[0].clientId : null,
+          guesserClientId: expIsJoined ? null : joined[0].clientId
+        };
+      }
+      const roles = getCurrentRoles(team);
+      return {
+        explainerName: roles.explainer,
+        guesserName: roles.guesser,
+        explainerClientId: null,
+        guesserClientId: null
+      };
+    }
+
+    function buildPublicAndSecretHostPayload() {
+      const activeTeam = state.teams[state.activeTeamIdx] || state.teams[0];
+      const roleInfo = getActiveExplainerAndGuesser(activeTeam);
+
+      let publicRound = null;
+      let secretForExplainer = null;
+
+      if (state.currentRound) {
+        const r = state.currentRound;
+        const rTeam = state.teams[r.teamIdx] || activeTeam;
+        const rRoles = getActiveExplainerAndGuesser(rTeam);
+        const curIdx = r.queue.length > 0 ? r.queue[0] : -1;
+        publicRound = {
+          teamIdx: r.teamIdx,
+          title: r.title,
+          isTop: r.isTop,
+          timeLeft: r.timeLeft,
+          totalTime: r.totalTime,
+          paused: r.paused,
+          currentIdx: curIdx,
+          counts: {
+            correct: r.items.filter(i => i.status === "correct").length,
+            taboo: r.items.filter(i => i.status === "taboo").length,
+            skipped: r.items.filter(i => i.status === "skipped").length,
+            remaining: r.queue.length,
+            total: r.items.length
+          },
+          items: r.items.map(i => ({
+            status: i.status,
+            word: (state.screen === "round_summary" || i.status === "correct" || i.status === "taboo") ? i.word : null
+          }))
+        };
+        if (state.screen === "playing" && curIdx >= 0) {
+          secretForExplainer = {
+            mode: "vorrunde",
+            title: r.title,
+            word: r.items[curIdx].word,
+            index: curIdx,
+            total: r.items.length,
+            counts: publicRound.counts
+          };
+        }
+        Object.assign(roleInfo, rRoles);
+      }
+
+      let publicFinal = null;
+      if (state.finalRound) {
+        const f = state.finalRound;
+        const fTeam = state.teams[f.teamIdx] || activeTeam;
+        const fRoles = getActiveExplainerAndGuesser(fTeam);
+        publicFinal = {
+          teamIdx: f.teamIdx,
+          activeIdx: f.activeIdx,
+          timeLeft: f.timeLeft,
+          totalTime: f.totalTime,
+          paused: f.paused,
+          counts: {
+            correct: f.bricks.filter(b => b.status === "solved").length,
+            taboo: f.bricks.filter(b => b.status === "taboo").length,
+            skipped: 0,
+            remaining: f.bricks.filter(b => b.status === "open").length,
+            total: f.bricks.length
+          },
+          bricks: f.bricks.map(b => ({
+            idx: b.idx,
+            tier: b.tier,
+            status: b.status,
+            title: (state.screen === "final_summary" || b.status === "solved" || b.status === "taboo") ? b.title : null
+          }))
+        };
+        if (state.screen === "final_playing" && f.bricks[f.activeIdx]) {
+          secretForExplainer = {
+            mode: "finale",
+            title: "Final-Pyramide · Beispiele nennen",
+            word: f.bricks[f.activeIdx].title,
+            index: f.activeIdx,
+            total: f.bricks.length,
+            counts: publicFinal.counts
+          };
+        }
+        Object.assign(roleInfo, fRoles);
+      }
+
+      return {
+        screen: state.screen,
+        teams: state.teams.map(t => ({
+          id: t.id, name: t.name, level: t.level, score: t.score, turns: t.turns, color: t.color, players: t.players
+        })),
+        activeTeamIdx: state.activeTeamIdx,
+        boards: {
+          adult: (state.boards.adult || []).map(c => ({ slot: c.slot, title: c.title, played: c.played, pointsEarned: c.pointsEarned })),
+          kids: (state.boards.kids || []).map(c => ({ slot: c.slot, title: c.title, played: c.played, pointsEarned: c.pointsEarned }))
+        },
+        settings: state.settings,
+        publicRound,
+        publicFinal,
+        lastEvent: state.lastEvent,
+        explainerClientId: roleInfo.explainerClientId,
+        guesserClientId: roleInfo.guesserClientId,
+        explainerName: roleInfo.explainerName,
+        guesserName: roleInfo.guesserName,
+        secretForExplainer
+      };
+    }
+
+    // Player Phone Stream (SSE via server.js, or PeerJS WebRTC fallback on static hosts)
+    const PlayerNet = {
+      sse: null,
+      peer: null,
+      conn: null,
+      resetToJoin(message) {
+        if (this.sse) { this.sse.close(); this.sse = null; }
+        if (this.conn) { try { this.conn.close(); } catch (e) {} this.conn = null; }
+        if (this.peer) { try { this.peer.destroy(); } catch (e) {} this.peer = null; }
+        playerSession.step = "code";
+        playerSession.roomCode = "";
+        playerSession.roomData = null;
+        playerSession.lastEventSeqSeen = 0;
+        playerSession.lastSecretWord = "";
+        playerSession.error = message || "";
+        savePlayerSession();
+        render();
+      },
+      applyIncomingState(next) {
+        const prev = playerSession.roomData;
+        playerSession.roomData = next;
+        const prevScr = prev?.hostState?.screen;
+        const nextScr = next?.hostState?.screen;
+        if (prev && prevScr === nextScr && (nextScr === "playing" || nextScr === "final_playing")) {
+          const pr = nextScr === "final_playing" ? prev.hostState?.finalRound : prev.hostState?.currentRound;
+          const nr = nextScr === "final_playing" ? next.hostState?.finalRound : next.hostState?.currentRound;
+          const sameSeq = (prev.hostState?.lastEvent?.seq || 0) === (next.hostState?.lastEvent?.seq || 0);
+          const sameWord = (prev.mySecret?.word || "") === (next.mySecret?.word || "");
+          const sameCounts = JSON.stringify(pr?.counts) === JSON.stringify(nr?.counts);
+          const samePaused = pr?.paused === nr?.paused;
+          const sameExp = prev.hostState?.explainerClientId === next.hostState?.explainerClientId;
+          if (nr && sameSeq && sameWord && sameCounts && samePaused && sameExp) {
+            const digits = document.getElementById("p-timer-digits");
+            const bar = document.getElementById("p-timer-bar");
+            if (digits) { digits.textContent = nr.timeLeft + " s"; digits.classList.toggle("urgent", nr.timeLeft <= 10); }
+            if (bar) { bar.style.transform = `scaleX(${Math.max(0, nr.timeLeft / nr.totalTime)})`; bar.classList.toggle("urgent", nr.timeLeft <= 10); }
+            return;
+          }
+        }
+        render();
+      },
+      async joinOrUpdate(fields) {
+        Object.assign(playerSession, fields);
+        savePlayerSession();
+        if (!HostNet.hasServer) {
+          return this.joinViaPeer();
+        }
+        try {
+          const res = await fetch("/api/room/join", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              roomCode: playerSession.roomCode,
+              clientId: MY_CLIENT_ID,
+              name: playerSession.name,
+              teamId: playerSession.teamId,
+              level: playerSession.level
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            if (res.status === 404) {
+              this.resetToJoin("Raum geschlossen oder ungültiger Code. Bitte neu beitreten.");
+            } else {
+              playerSession.error = data.error || "Raum nicht gefunden";
+              render();
+            }
+            return false;
+          }
+          playerSession.error = "";
+          playerSession.roomData = data.state;
+          this.openStream();
+          render();
+          return true;
+        } catch (e) {
+          playerSession.error = "Verbindung zum Server fehlgeschlagen";
+          render();
+          return false;
+        }
+      },
+      async joinViaPeer() {
+        const ok = await loadPeerJs();
+        if (!ok || !window.Peer) {
+          playerSession.error = "Keine Verbindung zum Raum-Dienst möglich.";
+          render();
+          return false;
+        }
+        const sendJoin = () => {
+          if (this.conn && this.conn.open) {
+            this.conn.send({
+              type: "join",
+              clientId: MY_CLIENT_ID,
+              name: playerSession.name,
+              teamId: playerSession.teamId,
+              level: playerSession.level
+            });
+          }
+        };
+        if (this.conn && this.conn.open && this.conn.peer === "pyramide-weihnachten-" + playerSession.roomCode) {
+          sendJoin();
+          return true;
+        }
+        return new Promise(resolve => {
+          let settled = false;
+          const finish = (val) => { if (!settled) { settled = true; resolve(val); } };
+          try {
+            if (this.peer) { try { this.peer.destroy(); } catch (e) {} }
+            const peer = new window.Peer({ config: HostNet.iceConfig });
+            this.peer = peer;
+            const timer = setTimeout(() => {
+              playerSession.error = "Raum-Code nicht erreichbar. Prüfe den Code auf dem iPad.";
+              render();
+              finish(false);
+            }, 9000);
+            peer.on("open", () => {
+              const conn = peer.connect("pyramide-weihnachten-" + playerSession.roomCode, { reliable: true });
+              this.conn = conn;
+              conn.on("open", () => {
+                sendJoin();
+              });
+              conn.on("data", msg => {
+                if (!msg) return;
+                if (msg.type === "closed") {
+                  clearTimeout(timer);
+                  this.resetToJoin("Der Raum wurde geschlossen. Bitte neuen Code eingeben.");
+                  finish(false);
+                  return;
+                }
+                if (msg.type === "state" && msg.state) {
+                  clearTimeout(timer);
+                  playerSession.error = "";
+                  this.applyIncomingState(msg.state);
+                  finish(true);
+                }
+              });
+              conn.on("close", () => {
+                this.resetToJoin("Verbindung zum Raum beendet. Bitte neuen Code eingeben.");
+              });
+            });
+            peer.on("error", () => {
+              clearTimeout(timer);
+              playerSession.error = "Raum-Code nicht gefunden.";
+              render();
+              finish(false);
+            });
+          } catch (e) {
+            playerSession.error = "Verbindung fehlgeschlagen";
+            render();
+            finish(false);
+          }
+        });
+      },
+      openStream() {
+        if (!HostNet.hasServer || !playerSession.roomCode) return;
+        if (this.sse) this.sse.close();
+        this.sse = new EventSource(`/api/stream?room=${encodeURIComponent(playerSession.roomCode)}&clientId=${encodeURIComponent(MY_CLIENT_ID)}`);
+        this.sse.addEventListener("closed", () => {
+          this.resetToJoin("Der Raum wurde geschlossen. Bitte neuen Code eingeben.");
+        });
+        this.sse.onerror = () => {
+          if (this.sse && this.sse.readyState === EventSource.CLOSED) {
+            this.resetToJoin("Verbindung zum Raum beendet. Bitte neuen Code eingeben.");
+          }
+        };
+        this.sse.addEventListener("state", ev => {
+          try {
+            this.applyIncomingState(JSON.parse(ev.data));
+          } catch (e) {}
+        });
+      }
+    };
+
+    // =========================================================================
+    // 5. HELPERS & BOARD LOGIC
+    // =========================================================================
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function esc(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function getTeamPlayers(team) {
+      const clean = (team.players || []).map(p => p.trim()).filter(Boolean);
+      return clean.length >= 2 ? clean : [clean[0] || "Spieler 1", "Spieler 2"];
+    }
+
+    function getCurrentRoles(team) {
+      const players = getTeamPlayers(team);
+      const expIdx = team.explainerIdx % players.length;
+      const guessIdx = (expIdx + 1) % players.length;
+      return { explainer: players[expIdx], guesser: players[guessIdx] };
+    }
+
+    function getPoolForLevel(level) {
+      const base = level === "kids" ? BUILTIN_VORRUNDE_KIDS : BUILTIN_VORRUNDE_ADULT;
+      const custom = (state.customCategories && state.customCategories[level]) || [];
+      return [...custom, ...base];
+    }
+
+    function dealBoard(level) {
+      const pool = getPoolForLevel(level);
+      let used = state.usedCategoryIds[level] || [];
+      const pickTier = (tier, count) => {
+        let tierPool = pool.filter(c => (c.tier || 2) === tier);
+        let avail = tierPool.filter(c => !used.includes(c.id));
+        if (avail.length < count) {
+          used = used.filter(id => !tierPool.some(c => c.id === id));
+          avail = tierPool.slice();
+        }
+        return shuffle(avail).slice(0, count);
+      };
+      const picked = [...pickTier(3, 1), ...pickTier(2, 2), ...pickTier(1, 3)];
+      state.usedCategoryIds[level] = [...used, ...picked.map(c => c.id)];
+      state.boards[level] = picked.map((cat, idx) => ({ ...cat, slot: idx, played: false, playedBy: null, pointsEarned: 0 }));
+      saveHostState();
+    }
+
+    function ensureBoardsReady() {
+      if (!state.boards.adult || state.boards.adult.length < 6) dealBoard("adult");
+      if (!state.boards.kids || state.boards.kids.length < 6) dealBoard("kids");
+    }
+
+    function levelLabel(level) { return level === "kids" ? "Kinder" : "Erwachsene"; }
+    function levelDotColor(level) { return level === "kids" ? "var(--ice)" : "var(--accent)"; }
+
+    // =========================================================================
+    // 6. TIMER MANAGEMENT (Host drives clock and syncs every 1s)
+    // =========================================================================
+    let timerInterval = null;
+    let timerCallbacks = { onTick: null, onExpire: null };
+
+    function stopTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      timerCallbacks.onTick = null;
+      timerCallbacks.onExpire = null;
+    }
+
+    function startRoundTimer(onTick, onExpire) {
+      timerCallbacks.onTick = onTick;
+      timerCallbacks.onExpire = onExpire;
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        const roundObj = state.screen === "playing" ? state.currentRound : state.finalRound;
+        if (!roundObj || roundObj.paused) return;
+        roundObj.timeLeft = Math.max(0, roundObj.timeLeft - 1);
+        if (roundObj.timeLeft > 0 && roundObj.timeLeft <= 10) AudioEngine.tick();
+        if (timerCallbacks.onTick) timerCallbacks.onTick();
+        HostNet.pushState();
+        if (roundObj.timeLeft <= 0) {
+          const expireFn = timerCallbacks.onExpire;
+          stopTimer();
+          AudioEngine.timeUp();
+          if (expireFn) expireFn();
+        }
+      }, 1000);
+    }
+
+    function triggerScreenFlash(type) {
+      const ov = document.getElementById("screen-flash-overlay");
+      if (!ov || !type) return;
+      ov.classList.remove("pulse-correct", "pulse-taboo", "pulse-skip");
+      void ov.offsetWidth;
+      if (type === "correct") ov.classList.add("pulse-correct");
+      else if (type === "taboo") ov.classList.add("pulse-taboo");
+      else if (type === "skip") ov.classList.add("pulse-skip");
+    }
+
+    function emitHostEvent(type, label) {
+      state.lastEvent = {
+        type,
+        label,
+        seq: ((state.lastEvent && state.lastEvent.seq) || 0) + 1
+      };
+      triggerScreenFlash(type);
+    }
+
+    // =========================================================================
+    // 7. RENDERING ENGINE
+    // =========================================================================
+    const mainView = document.getElementById("main-view");
+    const modalRoot = document.getElementById("modal-root");
+    let lastRenderedKey = "";
+
+    function applyPreferences() {
+      document.body.classList.toggle("theme-light", state.theme === "light");
+      document.body.classList.toggle("is-player", state.role === "player");
+      const activePlay = state.role === "host"
+        ? (state.screen === "playing" || state.screen === "final_playing")
+        : (playerSession.roomData && ["playing", "final_playing"].includes(playerSession.roomData.hostState?.screen));
+      document.body.classList.toggle("is-playing", !!activePlay);
+
+      AudioEngine.enabled = !!state.sound;
+      SnowEngine.enabled = state.snow !== false;
+      SnowEngine.sync();
+
+      document.getElementById("brand-sub-text").textContent = state.role === "host"
+        ? "iPad-Steuerung & Zuschauer-Übersicht"
+        : "Spieler-Handy";
+
+      const btnRole = document.getElementById("btn-switch-role");
+      btnRole.innerHTML = state.role === "host"
+        ? `${ICONS.phone}<span class="btn-label-opt">Als Spieler beitreten</span>`
+        : `${ICONS.tv}<span class="btn-label-opt">iPad-Leitung</span>`;
+
+      const btnSnow = document.getElementById("btn-snow");
+      btnSnow.innerHTML = `${ICONS.snowflake}<span class="btn-label-opt">Schnee</span>`;
+      btnSnow.classList.toggle("is-active", SnowEngine.enabled);
+
+      const btnSound = document.getElementById("btn-sound");
+      btnSound.innerHTML = `${state.sound ? ICONS.volumeOn : ICONS.volumeOff}<span class="btn-label-opt">${state.sound ? "Ton an" : "Ton aus"}</span>`;
+
+      const btnTheme = document.getElementById("btn-theme");
+      btnTheme.innerHTML = `${state.theme === "light" ? ICONS.moon : ICONS.sun}<span class="btn-label-opt">${state.theme === "light" ? "Dunkel" : "Hell"}</span>`;
+
+      const btnCustom = document.getElementById("btn-custom");
+      btnCustom.innerHTML = `${ICONS.edit}<span class="btn-label-opt">Eigene</span>`;
+      btnCustom.classList.toggle("hidden", state.role !== "host");
+
+      document.getElementById("btn-rules").innerHTML = `${ICONS.help}<span class="btn-label-opt">Regeln</span>`;
+
+      const btnCloseRoom = document.getElementById("btn-close-room");
+      btnCloseRoom.innerHTML = `${ICONS.x}<span class="btn-label-opt">Raum schließen</span>`;
+      btnCloseRoom.classList.toggle("hidden", state.role !== "host");
+
+      updateClockUI();
+    }
+
+    function render() {
+      applyPreferences();
+      const key = state.role === "host"
+        ? `host:${state.screen}`
+        : `player:${playerSession.step}:${playerSession.roomData?.hostState?.screen || "none"}`;
+      if (key !== lastRenderedKey) {
+        lastRenderedKey = key;
+        mainView.classList.remove("view-animate");
+        void mainView.offsetWidth;
+        mainView.classList.add("view-animate");
+      }
+
+      if (state.role === "player") {
+        renderPlayerApp();
+        return;
+      }
+
+      switch (state.screen) {
+        case "setup": renderSetup(); break;
+        case "board": renderBoard(); break;
+        case "pre_round": renderPreRound(); break;
+        case "playing": renderPlaying(); break;
+        case "round_summary": renderRoundSummary(); break;
+        case "final_setup": renderFinalSetup(); break;
+        case "final_playing": renderFinalPlaying(); break;
+        case "final_summary": renderFinalSummary(); break;
+        default: renderSetup();
+      }
+    }
+
+    // =========================================================================
+    // 8. HOST SCREENS (iPad / Main Screen)
+    // =========================================================================
+    function renderSetup() {
+      stopTimer();
+      const { shortUrl, directUrl } = getJoinLinks(HostNet.roomCode || "");
+      const isAnalog = !!state.analogMode;
+
+      const teamsHtml = state.teams.map((t, idx) => {
+        const joined = getTeamJoinedPlayers(t.id);
+        const playersStr = (t.players || []).join(", ");
+
+        if (!isAnalog) {
+          // HANDY-MODUS: Teamname editierbar + reine Live-Vorschau wer beigetreten ist (keine manuelle Spieler-Eingabe)
+          return `
+            <div class="team-card">
+              <div class="team-card-head">
+                <span class="status-dot" style="background:${t.color}"></span>
+                <input class="input-field" data-team-name="${idx}" value="${esc(t.name)}" placeholder="Teamname" />
+                ${state.teams.length > 2 ? `<button class="icon-btn" type="button" data-remove-team="${idx}" style="color:var(--berry);padding:0 10px;">${ICONS.x}</button>` : ""}
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <span class="field-label" style="margin:0;">Beigetretene Spieler (${joined.length})</span>
+                <span class="meta-tag">
+                  <span class="status-dot" style="background:${levelDotColor(t.level)}"></span>
+                  ${joined.length > 0 ? levelLabel(t.level) : "Offen"}
+                </span>
+              </div>
+
+              ${joined.length > 0 ? `
+                <div class="player-chips">
+                  ${joined.map(p => `
+                    <span class="meta-tag">
+                      <span class="status-dot" style="background:${levelDotColor(p.level)}"></span>
+                      ${esc(p.name)} · ${levelLabel(p.level)}
+                    </span>
+                  `).join("")}
+                </div>
+              ` : `
+                <div class="muted" style="padding:8px 12px; border-radius:var(--r-ctrl); background:var(--surface); border:1px dashed var(--hairline);">
+                  Warte auf Login per Handy-Code…
+                </div>
+              `}
+            </div>
+          `;
+        }
+
+        // ANALOGER MODUS: Manuelle Spieler- und Wissensstufen-Eingabe für 1-Gerät-Spiel
+        return `
+          <div class="team-card">
+            <div class="team-card-head">
+              <span class="status-dot" style="background:${t.color}"></span>
+              <input class="input-field" data-team-name="${idx}" value="${esc(t.name)}" placeholder="Teamname" />
+              ${state.teams.length > 2 ? `<button class="icon-btn" type="button" data-remove-team="${idx}" style="color:var(--berry);padding:0 10px;">${ICONS.x}</button>` : ""}
+            </div>
+            <div>
+              <label class="field-label">Spieler (durch Komma trennen)</label>
+              <input class="input-field" data-team-players="${idx}" value="${esc(playersStr)}" placeholder="Anna, Lukas" />
+            </div>
+            <div>
+              <label class="field-label">Wissensstufe</label>
+              <div class="segmented">
+                <button type="button" class="seg-btn ${t.level === "adult" ? "active" : ""}" data-team-level="${idx}:adult">
+                  <span class="status-dot" style="background:var(--accent)"></span>Erwachsene
+                </button>
+                <button type="button" class="seg-btn ${t.level === "kids" ? "active" : ""}" data-team-level="${idx}:kids">
+                  <span class="status-dot" style="background:var(--ice)"></span>Kinder
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const hasSavedProgress = state.teams.some(t => t.score > 0 || t.turns > 0);
+      const adultTotal = BUILTIN_VORRUNDE_ADULT.length + state.customCategories.adult.length;
+      const kidsTotal = BUILTIN_VORRUNDE_KIDS.length + state.customCategories.kids.length;
+
+      mainView.innerHTML = `
+        ${!isAnalog ? `
+          <section class="room-banner">
+            <div style="flex:1 1 320px; min-width:0;">
+              <div class="meta-tag warn" style="margin-bottom:8px;">${ICONS.phone} Handy-Modus · Raum bereit</div>
+              <h1 style="margin:0 0 6px; font-size:1.3rem; font-weight:500;">Mit dem Handy beitreten</h1>
+              <div class="secondary" style="margin-bottom:10px;">Diesen Link am Handy öffnen und den 4-stelligen Raum-Code eingeben:</div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="mono-num" style="padding:8px 12px; border-radius:var(--r-ctrl); background:var(--bg-deep); border:1px solid var(--hairline-strong); color:var(--text); font-size:0.95rem; word-break:break-all;">${esc(shortUrl)}</span>
+                <button id="btn-copy-join" class="btn btn-secondary btn-sm" type="button">Link kopieren</button>
+              </div>
+              <div class="muted mono-num" style="margin-top:6px; font-size:0.78rem;">Direktlink mit Code: ${esc(directUrl)}</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="muted" style="margin-bottom:4px;">Raum-Code</div>
+              <div class="room-code-box">${HostNet.roomCode || "----"}</div>
+            </div>
+          </section>
+        ` : `
+          <section class="room-banner">
+            <div>
+              <div class="meta-tag" style="margin-bottom:8px;">${ICONS.eye} Analoger Modus (1 Gerät ohne Handys)</div>
+              <h1 style="margin:0 0 4px; font-size:1.25rem; font-weight:500;">Klassisches Spiel am iPad</h1>
+              <div class="secondary">Begriffe erscheinen direkt hier auf dem iPad für den Erklärer.</div>
+            </div>
+            <button id="btn-toggle-analog-top" class="btn btn-secondary" type="button">${ICONS.phone} Zurück zum Handy-Modus</button>
+          </section>
+        `}
+
+        <section class="panel">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">${ICONS.users} ${isAnalog ? "Teams und Spieler (Analog)" : "Live-Vorschau der Teams"}</h2>
+              <div class="muted">${isAnalog ? "Teamnamen, Spielernamen und Schwierigkeit festlegen" : "Teamnamen bearbeitbar · Spieler erscheinen automatisch nach Handy-Login"}</div>
+            </div>
+            ${state.teams.length < 6 ? `<button id="btn-add-team" class="btn btn-secondary btn-sm" type="button">${ICONS.plus} Team hinzufügen</button>` : ""}
+          </div>
+          <div class="teams-grid">${teamsHtml}</div>
+        </section>
+
+        <section class="panel">
+          <div class="section-header">
+            <h2 class="section-title">${ICONS.sliders} Spieltempo &amp; Modus</h2>
+            <span class="meta-tag mono-num">${adultTotal} Erwachsenen- · ${kidsTotal} Kinder-Kategorien</span>
+          </div>
+          <div class="settings-grid">
+            <div>
+              <label class="field-label">Rundenzeit Vorrunde</label>
+              <div class="segmented segmented-3">
+                ${[45, 60, 75].map(s => `<button type="button" class="seg-btn mono-num ${state.settings.roundSeconds === s ? "active" : ""}" data-round-sec="${s}">${s} s</button>`).join("")}
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Finalzeit (6 Oberbegriffe)</label>
+              <div class="segmented segmented-3">
+                ${[45, 60, 90].map(s => `<button type="button" class="seg-btn mono-num ${state.settings.finalSeconds === s ? "active" : ""}" data-final-sec="${s}">${s} s</button>`).join("")}
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; justify-content:flex-end;">
+              <button id="btn-toggle-analog" class="btn ${isAnalog ? "btn-primary" : "btn-secondary"} btn-block" type="button">
+                ${isAnalog ? `${ICONS.phone} Auf Handy-Modus wechseln` : `${ICONS.eye} Analoger Modus (ohne Handys)`}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          ${hasSavedProgress ? `<button id="btn-resume-game" class="btn btn-secondary" style="flex:1 1 200px;" type="button">${ICONS.rotate} Laufendes Spiel fortsetzen</button>` : ""}
+          <button id="btn-start-game" class="btn btn-primary" style="flex:2 1 260px;" type="button">
+            ${hasSavedProgress ? "Neues Spiel starten" : "Spiel starten"} ${ICONS.arrowRight}
+          </button>
+        </div>
+      `;
+
+      const toggleAnalog = () => {
+        state.analogMode = !state.analogMode;
+        saveHostState();
+        HostNet.pushState();
+        renderSetup();
+      };
+      document.getElementById("btn-toggle-analog").addEventListener("click", toggleAnalog);
+      const topAnalogBtn = document.getElementById("btn-toggle-analog-top");
+      if (topAnalogBtn) topAnalogBtn.addEventListener("click", toggleAnalog);
+      const copyJoinBtn = document.getElementById("btn-copy-join");
+      if (copyJoinBtn) {
+        copyJoinBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(directUrl);
+            copyJoinBtn.textContent = "Kopiert";
+            setTimeout(() => { copyJoinBtn.textContent = "Link kopieren"; }, 1800);
+          } catch (e) {}
+        });
+      }
+
+      mainView.querySelectorAll("[data-team-name]").forEach(el => {
+        el.addEventListener("input", e => {
+          const i = Number(e.target.dataset.teamName);
+          state.teams[i].name = e.target.value;
+          saveHostState();
+          HostNet.pushState();
+        });
+      });
+
+      mainView.querySelectorAll("[data-team-players]").forEach(el => {
+        el.addEventListener("input", e => {
+          const i = Number(e.target.dataset.teamPlayers);
+          state.teams[i].players = e.target.value.split(",").map(s => s.trim()).filter(Boolean);
+          saveHostState();
+          HostNet.pushState();
+        });
+      });
+
+      mainView.querySelectorAll("[data-team-level]").forEach(el => {
+        el.addEventListener("click", e => {
+          const [i, lvl] = e.currentTarget.dataset.teamLevel.split(":");
+          state.teams[Number(i)].level = lvl;
+          state.teams[Number(i)].manualLevel = true;
+          saveHostState();
+          HostNet.pushState();
+          renderSetup();
+        });
+      });
+
+      mainView.querySelectorAll("[data-remove-team]").forEach(el => {
+        el.addEventListener("click", e => {
+          const i = Number(e.currentTarget.dataset.removeTeam);
+          state.teams.splice(i, 1);
+          if (state.activeTeamIdx >= state.teams.length) state.activeTeamIdx = 0;
+          saveHostState();
+          HostNet.pushState();
+          renderSetup();
+        });
+      });
+
+      mainView.querySelectorAll("[data-round-sec]").forEach(el => {
+        el.addEventListener("click", e => {
+          state.settings.roundSeconds = Number(e.currentTarget.dataset.roundSec);
+          saveHostState();
+          HostNet.pushState();
+          renderSetup();
+        });
+      });
+
+      mainView.querySelectorAll("[data-final-sec]").forEach(el => {
+        el.addEventListener("click", e => {
+          state.settings.finalSeconds = Number(e.currentTarget.dataset.finalSec);
+          saveHostState();
+          HostNet.pushState();
+          renderSetup();
+        });
+      });
+
+      const addBtn = document.getElementById("btn-add-team");
+      if (addBtn) {
+        addBtn.addEventListener("click", () => {
+          const n = state.teams.length + 1;
+          state.teams.push({
+            id: "t" + Date.now(), name: "Team " + n, players: [`Spieler ${n}A`, `Spieler ${n}B`],
+            level: "adult", manualLevel: false, score: 0, turns: 0, explainerIdx: 0,
+            color: TEAM_COLORS[(n - 1) % TEAM_COLORS.length]
+          });
+          saveHostState();
+          HostNet.pushState();
+          renderSetup();
+        });
+      }
+
+      const resumeBtn = document.getElementById("btn-resume-game");
+      if (resumeBtn) {
+        resumeBtn.addEventListener("click", () => {
+          AudioEngine.unlock();
+          ensureBoardsReady();
+          state.screen = "board";
+          saveHostState();
+          HostNet.pushState();
+          render();
+        });
+      }
+
+      document.getElementById("btn-start-game").addEventListener("click", () => {
+        AudioEngine.unlock();
+        state.teams.forEach((t, i) => {
+          if (!t.name.trim()) t.name = "Team " + (i + 1);
+          const joined = getTeamJoinedPlayers(t.id);
+          t.players = joined.length > 0 ? joined.map(p => p.name) : getTeamPlayers(t);
+          t.score = 0;
+          t.turns = 0;
+          t.explainerIdx = 0;
+        });
+        state.activeTeamIdx = 0;
+        state.usedCategoryIds = { adult: [], kids: [] };
+        dealBoard("adult");
+        dealBoard("kids");
+        state.screen = "board";
+        saveHostState();
+        HostNet.pushState();
+        render();
+      });
+    }
+
+    function renderScoreboardHtml(teamsList, activeIdx, selectable) {
+      return `
+        <div class="scoreboard">
+          ${teamsList.map((t, idx) => {
+            const active = idx === activeIdx;
+            return `
+              <div class="score-pill ${active ? "active" : ""}">
+                <div class="score-pill-top">
+                  <span class="score-team-name"><span class="status-dot" style="background:${t.color}"></span>${esc(t.name)}</span>
+                  <span class="meta-tag"><span class="status-dot" style="background:${levelDotColor(t.level)}"></span>${levelLabel(t.level)}</span>
+                </div>
+                <div class="score-points">${t.score}</div>
+                <div class="score-meta">
+                  <span class="mono-num">${t.turns} ${t.turns === 1 ? "Runde" : "Runden"}</span>
+                  ${active
+                    ? `<span style="color:var(--accent);font-weight:500;">Am Zug</span>`
+                    : (selectable ? `<button type="button" data-select-team="${idx}" style="font-size:0.78rem;color:var(--text-secondary);text-decoration:underline;">Wählen</button>` : "")}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderBoard() {
+      stopTimer();
+      ensureBoardsReady();
+      const team = state.teams[state.activeTeamIdx];
+      const roles = getActiveExplainerAndGuesser(team);
+      const board = state.boards[team.level];
+      if (board.filter(c => !c.played).length === 0) dealBoard(team.level);
+      const currentBoard = state.boards[team.level];
+
+      const makeTile = (cat, slotIdx) => {
+        const isTop = slotIdx === 0;
+        const isMid = slotIdx === 1 || slotIdx === 2;
+        const tierLabel = isTop ? `${ICONS.star} Spitze · Schwer (+${state.settings.bonusFullCategory} Bonus)` : (isMid ? "Mitte · Mittel (+1 Bonus)" : "Basis · Einstieg");
+        return `
+          <button type="button" class="pyramid-tile ${isTop ? "top-tile" : ""} ${cat.played ? "played" : ""}" ${cat.played ? "disabled" : ""} data-pick-slot="${cat.slot}">
+            <span class="tile-level">${tierLabel}</span>
+            <span class="tile-title">${esc(cat.title)}</span>
+            <span class="tile-status">${cat.played ? `Gespielt · ${cat.pointsEarned} Pkt` : `${cat.terms.length} Begriffe`}</span>
+          </button>
+        `;
+      };
+
+      mainView.innerHTML = `
+        ${renderScoreboardHtml(state.teams, state.activeTeamIdx, true)}
+
+        <div class="turn-banner">
+          <div class="turn-info">
+            <h2>
+              <span class="status-dot" style="background:${team.color}"></span>
+              ${esc(team.name)}
+              <span class="meta-tag"><span class="status-dot" style="background:${levelDotColor(team.level)}"></span>${levelLabel(team.level)}-Pyramide</span>
+              <span class="meta-tag mono-num">Code ${HostNet.roomCode || "----"}</span>
+            </h2>
+            <div class="turn-roles">
+              <span>Erklärer: <strong style="font-weight:500;color:var(--text);">${esc(roles.explainerName)}</strong> ${roles.explainerClientId ? "(Handy verbunden)" : "(ohne Handy)"}</span>
+              ${ICONS.arrowRight}
+              <span>Errater: <strong style="font-weight:500;color:var(--text);">${esc(roles.guesserName)}</strong></span>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-swap-roles" class="btn btn-secondary btn-sm" type="button">${ICONS.swap} Rollen tauschen</button>
+            <button id="btn-shuffle-board" class="btn btn-secondary btn-sm" type="button">${ICONS.shuffle} Neue Kategorien</button>
+          </div>
+        </div>
+
+        <section class="panel">
+          <div class="section-header" style="margin-bottom:8px;">
+            <h2 class="section-title">Pyramiden-Feld wählen</h2>
+            <span class="muted">Unten leicht, oben schwer · geheime Begriffe erscheinen nur auf dem Handy von ${esc(roles.explainerName)}</span>
+          </div>
+          <div class="pyramid-wrap">
+            <div class="pyramid-row pyramid-row-1">${makeTile(currentBoard[0], 0)}</div>
+            <div class="pyramid-row pyramid-row-2">${makeTile(currentBoard[1], 1)}${makeTile(currentBoard[2], 2)}</div>
+            <div class="pyramid-row pyramid-row-3">${makeTile(currentBoard[3], 3)}${makeTile(currentBoard[4], 4)}${makeTile(currentBoard[5], 5)}</div>
+          </div>
+        </section>
+
+        <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <button id="btn-back-setup" class="btn btn-secondary" type="button">${ICONS.sliders} Teams &amp; Raum-Code</button>
+          <button id="btn-go-final" class="btn btn-primary" type="button">${ICONS.trophy} Zur Final-Pyramide ${ICONS.arrowRight}</button>
+        </div>
+      `;
+
+      mainView.querySelectorAll("[data-select-team]").forEach(el => {
+        el.addEventListener("click", e => {
+          state.activeTeamIdx = Number(e.currentTarget.dataset.selectTeam);
+          saveHostState();
+          HostNet.pushState();
+          renderBoard();
+        });
+      });
+
+      document.getElementById("btn-swap-roles").addEventListener("click", () => {
+        const t = state.teams[state.activeTeamIdx];
+        const count = Math.max(getTeamJoinedPlayers(t.id).length, getTeamPlayers(t).length);
+        t.explainerIdx = (t.explainerIdx + 1) % count;
+        saveHostState();
+        HostNet.pushState();
+        renderBoard();
+      });
+
+      document.getElementById("btn-shuffle-board").addEventListener("click", () => {
+        dealBoard(team.level);
+        HostNet.pushState();
+        renderBoard();
+      });
+
+      mainView.querySelectorAll("[data-pick-slot]").forEach(el => {
+        el.addEventListener("click", e => {
+          AudioEngine.unlock();
+          const slot = Number(e.currentTarget.dataset.pickSlot);
+          const cat = state.boards[team.level][slot];
+          if (!cat || cat.played) return;
+          state.currentRound = {
+            teamIdx: state.activeTeamIdx,
+            level: team.level,
+            slot: slot,
+            title: cat.title,
+            isTop: slot === 0,
+            items: shuffle(cat.terms).slice(0, 7).map(w => ({ word: w, status: "pending" })),
+            queue: [0, 1, 2, 3, 4, 5, 6],
+            timeLeft: state.settings.roundSeconds,
+            totalTime: state.settings.roundSeconds,
+            paused: false
+          };
+          state.lastEvent = null;
+          state.screen = "pre_round";
+          saveHostState();
+          HostNet.pushState();
+          render();
+        });
+      });
+
+      document.getElementById("btn-back-setup").addEventListener("click", () => {
+        state.screen = "setup";
+        saveHostState();
+        HostNet.pushState();
+        render();
+      });
+
+      document.getElementById("btn-go-final").addEventListener("click", () => {
+        state.screen = "final_setup";
+        saveHostState();
+        HostNet.pushState();
+        render();
+      });
+    }
+
+    function renderPreRound() {
+      const r = state.currentRound;
+      const team = state.teams[r.teamIdx];
+      const roles = getActiveExplainerAndGuesser(team);
+
+      mainView.innerHTML = `
+        <section class="panel" style="max-width:620px; width:100%; margin:auto; text-align:center; padding:32px 24px; display:flex; flex-direction:column; gap:16px; align-items:center;">
+          <span class="meta-tag"><span class="status-dot" style="background:${levelDotColor(team.level)}"></span>${levelLabel(team.level)}-Wissen</span>
+          <div class="muted">Gewählte Kategorie</div>
+          <h1 style="margin:0; font-size:clamp(1.5rem, 4vw, 2rem); font-weight:500; color:var(--accent);">${esc(r.title)}</h1>
+          <div style="width:100%; background:var(--bg-deep); border-radius:var(--r-card); padding:16px; border:1px solid var(--hairline);">
+            <div style="font-size:1rem; margin-bottom:4px;"><strong style="font-weight:500;">${esc(roles.explainerName)}</strong> erklärt für <strong style="font-weight:500;">${esc(roles.guesserName)}</strong></div>
+            <div class="muted mono-num">${r.items.length} Begriffe · ${r.totalTime} Sekunden${r.isTop ? ` · Spitze (+${state.settings.bonusFullCategory} Bonus)` : ""}</div>
+          </div>
+          <div class="callout-quiet" style="width:100%; text-align:left;">
+            ${state.analogMode ? ICONS.eye : ICONS.phone}
+            <span>${state.analogMode
+              ? `Analoger Modus: Nur <strong style="font-weight:500;color:var(--text);">${esc(roles.explainerName)}</strong> schaut gleich auf das Display.`
+              : `Handy-Modus: Sobald du „Timer starten“ drückst, erscheint das erste Wort nur auf dem Handy von <strong style="font-weight:500;color:var(--text);">${esc(roles.explainerName)}</strong>.`}</span>
+          </div>
+          <div style="width:100%; display:flex; gap:12px; flex-wrap:wrap; margin-top:4px;">
+            <button id="btn-cancel-round" class="btn btn-secondary" style="flex:1 1 140px;" type="button">${ICONS.arrowLeft} Zurück</button>
+            <button id="btn-begin-round" class="btn btn-pine" style="flex:2 1 220px; min-height:52px; font-size:1.04rem;" type="button">${ICONS.timer} Timer starten</button>
+          </div>
+        </section>
+      `;
+
+      document.getElementById("btn-cancel-round").addEventListener("click", () => {
+        state.currentRound = null;
+        state.screen = "board";
+        saveHostState();
+        HostNet.pushState();
+        render();
+      });
+
+      document.getElementById("btn-begin-round").addEventListener("click", () => {
+        AudioEngine.unlock();
+        AudioEngine.ding();
+        state.screen = "playing";
+        HostNet.pushState();
+        render();
+      });
+    }
+
+    function renderPlaying() {
+      const r = state.currentRound;
+      if (!r || r.queue.length === 0) {
+        finishVorrunde();
+        return;
+      }
+
+      const team = state.teams[r.teamIdx];
+      const roles = getActiveExplainerAndGuesser(team);
+      const currentItemIdx = r.queue[0];
+      const currentItem = r.items[currentItemIdx];
+      const solvedCount = r.items.filter(x => x.status === "correct").length;
+      const tabooCount = r.items.filter(x => x.status === "taboo").length;
+      const skippedCount = r.items.filter(x => x.status === "skipped").length;
+      const ratio = Math.max(0, r.timeLeft / r.totalTime);
+      const urgent = r.timeLeft <= 10;
+
+      const dotsHtml = r.items.map((it, idx) => {
+        let cls = "dot";
+        if (it.status === "correct") cls += " done";
+        else if (it.status === "taboo") cls += " taboo";
+        else if (it.status === "skipped") cls += " skipped";
+        if (idx === currentItemIdx) cls += " current";
+        return `<span class="${cls}"></span>`;
+      }).join("");
+
+      let flashCls = "";
+      let eventBadge = "";
+      if (state.lastEvent) {
+        if (state.lastEvent.type === "correct") { flashCls = "flash-correct"; eventBadge = `<span class="meta-tag ok">${ICONS.check} Richtig (+1)</span>`; }
+        else if (state.lastEvent.type === "taboo") { flashCls = "flash-taboo"; eventBadge = `<span class="meta-tag err">${ICONS.x} Tabu</span>`; }
+        else if (state.lastEvent.type === "skip") { flashCls = "flash-skip"; eventBadge = `<span class="meta-tag warn">${ICONS.skip} Übersprungen</span>`; }
+      }
+
+      mainView.innerHTML = `
+        <div class="stage-container">
+          <div>
+            <div class="stage-header">
+              <div class="timer-box">
+                <span id="timer-digits" class="timer-digits ${urgent ? "urgent" : ""}">${r.timeLeft} s</span>
+                <button id="btn-pause" class="btn btn-secondary btn-sm" type="button">
+                  ${r.paused ? `${ICONS.play} Weiter` : `${ICONS.pause} Pause`}
+                </button>
+              </div>
+              <div style="text-align:right; min-width:0;">
+                <div style="font-weight:500; font-size:0.96rem;">${esc(team.name)} · ${esc(r.title)}</div>
+                <div class="muted mono-num" style="font-size:0.82rem;">Uhrzeit <span data-live-clock>${formatClock()}</span> · ${esc(roles.explainerName)} ${ICONS.arrowRight} ${esc(roles.guesserName)}</div>
+              </div>
+            </div>
+            <div class="progress-track" style="margin-top:8px;">
+              <div id="timer-bar" class="progress-fill ${urgent ? "urgent" : ""}" style="transform:scaleX(${ratio})"></div>
+            </div>
+          </div>
+
+          ${state.analogMode ? `
+            <div class="word-card ${flashCls}">
+              <span class="word-card-corner left" aria-hidden="true">${ICONS.pineCorner}</span>
+              <span class="word-card-corner right" aria-hidden="true">${ICONS.pineCorner}</span>
+              <div class="word-card-cat">${esc(r.title)} · Begriff ${currentItemIdx + 1} / ${r.items.length}</div>
+              <div class="word-main word-animate ${r.paused || r.masked ? "word-masked" : ""}">${esc(currentItem.word)}</div>
+              <div class="dots-row">${dotsHtml}</div>
+              <div class="card-utility-row">
+                <button id="btn-toggle-fallback" type="button" class="card-utility-btn">
+                  ${r.masked ? `${ICONS.eye} Begriff zeigen` : `${ICONS.eyeOff} Verdecken`}
+                </button>
+                <button id="btn-end-early" type="button" class="card-utility-btn">${ICONS.stop} Runde beenden</button>
+              </div>
+            </div>
+          ` : `
+            <!-- Zuschauer-Übersicht auf dem iPad im Handy-Modus (Wort bleibt geheim!) -->
+            <div class="spectator-stage ${flashCls}">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;">
+                <span class="meta-tag">${ICONS.lock} Wort geheim auf Handy von ${esc(roles.explainerName)}</span>
+                ${eventBadge}
+              </div>
+              <div style="font-size:clamp(1.4rem, 3.6vw, 2rem); font-weight:500;">
+                Begriff <span class="mono-num">${currentItemIdx + 1}</span> von <span class="mono-num">${r.items.length}</span>
+              </div>
+              <div class="dots-row">${dotsHtml}</div>
+
+              <div class="stats-4">
+                <div class="stat-box"><span class="stat-val" style="color:var(--pine);">${solvedCount}</span><span class="stat-lbl">Richtig</span></div>
+                <div class="stat-box"><span class="stat-val" style="color:var(--berry);">${tabooCount}</span><span class="stat-lbl">Tabu</span></div>
+                <div class="stat-box"><span class="stat-val" style="color:var(--accent);">${skippedCount}</span><span class="stat-lbl">Geskippt</span></div>
+                <div class="stat-box"><span class="stat-val">${r.queue.length}</span><span class="stat-lbl">Noch offen</span></div>
+              </div>
+
+              <div class="card-utility-row">
+                <button id="btn-end-early" type="button" class="card-utility-btn">${ICONS.stop} Runde beenden</button>
+              </div>
+            </div>
+          `}
+
+          <div>
+            <div class="controls-bar">
+              <button id="btn-taboo" class="btn btn-berry" type="button">${ICONS.x} Tabu</button>
+              <button id="btn-skip" class="btn btn-amber" type="button" ${r.queue.length <= 1 ? "disabled" : ""}>${ICONS.skip} Passen</button>
+              <button id="btn-correct" class="btn btn-pine btn-correct-main" type="button">${ICONS.check} Richtig</button>
+            </div>
+            <div class="kbd-hints" style="margin-top:8px;">
+              <span><kbd>Leertaste</kbd> Richtig</span>
+              <span><kbd>S</kbd> Passen</span>
+              <span><kbd>X</kbd> Tabu</span>
+              <span><kbd>P</kbd> Pause</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      startRoundTimer(
+        () => {
+          const digits = document.getElementById("timer-digits");
+          const bar = document.getElementById("timer-bar");
+          if (digits) {
+            digits.textContent = r.timeLeft + " s";
+            digits.classList.toggle("urgent", r.timeLeft <= 10);
+          }
+          if (bar) {
+            bar.style.transform = `scaleX(${Math.max(0, r.timeLeft / r.totalTime)})`;
+            bar.classList.toggle("urgent", r.timeLeft <= 10);
+          }
+        },
+        () => finishVorrunde()
+      );
+
+      document.getElementById("btn-pause").addEventListener("click", () => {
+        r.paused = !r.paused;
+        HostNet.pushState();
+        renderPlaying();
+      });
+
+      const fbBtn = document.getElementById("btn-toggle-fallback");
+      if (fbBtn) {
+        fbBtn.addEventListener("click", () => {
+          r.masked = !r.masked;
+          renderPlaying();
+        });
+      }
+
+      document.getElementById("btn-end-early").addEventListener("click", () => finishVorrunde());
+
+      document.getElementById("btn-correct").addEventListener("click", () => {
+        if (r.paused) return;
+        const idx = r.queue.shift();
+        r.items[idx].status = "correct";
+        emitHostEvent("correct", "Richtig");
+        AudioEngine.ding();
+        if (r.queue.length === 0) finishVorrunde();
+        else { HostNet.pushState(); renderPlaying(); }
+      });
+
+      document.getElementById("btn-skip").addEventListener("click", () => {
+        if (r.paused || r.queue.length <= 1) return;
+        const idx = r.queue.shift();
+        r.items[idx].status = "skipped";
+        emitHostEvent("skip", "Übersprungen");
+        AudioEngine.skip();
+        r.queue.push(idx);
+        HostNet.pushState();
+        renderPlaying();
+      });
+
+      document.getElementById("btn-taboo").addEventListener("click", () => {
+        if (r.paused) return;
+        const idx = r.queue.shift();
+        r.items[idx].status = "taboo";
+        emitHostEvent("taboo", "Tabu");
+        AudioEngine.buzz();
+        if (r.queue.length === 0) finishVorrunde();
+        else { HostNet.pushState(); renderPlaying(); }
+      });
+    }
+
+    function finishVorrunde() {
+      stopTimer();
+      const r = state.currentRound;
+      if (!r) return;
+      if (r.items.every(i => i.status === "correct")) AudioEngine.fanfare();
+      state.screen = "round_summary";
+      saveHostState();
+      HostNet.pushState();
+      render();
+    }
+
+    function renderRoundSummary() {
+      stopTimer();
+      const r = state.currentRound;
+      const team = state.teams[r.teamIdx];
+      const correctCount = r.items.filter(i => i.status === "correct").length;
+      const allSolved = correctCount === r.items.length;
+      const bonus = (allSolved && r.isTop) ? state.settings.bonusFullCategory : (allSolved ? 1 : 0);
+      const totalEarned = correctCount + bonus;
+
+      const listHtml = r.items.map((item, idx) => {
+        let tag = `<span class="meta-tag">Offen</span>`;
+        if (item.status === "correct") tag = `<span class="meta-tag ok">${ICONS.check} Richtig (+1)</span>`;
+        else if (item.status === "taboo") tag = `<span class="meta-tag err">${ICONS.x} Tabu</span>`;
+        else if (item.status === "skipped") tag = `<span class="meta-tag warn">${ICONS.skip} Übersprungen</span>`;
+        return `<button type="button" class="review-item" data-toggle-item="${idx}"><span class="review-word">${esc(item.word)}</span>${tag}</button>`;
+      }).join("");
+
+      mainView.innerHTML = `
+        <section class="panel" style="max-width:680px; width:100%; margin:0 auto;">
+          <div class="summary-hero" style="margin-bottom:16px;">
+            <div class="muted">Auswertung · ${esc(team.name)}</div>
+            <h1 style="margin:0; font-size:1.45rem; font-weight:500;">${esc(r.title)}</h1>
+            <div class="mono-num" style="font-size:2rem; font-weight:500; color:var(--accent);">+${totalEarned} ${totalEarned === 1 ? "Punkt" : "Punkte"}</div>
+            ${bonus > 0 ? `<span class="meta-tag ok">${ICONS.star} Alle gelöst · +${bonus} Pyramiden-Bonus</span>` : ""}
+          </div>
+          <div class="muted" style="margin-bottom:8px; font-size:0.84rem;">Tippe auf einen Begriff, um ihn bei Bedarf zu korrigieren</div>
+          <div class="review-list">${listHtml}</div>
+          <div style="margin-top:20px;">
+            <button id="btn-commit-round" class="btn btn-primary btn-block" type="button">Punkte gutschreiben &amp; Weiter ${ICONS.arrowRight}</button>
+          </div>
+        </section>
+      `;
+
+      mainView.querySelectorAll("[data-toggle-item]").forEach(el => {
+        el.addEventListener("click", e => {
+          const idx = Number(e.currentTarget.dataset.toggleItem);
+          r.items[idx].status = r.items[idx].status === "correct" ? "pending" : "correct";
+          HostNet.pushState();
+          renderRoundSummary();
+        });
+      });
+
+      document.getElementById("btn-commit-round").addEventListener("click", () => {
+        const finalCorrect = r.items.filter(i => i.status === "correct").length;
+        const finalAll = finalCorrect === r.items.length;
+        const finalBonus = (finalAll && r.isTop) ? state.settings.bonusFullCategory : (finalAll ? 1 : 0);
+        const pts = finalCorrect + finalBonus;
+        team.score += pts;
+        team.turns += 1;
+        const count = Math.max(getTeamJoinedPlayers(team.id).length, getTeamPlayers(team).length);
+        team.explainerIdx = (team.explainerIdx + 1) % count;
+
+        const tile = state.boards[r.level][r.slot];
+        if (tile) { tile.played = true; tile.playedBy = team.name; tile.pointsEarned = pts; }
+
+        state.activeTeamIdx = (r.teamIdx + 1) % state.teams.length;
+        state.currentRound = null;
+        state.lastEvent = null;
+        state.screen = "board";
+        saveHostState();
+        HostNet.pushState();
+        render();
+      });
+    }
+
+    function renderFinalSetup() {
+      stopTimer();
+      let bestIdx = 0;
+      state.teams.forEach((t, i) => { if (t.score > state.teams[bestIdx].score) bestIdx = i; });
+      if (state.finalSetupTeamIdx === undefined || state.finalSetupTeamIdx === null) state.finalSetupTeamIdx = bestIdx;
+      const selectedTeam = state.teams[state.finalSetupTeamIdx] || state.teams[0];
+      const roles = getActiveExplainerAndGuesser(selectedTeam);
+
+      mainView.innerHTML = `
+        ${renderScoreboardHtml(state.teams, state.activeTeamIdx, true)}
+        <section class="panel" style="max-width:680px; width:100%; margin:0 auto; display:flex; flex-direction:column; gap:16px;">
+          <div class="section-header" style="margin-bottom:0;">
+            <div>
+              <h1 class="section-title">${ICONS.trophy} Die Final-Pyramide</h1>
+              <div class="muted">6 Oberbegriffe durch Beispiele nennen erraten</div>
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Team für das Finale wählen</label>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${state.teams.map((t, i) => `
+                <button type="button" class="btn btn-sm ${i === state.finalSetupTeamIdx ? "btn-primary" : "btn-secondary"}" data-final-team="${i}">
+                  ${esc(t.name)} · <span class="mono-num">${t.score}</span> Pkt (${levelLabel(t.level)})
+                </button>
+              `).join("")}
+            </div>
+          </div>
+          <div style="background:var(--bg-deep); border-radius:var(--r-card); padding:16px; border:1px solid var(--hairline); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:500;">Erklärer (sieht Oberbegriff am Handy): ${esc(roles.explainerName)}</div>
+              <div class="muted">Errater: ${esc(roles.guesserName)}</div>
+            </div>
+            <button id="btn-final-swap" class="btn btn-secondary btn-sm" type="button">${ICONS.swap} Rollen tauschen</button>
+          </div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button id="btn-final-back" class="btn btn-secondary" style="flex:1 1 140px;" type="button">${ICONS.arrowLeft} Zur Vorrunde</button>
+            <button id="btn-final-start" class="btn btn-primary" style="flex:2 1 240px;" type="button">${ICONS.timer} Finale starten (${state.settings.finalSeconds} s)</button>
+          </div>
+        </section>
+      `;
+
+      mainView.querySelectorAll("[data-final-team]").forEach(el => {
+        el.addEventListener("click", e => { state.finalSetupTeamIdx = Number(e.currentTarget.dataset.finalTeam); renderFinalSetup(); });
+      });
+      mainView.querySelectorAll("[data-select-team]").forEach(el => {
+        el.addEventListener("click", e => { state.finalSetupTeamIdx = Number(e.currentTarget.dataset.selectTeam); renderFinalSetup(); });
+      });
+      document.getElementById("btn-final-swap").addEventListener("click", () => {
+        const count = Math.max(getTeamJoinedPlayers(selectedTeam.id).length, getTeamPlayers(selectedTeam).length);
+        selectedTeam.explainerIdx = (selectedTeam.explainerIdx + 1) % count;
+        saveHostState();
+        HostNet.pushState();
+        renderFinalSetup();
+      });
+      document.getElementById("btn-final-back").addEventListener("click", () => {
+        state.screen = "board";
+        saveHostState();
+        HostNet.pushState();
+        render();
+      });
+      document.getElementById("btn-final-start").addEventListener("click", () => {
+        AudioEngine.unlock();
+        AudioEngine.ding();
+        const pool = selectedTeam.level === "kids" ? BUILTIN_FINALE_KIDS : BUILTIN_FINALE_ADULT;
+        const bricks = [...shuffle(pool.filter(x => x.tier === 1)).slice(0, 3), ...shuffle(pool.filter(x => x.tier === 2)).slice(0, 2), ...shuffle(pool.filter(x => x.tier === 3)).slice(0, 1)]
+          .map((b, idx) => ({ idx, title: b.title, tier: b.tier, status: "open" }));
+        state.finalRound = {
+          teamIdx: state.finalSetupTeamIdx,
+          level: selectedTeam.level,
+          bricks,
+          activeIdx: 0,
+          timeLeft: state.settings.finalSeconds,
+          totalTime: state.settings.finalSeconds,
+          paused: false
+        };
+        state.lastEvent = null;
+        state.screen = "final_playing";
+        saveHostState();
+        HostNet.pushState();
+        render();
+      });
+    }
+
+    function renderFinalPlaying() {
+      const f = state.finalRound;
+      if (!f) return;
+      const openBricks = f.bricks.filter(b => b.status === "open");
+      if (openBricks.length === 0) { finishFinal(); return; }
+      if (f.bricks[f.activeIdx].status !== "open") f.activeIdx = openBricks[0].idx;
+
+      const team = state.teams[f.teamIdx];
+      const roles = getActiveExplainerAndGuesser(team);
+      const activeBrick = f.bricks[f.activeIdx];
+      const solvedCount = f.bricks.filter(b => b.status === "solved").length;
+      const ratio = Math.max(0, f.timeLeft / f.totalTime);
+      const urgent = f.timeLeft <= 10;
+
+      let flashCls = "";
+      let eventBadge = "";
+      if (state.lastEvent) {
+        if (state.lastEvent.type === "correct") { flashCls = "flash-correct"; eventBadge = `<span class="meta-tag ok">${ICONS.check} Erraten</span>`; }
+        else if (state.lastEvent.type === "taboo") { flashCls = "flash-taboo"; eventBadge = `<span class="meta-tag err">${ICONS.x} Tabu</span>`; }
+        else if (state.lastEvent.type === "skip") { flashCls = "flash-skip"; eventBadge = `<span class="meta-tag warn">${ICONS.skip} Später</span>`; }
+      }
+
+      const brickHtml = (idx) => {
+        const b = f.bricks[idx];
+        const isAct = idx === f.activeIdx;
+        const label = idx === 5 ? "Spitze" : (idx >= 3 ? "Mitte" : "Basis");
+        const stateText = b.status === "solved" ? b.title : (b.status === "taboo" ? b.title : (isAct ? "Aktiv" : "Offen"));
+        return `
+          <button type="button" class="final-brick ${isAct ? "active" : ""} ${b.status === "solved" ? "solved" : ""} ${b.status === "taboo" ? "taboo" : ""}" data-jump-brick="${idx}">
+            <span class="mono-num" style="font-size:0.74rem;opacity:0.8;">${label} ${idx + 1}</span>
+            <span>${esc(stateText)}</span>
+          </button>
+        `;
+      };
+
+      mainView.innerHTML = `
+        <div class="stage-container">
+          <div>
+            <div class="stage-header">
+              <div class="timer-box">
+                <span id="timer-digits" class="timer-digits ${urgent ? "urgent" : ""}">${f.timeLeft} s</span>
+                <button id="btn-final-pause" class="btn btn-secondary btn-sm" type="button">${f.paused ? `${ICONS.play} Weiter` : `${ICONS.pause} Pause`}</button>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:500;">Final-Pyramide · ${esc(team.name)}</div>
+                <div class="muted mono-num" style="font-size:0.82rem;">Uhrzeit <span data-live-clock>${formatClock()}</span> · Gelöst: ${solvedCount} / 6</div>
+              </div>
+            </div>
+            <div class="progress-track" style="margin-top:8px;">
+              <div id="timer-bar" class="progress-fill ${urgent ? "urgent" : ""}" style="transform:scaleX(${ratio})"></div>
+            </div>
+          </div>
+
+          <div class="pyramid-wrap" style="padding:0; gap:8px;">
+            <div class="pyramid-row pyramid-row-1">${brickHtml(5)}</div>
+            <div class="pyramid-row pyramid-row-2">${brickHtml(3)}${brickHtml(4)}</div>
+            <div class="pyramid-row pyramid-row-3">${brickHtml(0)}${brickHtml(1)}${brickHtml(2)}</div>
+          </div>
+
+          ${state.analogMode ? `
+            <div class="word-card ${flashCls}" style="min-height:170px; padding:20px;">
+              <div class="word-card-cat mono-num">Feld ${activeBrick.idx + 1} · Beispiele nennen</div>
+              <div class="word-main word-animate ${f.paused || f.masked ? "word-masked" : ""}" style="font-size:clamp(1.4rem, 4.2vw, 2.2rem);">${esc(activeBrick.title)}</div>
+              <div class="card-utility-row">
+                <button id="btn-final-fb" type="button" class="card-utility-btn">${f.masked ? `${ICONS.eye} Zeigen` : `${ICONS.eyeOff} Verdecken`}</button>
+                <button id="btn-final-end" type="button" class="card-utility-btn">${ICONS.stop} Beenden</button>
+              </div>
+            </div>
+          ` : `
+            <div class="panel ${flashCls}" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="meta-tag">${ICONS.lock} Feld ${activeBrick.idx + 1} geheim auf Handy von ${esc(roles.explainerName)}</span>
+                ${eventBadge}
+              </div>
+              <button id="btn-final-end" type="button" class="btn btn-secondary btn-sm">${ICONS.stop} Beenden</button>
+            </div>
+          `}
+
+          <div>
+            <div class="controls-bar">
+              <button id="btn-final-taboo" class="btn btn-berry" type="button">${ICONS.x} Tabu</button>
+              <button id="btn-final-skip" class="btn btn-amber" type="button">${ICONS.skip} Später</button>
+              <button id="btn-final-solved" class="btn btn-pine btn-correct-main" type="button">${ICONS.check} Erraten</button>
+            </div>
+            <div class="kbd-hints" style="margin-top:8px;">
+              <span><kbd>Leertaste</kbd> Erraten</span><span><kbd>S</kbd> Später</span><span><kbd>X</kbd> Tabu</span><span><kbd>P</kbd> Pause</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      startRoundTimer(
+        () => {
+          const digits = document.getElementById("timer-digits");
+          const bar = document.getElementById("timer-bar");
+          if (digits) { digits.textContent = f.timeLeft + " s"; digits.classList.toggle("urgent", f.timeLeft <= 10); }
+          if (bar) { bar.style.transform = `scaleX(${Math.max(0, f.timeLeft / f.totalTime)})`; bar.classList.toggle("urgent", f.timeLeft <= 10); }
+        },
+        () => finishFinal()
+      );
+
+      mainView.querySelectorAll("[data-jump-brick]").forEach(el => {
+        el.addEventListener("click", e => {
+          const idx = Number(e.currentTarget.dataset.jumpBrick);
+          if (f.bricks[idx].status === "open") { f.activeIdx = idx; HostNet.pushState(); renderFinalPlaying(); }
+        });
+      });
+
+      document.getElementById("btn-final-pause").addEventListener("click", () => { f.paused = !f.paused; HostNet.pushState(); renderFinalPlaying(); });
+      const fb = document.getElementById("btn-final-fb");
+      if (fb) fb.addEventListener("click", () => { f.masked = !f.masked; renderFinalPlaying(); });
+      document.getElementById("btn-final-end").addEventListener("click", () => finishFinal());
+
+      const moveToNextOpen = () => {
+        const openAfter = f.bricks.filter(b => b.status === "open" && b.idx > f.activeIdx);
+        const anyOpen = f.bricks.filter(b => b.status === "open");
+        if (anyOpen.length === 0) { finishFinal(); return; }
+        f.activeIdx = (openAfter[0] || anyOpen[0]).idx;
+        HostNet.pushState();
+        renderFinalPlaying();
+      };
+
+      document.getElementById("btn-final-solved").addEventListener("click", () => {
+        if (f.paused) return;
+        f.bricks[f.activeIdx].status = "solved";
+        emitHostEvent("correct", "Erraten");
+        AudioEngine.ding();
+        moveToNextOpen();
+      });
+
+      document.getElementById("btn-final-skip").addEventListener("click", () => {
+        if (f.paused) return;
+        emitHostEvent("skip", "Später");
+        AudioEngine.skip();
+        const otherOpen = f.bricks.filter(b => b.status === "open" && b.idx !== f.activeIdx);
+        if (otherOpen.length > 0) {
+          const after = otherOpen.filter(b => b.idx > f.activeIdx);
+          f.activeIdx = (after[0] || otherOpen[0]).idx;
+        }
+        HostNet.pushState();
+        renderFinalPlaying();
+      });
+
+      document.getElementById("btn-final-taboo").addEventListener("click", () => {
+        if (f.paused) return;
+        f.bricks[f.activeIdx].status = "taboo";
+        emitHostEvent("taboo", "Tabu");
+        AudioEngine.buzz();
+        moveToNextOpen();
+      });
+    }
+
+    function finishFinal() {
+      stopTimer();
+      const f = state.finalRound;
+      if (!f) return;
+      if (f.bricks.filter(b => b.status === "solved").length === 6) AudioEngine.fanfare();
+      state.screen = "final_summary";
+      saveHostState();
+      HostNet.pushState();
+      render();
+    }
+
+    function renderFinalSummary() {
+      stopTimer();
+      const f = state.finalRound;
+      const team = state.teams[f.teamIdx];
+      const solved = f.bricks.filter(b => b.status === "solved").length;
+      const won = solved === 6;
+
+      const listHtml = f.bricks.map(b => `
+        <button type="button" class="review-item" data-toggle-final="${b.idx}">
+          <span class="review-word"><span class="mono-num muted" style="margin-right:6px;">${b.idx + 1}.</span>${esc(b.title)}</span>
+          ${b.status === "solved"
+            ? `<span class="meta-tag ok">${ICONS.check} Erraten</span>`
+            : `<span class="meta-tag ${b.status === "taboo" ? "err" : ""}">${b.status === "taboo" ? `${ICONS.x} Tabu` : "Offen"}</span>`}
+        </button>
+      `).join("");
+
+      mainView.innerHTML = `
+        <section class="panel" style="max-width:680px; width:100%; margin:0 auto; display:flex; flex-direction:column; gap:16px;">
+          <div class="summary-hero">
+            <span style="color:var(--accent);">${ICONS.trophy}</span>
+            <h1 style="margin:0; font-size:1.45rem; font-weight:500;">${won ? "Die Final-Pyramide ist gelöst" : `${solved} von 6 Oberbegriffen erraten`}</h1>
+            <div class="muted mono-num">${esc(team.name)} · Restzeit ${f.timeLeft} s</div>
+          </div>
+          <div class="muted" style="font-size:0.84rem;">Tippe auf einen Oberbegriff, um den Status zu korrigieren</div>
+          <div class="review-list">${listHtml}</div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:4px;">
+            <button id="btn-another-final" class="btn btn-secondary" style="flex:1 1 180px;" type="button">${ICONS.trophy} Weiteres Finale</button>
+            <button id="btn-back-board" class="btn btn-primary" style="flex:1 1 180px;" type="button">${ICONS.arrowLeft} Zurück zum Spielbrett</button>
+          </div>
+        </section>
+      `;
+
+      mainView.querySelectorAll("[data-toggle-final]").forEach(el => {
+        el.addEventListener("click", e => {
+          const idx = Number(e.currentTarget.dataset.toggleFinal);
+          f.bricks[idx].status = f.bricks[idx].status === "solved" ? "open" : "solved";
+          HostNet.pushState();
+          renderFinalSummary();
+        });
+      });
+
+      document.getElementById("btn-another-final").addEventListener("click", () => {
+        state.finalRound = null; state.screen = "final_setup"; saveHostState(); HostNet.pushState(); render();
+      });
+      document.getElementById("btn-back-board").addEventListener("click", () => {
+        state.finalRound = null; state.screen = "board"; saveHostState(); HostNet.pushState(); render();
+      });
+    }
+
+    // =========================================================================
+    // 9. PLAYER PHONE APP (Fullscreen Edge-to-Edge: Code -> Name -> Team -> Level -> Live Role)
+    // =========================================================================
+    function renderPlayerApp() {
+      const rd = playerSession.roomData;
+      const hs = rd?.hostState;
+
+      // Step 1: Enter Room Code (Fullscreen)
+      if (playerSession.step === "code" || !rd) {
+        mainView.innerHTML = `
+          <div class="player-canvas">
+            <div class="player-hero" style="align-items:stretch; text-align:left; max-width:520px; width:100%; margin:0 auto;">
+              <div>
+                <div class="meta-tag warn" style="margin-bottom:10px;">${ICONS.phone} Schritt 1 von 4</div>
+                <h1 class="player-hero-title" style="font-size:clamp(1.65rem, 6.5vw, 2.3rem);">Raum-Code eingeben</h1>
+                <div class="player-hero-sub" style="margin-top:6px;">Gib den 4-stelligen Code vom iPad ein</div>
+              </div>
+              <input id="p-code-input" class="input-field player-input-big mono-num" inputmode="numeric" maxlength="5" placeholder="4829" value="${esc(playerSession.roomCode)}" style="font-size:1.85rem; letter-spacing:0.18em; text-align:center;" />
+              ${playerSession.error ? `<div class="meta-tag err">${ICONS.x} ${esc(playerSession.error)}</div>` : ""}
+              <button id="btn-p-code" class="btn btn-primary btn-block player-cta-big" type="button">Weiter ${ICONS.arrowRight}</button>
+            </div>
+          </div>
+        `;
+        const inp = document.getElementById("p-code-input");
+        const submitCode = async () => {
+          const code = inp.value.replace(/\D/g, "");
+          if (code.length < 4) { playerSession.error = "Bitte den 4-stelligen Code vom iPad eingeben"; render(); return; }
+          playerSession.roomCode = code;
+          const ok = await PlayerNet.joinOrUpdate({ roomCode: code });
+          if (ok) {
+            playerSession.step = "name";
+            savePlayerSession();
+            render();
+          }
+        };
+        document.getElementById("btn-p-code").addEventListener("click", submitCode);
+        inp.addEventListener("keydown", e => { if (e.key === "Enter") submitCode(); });
+        return;
+      }
+
+      // Step 2: Enter Name (Fullscreen)
+      if (playerSession.step === "name") {
+        mainView.innerHTML = `
+          <div class="player-canvas">
+            <div class="player-hero" style="align-items:stretch; text-align:left; max-width:520px; width:100%; margin:0 auto;">
+              <div>
+                <div class="meta-tag warn" style="margin-bottom:10px;">${ICONS.phone} Schritt 2 von 4</div>
+                <h1 class="player-hero-title" style="font-size:clamp(1.65rem, 6.5vw, 2.3rem);">Wie heißt du</h1>
+                <div class="player-hero-sub" style="margin-top:6px;">Gib deinen Vornamen ein</div>
+              </div>
+              <input id="p-name-input" class="input-field player-input-big" maxlength="24" placeholder="Dein Name" value="${esc(playerSession.name)}" />
+              ${playerSession.error ? `<div class="meta-tag err">${ICONS.x} ${esc(playerSession.error)}</div>` : ""}
+              <div style="display:flex; gap:10px;">
+                <button id="btn-p-back-code" class="btn btn-secondary player-cta-big" type="button" style="padding:0 18px;">${ICONS.arrowLeft}</button>
+                <button id="btn-p-name" class="btn btn-primary player-cta-big" style="flex:1;" type="button">Weiter ${ICONS.arrowRight}</button>
+              </div>
+            </div>
+          </div>
+        `;
+        const inp = document.getElementById("p-name-input");
+        const submitName = async () => {
+          const name = inp.value.trim();
+          if (!name) { playerSession.error = "Bitte deinen Namen eingeben"; render(); return; }
+          const ok = await PlayerNet.joinOrUpdate({ name });
+          if (ok) {
+            playerSession.step = "team";
+            savePlayerSession();
+            render();
+          }
+        };
+        document.getElementById("btn-p-back-code").addEventListener("click", () => { playerSession.step = "code"; savePlayerSession(); render(); });
+        document.getElementById("btn-p-name").addEventListener("click", submitName);
+        inp.addEventListener("keydown", e => { if (e.key === "Enter") submitName(); });
+        return;
+      }
+
+      // Step 3: Pick Team (Fullscreen)
+      const teams = (hs && hs.teams && hs.teams.length > 0) ? hs.teams : [{ id: "t1", name: "Team Tannenbaum" }, { id: "t2", name: "Team Schneemann" }];
+      if (playerSession.step === "team") {
+        mainView.innerHTML = `
+          <div class="player-canvas">
+            <div class="player-hero" style="align-items:stretch; text-align:left; max-width:560px; width:100%; margin:0 auto;">
+              <div>
+                <div class="meta-tag warn" style="margin-bottom:10px;">${ICONS.users} Schritt 3 von 4 · ${esc(playerSession.name)}</div>
+                <h1 class="player-hero-title" style="font-size:clamp(1.65rem, 6.5vw, 2.3rem);">Team wählen</h1>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                ${teams.map(t => {
+                  const members = (rd.players || []).filter(p => p.teamId === t.id && p.name);
+                  return `
+                    <button type="button" data-pick-team="${esc(t.id)}" class="review-item" style="min-height:76px; padding:14px 18px; border-radius:var(--r-card); border-color:${playerSession.teamId === t.id ? "var(--accent-border)" : "var(--hairline-strong)"};">
+                      <div>
+                        <div style="font-weight:500; font-size:1.12rem; display:flex; align-items:center; gap:8px;">
+                          <span class="status-dot" style="background:${t.color || "var(--accent)"}"></span>
+                          ${esc(t.name)}
+                        </div>
+                        <div class="muted" style="font-size:0.86rem; margin-top:2px;">${members.length > 0 ? members.map(m => esc(m.name)).join(", ") : "Noch niemand im Team"}</div>
+                      </div>
+                      ${ICONS.arrowRight}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+              <button id="btn-p-back-name" class="btn btn-secondary player-cta-big" type="button">${ICONS.arrowLeft} Name ändern</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("btn-p-back-name").addEventListener("click", () => { playerSession.step = "name"; savePlayerSession(); render(); });
+        mainView.querySelectorAll("[data-pick-team]").forEach(btn => {
+          btn.addEventListener("click", async e => {
+            const teamId = e.currentTarget.dataset.pickTeam;
+            const ok = await PlayerNet.joinOrUpdate({ teamId });
+            if (ok) {
+              playerSession.step = "level";
+              savePlayerSession();
+              render();
+            }
+          });
+        });
+        return;
+      }
+
+      // Step 4: Pick Kinder or Erwachsene (Fullscreen)
+      if (playerSession.step === "level") {
+        const myTeam = teams.find(t => t.id === playerSession.teamId) || teams[0];
+        mainView.innerHTML = `
+          <div class="player-canvas">
+            <div class="player-hero" style="align-items:stretch; text-align:left; max-width:560px; width:100%; margin:0 auto;">
+              <div>
+                <div class="meta-tag warn" style="margin-bottom:10px;">${ICONS.sliders} Schritt 4 von 4 · ${esc(myTeam.name)}</div>
+                <h1 class="player-hero-title" style="font-size:clamp(1.65rem, 6.5vw, 2.3rem);">Kinder oder Erwachsene</h1>
+                <div class="player-hero-sub" style="margin-top:6px;">Wähle deine Wissensstufe im Team</div>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <button type="button" data-pick-lvl="adult" class="pyramid-tile" style="min-height:148px;">
+                  <span class="status-dot" style="background:var(--accent); width:14px; height:14px;"></span>
+                  <span class="tile-title" style="font-size:1.15rem;">Erwachsene</span>
+                  <span class="muted">Allgemeinwissen</span>
+                </button>
+                <button type="button" data-pick-lvl="kids" class="pyramid-tile" style="min-height:148px;">
+                  <span class="status-dot" style="background:var(--ice); width:14px; height:14px;"></span>
+                  <span class="tile-title" style="font-size:1.15rem;">Kinder</span>
+                  <span class="muted">Kinderwissen</span>
+                </button>
+              </div>
+              <button id="btn-p-back-team" class="btn btn-secondary player-cta-big" type="button">${ICONS.arrowLeft} Team wechseln</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("btn-p-back-team").addEventListener("click", () => { playerSession.step = "team"; savePlayerSession(); render(); });
+        mainView.querySelectorAll("[data-pick-lvl]").forEach(btn => {
+          btn.addEventListener("click", async e => {
+            const level = e.currentTarget.dataset.pickLvl;
+            const ok = await PlayerNet.joinOrUpdate({ level });
+            if (ok) {
+              playerSession.step = "lobby";
+              savePlayerSession();
+              render();
+            }
+          });
+        });
+        return;
+      }
+
+      // LIVE CONNECTED GAME VIEWS ON PLAYER PHONE
+      const myTeamIdx = teams.findIndex(t => t.id === playerSession.teamId);
+      const myTeam = teams[myTeamIdx] || teams[0];
+      const activeScreen = hs ? hs.screen : "setup";
+      const activeRound = (activeScreen === "final_playing" || activeScreen === "final_summary") ? hs.finalRound : hs.currentRound;
+      const activeTeamIdx = activeRound ? activeRound.teamIdx : (hs ? hs.activeTeamIdx : 0);
+      const isMyTeamsTurn = myTeamIdx === activeTeamIdx;
+      const isExplainer = hs && hs.explainerClientId === MY_CLIENT_ID;
+      const playingTeam = teams[activeTeamIdx] || teams[0];
+
+      // Active Round on Phone (Fullscreen)
+      if ((activeScreen === "playing" || activeScreen === "final_playing") && activeRound) {
+        const counts = activeRound.counts || { correct: 0, taboo: 0, skipped: 0, remaining: 0, total: 0 };
+        const urgent = activeRound.timeLeft <= 10;
+        const ratio = Math.max(0, activeRound.timeLeft / activeRound.totalTime);
+
+        let flashCls = "";
+        let fbTag = "";
+        if (hs.lastEvent && hs.lastEvent.seq !== playerSession.lastEventSeqSeen) {
+          playerSession.lastEventSeqSeen = hs.lastEvent.seq;
+          triggerScreenFlash(hs.lastEvent.type);
+          if (hs.lastEvent.type === "correct") { flashCls = "flash-correct"; fbTag = `<span class="meta-tag ok">${ICONS.check} Richtig</span>`; }
+          else if (hs.lastEvent.type === "taboo") { flashCls = "flash-taboo"; fbTag = `<span class="meta-tag err">${ICONS.x} Tabu</span>`; }
+          else if (hs.lastEvent.type === "skip") { flashCls = "flash-skip"; fbTag = `<span class="meta-tag warn">${ICONS.skip} Geskippt</span>`; }
+        }
+
+        const headerBar = `
+          <div>
+            <div class="stage-header">
+              <div class="timer-box">
+                <span id="p-timer-digits" class="timer-digits ${urgent ? "urgent" : ""}">${activeRound.timeLeft} s</span>
+                ${activeRound.paused ? `<span class="meta-tag warn">Pausiert</span>` : ""}
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:500;">${esc(activeRound.title || "Final-Pyramide")}</div>
+                <div class="muted mono-num" style="font-size:0.82rem;"><span data-live-clock>${formatClock()}</span></div>
+              </div>
+            </div>
+            <div class="progress-track" style="margin-top:8px;">
+              <div id="p-timer-bar" class="progress-fill ${urgent ? "urgent" : ""}" style="transform:scaleX(${ratio})"></div>
+            </div>
+          </div>
+        `;
+
+        // 1. NOT MY TEAM'S TURN -> Fullscreen Waiting
+        if (!isMyTeamsTurn) {
+          mainView.innerHTML = `
+            <div class="player-canvas">
+              ${headerBar}
+              <div class="player-hero">
+                <h1 class="player-hero-title">Ihr seid gerade nicht am Zug</h1>
+                <div class="player-hero-sub">Gerade spielt ${esc(playingTeam.name)}</div>
+              </div>
+              ${renderScoreboardHtml(teams, activeTeamIdx, false)}
+            </div>
+          `;
+          return;
+        }
+
+        // 2. EXPLAINER PHONE -> Fullscreen 1 Secret Word + Green/Amber/Red Pulse
+        if (isExplainer && rd.mySecret) {
+          const sec = rd.mySecret;
+          const wordChanged = playerSession.lastSecretWord !== sec.word;
+          playerSession.lastSecretWord = sec.word;
+
+          mainView.innerHTML = `
+            <div class="player-canvas">
+              ${headerBar}
+              <div class="word-card ${flashCls}" style="flex:1; min-height:260px;">
+                <span class="word-card-corner left" aria-hidden="true">${ICONS.pineCorner}</span>
+                <span class="word-card-corner right" aria-hidden="true">${ICONS.pineCorner}</span>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;">
+                  <div class="word-card-cat">${esc(sec.title)} · Begriff ${sec.index + 1} / ${sec.total}</div>
+                  ${fbTag}
+                </div>
+                <div class="word-main ${wordChanged ? "word-animate" : ""}" style="${sec.mode === "finale" ? "font-size:clamp(1.6rem, 6vw, 2.5rem);" : "font-size:clamp(2.1rem, 8.5vw, 3.5rem);"}">${esc(sec.word)}</div>
+                <div class="muted" style="color:inherit; opacity:0.72;">${sec.mode === "finale" ? "Beispiele nennen" : "Ohne Wortteile erklären"}</div>
+              </div>
+              <div class="stats-4">
+                <div class="stat-box"><span class="stat-val" style="color:var(--pine);">${counts.correct}</span><span class="stat-lbl">Richtig</span></div>
+                <div class="stat-box"><span class="stat-val" style="color:var(--berry);">${counts.taboo}</span><span class="stat-lbl">Tabu</span></div>
+                <div class="stat-box"><span class="stat-val" style="color:var(--accent);">${counts.skipped}</span><span class="stat-lbl">Geskippt</span></div>
+                <div class="stat-box"><span class="stat-val">${counts.remaining}</span><span class="stat-lbl">Noch offen</span></div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        // 3. ERRATER PHONE -> Fullscreen Live Stats + Green/Amber/Red Pulse
+        mainView.innerHTML = `
+          <div class="player-canvas">
+            ${headerBar}
+            <div class="spectator-stage ${flashCls}" style="flex:1;">
+              <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+                <span class="meta-tag warn">${ICONS.eye} Du rätst · ${esc(hs.explainerName)} erklärt</span>
+                ${fbTag}
+              </div>
+              <h1 style="margin:0; font-size:clamp(1.4rem, 5vw, 2rem); font-weight:500;">${esc(activeRound.title || "Final-Pyramide")}</h1>
+              <div class="stats-4">
+                <div class="stat-box"><span class="stat-val" style="color:var(--pine);">${counts.correct}</span><span class="stat-lbl">Richtig</span></div>
+                <div class="stat-box"><span class="stat-val" style="color:var(--berry);">${counts.taboo}</span><span class="stat-lbl">Falsch / Tabu</span></div>
+                <div class="stat-box"><span class="stat-val" style="color:var(--accent);">${counts.skipped}</span><span class="stat-lbl">Geskippt</span></div>
+                <div class="stat-box"><span class="stat-val">${counts.remaining}</span><span class="stat-lbl">Kommen noch</span></div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // FULLSCREEN BETWEEN-ROUNDS / LOBBY / BOARD / PRE-ROUND VIEWS ON PLAYER PHONE
+      let heroEyebrow = "";
+      let heroTitle = "";
+      let heroSub = "";
+      let showEditControls = false;
+
+      if (activeScreen === "setup") {
+        showEditControls = true;
+        heroEyebrow = `${esc(playerSession.name)} · ${levelLabel(playerSession.level)}`;
+        heroTitle = "Warte auf Spielstart";
+        heroSub = `Du bist in ${esc(myTeam.name)}`;
+      } else if (activeScreen === "board") {
+        if (isMyTeamsTurn) {
+          heroEyebrow = isExplainer ? "Du erklärst gleich" : "Du rätst gleich";
+          heroTitle = "Ihr seid gerade am Zug";
+          heroSub = "Wählt eine Kategorie";
+        } else {
+          heroEyebrow = "Kurze Pause";
+          heroTitle = "Ihr seid gerade nicht am Zug";
+          heroSub = `${esc(playingTeam.name)} wählt eine Kategorie`;
+        }
+      } else if (activeScreen === "pre_round" && hs.currentRound) {
+        if (isMyTeamsTurn) {
+          heroEyebrow = "Kategorie:";
+          heroTitle = hs.currentRound.title;
+          heroSub = isExplainer
+            ? "Gleich geht es los – dein erstes Wort erscheint nach Start"
+            : `${esc(hs.explainerName)} erklärt dir gleich`;
+        } else {
+          heroEyebrow = `Kategorie: ${esc(hs.currentRound.title)}`;
+          heroTitle = "Ihr seid gerade nicht am Zug";
+          heroSub = `${esc(playingTeam.name)} startet gleich`;
+        }
+      } else if (activeScreen === "round_summary" && hs.currentRound) {
+        const pts = hs.currentRound.counts?.correct || 0;
+        heroEyebrow = "Runde beendet";
+        heroTitle = `${pts} ${pts === 1 ? "Punkt" : "Punkte"} erreicht`;
+        heroSub = `Kategorie: ${esc(hs.currentRound.title)}`;
+      } else if (activeScreen === "final_setup") {
+        heroEyebrow = "Finale";
+        heroTitle = isMyTeamsTurn ? "Ihr spielt das Finale" : "Die Final-Pyramide";
+        heroSub = "Gleich startet die Finalrunde";
+      } else if (activeScreen === "final_summary" && hs.finalRound) {
+        const solved = hs.finalRound.counts?.correct || 0;
+        heroEyebrow = "Finale beendet";
+        heroTitle = `${solved} von 6 erraten`;
+        heroSub = esc(playingTeam.name);
+      } else {
+        heroTitle = isMyTeamsTurn ? "Ihr seid gerade am Zug" : "Ihr seid gerade nicht am Zug";
+      }
+
+      const teamMembers = (rd.players || []).filter(p => p.teamId === myTeam.id && p.name);
+
+      mainView.innerHTML = `
+        <div class="player-canvas">
+          <div class="player-hero">
+            ${heroEyebrow ? `<div style="font-size:1.05rem; color:var(--accent); font-weight:500;">${esc(heroEyebrow)}</div>` : ""}
+            <h1 class="player-hero-title">${esc(heroTitle)}</h1>
+            ${heroSub ? `<div class="player-hero-sub">${esc(heroSub)}</div>` : ""}
+          </div>
+
+          ${showEditControls ? `
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="player-chips" style="justify-content:center;">
+                ${teamMembers.map(m => `<span class="meta-tag"><span class="status-dot" style="background:${levelDotColor(m.level)}"></span>${esc(m.name)} · ${levelLabel(m.level)}</span>`).join("")}
+              </div>
+              <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button id="btn-p-edit-team" class="btn btn-secondary btn-sm" type="button">Team wechseln</button>
+                <button id="btn-p-edit-lvl" class="btn btn-secondary btn-sm" type="button">Kinder / Erwachsene ändern</button>
+              </div>
+            </div>
+          ` : `
+            ${hs && hs.teams ? renderScoreboardHtml(hs.teams, hs.activeTeamIdx, false) : ""}
+          `}
+        </div>
+      `;
+
+      const editTeamBtn = document.getElementById("btn-p-edit-team");
+      if (editTeamBtn) editTeamBtn.addEventListener("click", () => { playerSession.step = "team"; savePlayerSession(); render(); });
+      const editLvlBtn = document.getElementById("btn-p-edit-lvl");
+      if (editLvlBtn) editLvlBtn.addEventListener("click", () => { playerSession.step = "level"; savePlayerSession(); render(); });
+    }
+
+    // =========================================================================
+    // 10. MODALS (Rules & Custom Categories)
+    // =========================================================================
+    function closeModal() { modalRoot.classList.add("hidden"); modalRoot.innerHTML = ""; }
+
+    function openRulesModal() {
+      modalRoot.classList.remove("hidden");
+      modalRoot.innerHTML = `
+        <div class="modal-card">
+          <div class="section-header" style="margin-bottom:0;">
+            <h2 class="section-title">${ICONS.help} Spielregeln</h2>
+            <button id="modal-close" class="icon-btn" type="button" style="padding:0 10px;">${ICONS.x}</button>
+          </div>
+          <div class="divider"></div>
+          <div style="display:flex; flex-direction:column; gap:12px; font-size:0.93rem; color:var(--text-secondary);">
+            <div><strong style="font-weight:500;color:var(--text);">1. Login per Raum-Code</strong><br>Auf dem iPad startet der Raum mit einem 4-stelligen Code. Jeder Spieler öffnet die Seite am Handy, gibt Code, Namen, Team und Kinder oder Erwachsene ein.</div>
+            <div><strong style="font-weight:500;color:var(--text);">2. Getrennte Ansichten während der Runde</strong><br>Das iPad steuert das Spiel und zeigt Uhrzeit, Restzeit und Richtig/Tabu/Skip-Animationen (ohne geheime Wörter). Der Erklärer sieht das geheime Wort am Handy, der Errater sieht seine Live-Zähler und das wartende Team pausiert.</div>
+            <div><strong style="font-weight:500;color:var(--text);">3. Die Pyramide</strong><br>Unten stehen 3 Basis-Kategorien, in der Mitte 2 mittelschwere (+1 Bonus) und an der Spitze die schwierigste Kategorie (+${state.settings.bonusFullCategory} Bonus).</div>
+            <div><strong style="font-weight:500;color:var(--text);">4. Finale</strong><br>Der Erklärer sieht 6 Oberbegriffe am Handy und nennt passende Beispiele, bis der Errater den Oberbegriff findet.</div>
+          </div>
+          <button id="modal-ok" class="btn btn-primary" type="button">Schließen</button>
+        </div>
+      `;
+      document.getElementById("modal-close").onclick = closeModal;
+      document.getElementById("modal-ok").onclick = closeModal;
+    }
+
+    function openCustomModal() {
+      let targetLevel = "adult";
+      const renderCustomModal = () => {
+        const list = state.customCategories[targetLevel] || [];
+        modalRoot.classList.remove("hidden");
+        modalRoot.innerHTML = `
+          <div class="modal-card">
+            <div class="section-header" style="margin-bottom:0;">
+              <h2 class="section-title">${ICONS.edit} Eigene Kategorien</h2>
+              <button id="modal-close" class="icon-btn" type="button" style="padding:0 10px;">${ICONS.x}</button>
+            </div>
+            <div class="segmented">
+              <button type="button" id="cust-lvl-adult" class="seg-btn ${targetLevel === "adult" ? "active" : ""}"><span class="status-dot" style="background:var(--accent)"></span>Erwachsene</button>
+              <button type="button" id="cust-lvl-kids" class="seg-btn ${targetLevel === "kids" ? "active" : ""}"><span class="status-dot" style="background:var(--ice)"></span>Kinder</button>
+            </div>
+            <div><label class="field-label">Kategorie-Titel</label><input id="cust-title" class="input-field" placeholder="Familie Spezial" /></div>
+            <div><label class="field-label">7 Begriffe (mit Komma oder Zeilenumbruch)</label><textarea id="cust-terms" class="input-field" rows="3" placeholder="Kartoffelsalat, Dackel Waldi, Sommerurlaub"></textarea></div>
+            <button id="cust-save" class="btn btn-primary" type="button">${ICONS.plus} Kategorie speichern</button>
+            ${list.length > 0 ? `
+              <div class="divider"></div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${list.map((c, idx) => `
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; background:var(--bg-deep); border:1px solid var(--hairline); border-radius:var(--r-ctrl);">
+                    <span style="font-size:0.9rem;"><strong style="font-weight:500;">${esc(c.title)}</strong> <span class="muted mono-num">(${c.terms.length})</span></span>
+                    <button type="button" data-del-custom="${idx}" style="color:var(--berry); padding:4px;">${ICONS.x}</button>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+        document.getElementById("modal-close").onclick = closeModal;
+        document.getElementById("cust-lvl-adult").onclick = () => { targetLevel = "adult"; renderCustomModal(); };
+        document.getElementById("cust-lvl-kids").onclick = () => { targetLevel = "kids"; renderCustomModal(); };
+        document.getElementById("cust-save").onclick = () => {
+          const title = document.getElementById("cust-title").value.trim();
+          const terms = document.getElementById("cust-terms").value.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+          if (!title || terms.length < 3) { alert("Bitte einen Titel und mindestens 3 Begriffe eingeben."); return; }
+          state.customCategories[targetLevel].unshift({ id: "c_" + Date.now(), tier: 2, title, terms });
+          dealBoard(targetLevel);
+          saveHostState();
+          HostNet.pushState();
+          renderCustomModal();
+          render();
+        };
+        modalRoot.querySelectorAll("[data-del-custom]").forEach(btn => {
+          btn.onclick = () => {
+            state.customCategories[targetLevel].splice(Number(btn.dataset.delCustom), 1);
+            dealBoard(targetLevel);
+            saveHostState();
+            HostNet.pushState();
+            renderCustomModal();
+            render();
+          };
+        });
+      };
+      renderCustomModal();
+    }
+
+    modalRoot.addEventListener("click", e => { if (e.target === modalRoot) closeModal(); });
+
+    // Topbar actions
+    document.getElementById("btn-switch-role").addEventListener("click", async () => {
+      if (state.role === "host") {
+        stopTimer();
+        state.role = "player";
+      } else {
+        state.role = "host";
+        await HostNet.ensureRoom();
+      }
+      render();
+    });
+
+    document.getElementById("btn-snow").addEventListener("click", () => { state.snow = !(state.snow !== false); saveHostState(); applyPreferences(); });
+    document.getElementById("btn-sound").addEventListener("click", () => { state.sound = !state.sound; AudioEngine.enabled = state.sound; if (state.sound) AudioEngine.ding(); saveHostState(); applyPreferences(); });
+    document.getElementById("btn-theme").addEventListener("click", () => { state.theme = state.theme === "light" ? "dark" : "light"; saveHostState(); applyPreferences(); });
+    document.getElementById("btn-rules").addEventListener("click", openRulesModal);
+    document.getElementById("btn-custom").addEventListener("click", openCustomModal);
+    document.getElementById("btn-close-room").addEventListener("click", async () => {
+      await HostNet.closeAndRecreateRoom();
+    });
+
+    // PC Keyboard Shortcuts on Host
+    document.addEventListener("keydown", e => {
+      if (state.role !== "host" || !modalRoot.classList.contains("hidden")) return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+      if (state.screen !== "playing" && state.screen !== "final_playing") return;
+      const key = e.key.toLowerCase();
+      if (key === " " || key === "enter") { e.preventDefault(); document.getElementById(state.screen === "playing" ? "btn-correct" : "btn-final-solved")?.click(); }
+      else if (key === "arrowright" || key === "s") { e.preventDefault(); document.getElementById(state.screen === "playing" ? "btn-skip" : "btn-final-skip")?.click(); }
+      else if (key === "x") { e.preventDefault(); document.getElementById(state.screen === "playing" ? "btn-taboo" : "btn-final-taboo")?.click(); }
+      else if (key === "p") { e.preventDefault(); document.getElementById(state.screen === "playing" ? "btn-pause" : "btn-final-pause")?.click(); }
+    });
+
+    // Boot
+    (async function boot() {
+      const params = new URLSearchParams(location.search);
+      const urlRoom = (params.get("room") || "").replace(/\D/g, "");
+      if (urlRoom || params.has("join") || (window.innerWidth < 700 && !params.has("host"))) {
+        state.role = "player";
+        if (urlRoom) playerSession.roomCode = urlRoom;
+      }
+      SnowEngine.init();
+      render();
+      await HostNet.init();
+      if (state.role === "player" && playerSession.roomCode) {
+        const ok = await PlayerNet.joinOrUpdate({ roomCode: playerSession.roomCode });
+        if (ok && playerSession.roomData && playerSession.step === "code") {
+          playerSession.step = "name";
+          render();
+        }
+      }
+    })();
+  })();
+  </script>
+</body>
+</html>

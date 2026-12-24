@@ -1,0 +1,278 @@
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+const os = require("os");
+
+const PORT = Number(process.env.PORT || 8766);
+const INDEX_PATH = path.join(__dirname, "index.html");
+
+function getLanIp() {
+  const nets = os.networkInterfaces();
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name]) {
+      if (net.family === "IPv4" && !net.internal) {
+        return net.address;
+      }
+    }
+  }
+  return "localhost";
+}
+
+// In-memory rooms keyed by 4-digit roomCode
+const rooms = new Map();
+
+function generateRoomCode() {
+  for (let i = 0; i < 40; i++) {
+    const code = String(1000 + Math.floor(Math.random() * 9000));
+    if (!rooms.has(code)) return code;
+  }
+  return String(10000 + Math.floor(Math.random() * 89999));
+}
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let body = "";
+    req.on("data", chunk => {
+      body += chunk;
+      if (body.length > 1024 * 1024) {
+        reject(new Error("Payload too large"));
+        req.destroy();
+      }
+    });
+    req.on("end", () => {
+      try {
+        resolve(body ? JSON.parse(body) : {});
+      } catch (e) {
+        reject(e);
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+function sendJson(res, status, data) {
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store"
+  });
+  res.end(JSON.stringify(data));
+}
+
+function buildClientPayload(room, clientId) {
+  const hs = room.hostState || {};
+  const isExplainer = hs.explainerClientId && hs.explainerClientId === clientId;
+
+  // Strip unrevealed secret words from public view; only send secretWord to active explainer
+  const payload = {
+    roomCode: room.code,
+    players: Object.values(room.players),
+    hostState: {
+      screen: hs.screen || "lobby",
+      teams: hs.teams || [],
+      activeTeamIdx: hs.activeTeamIdx || 0,
+      boards: hs.boards || { adult: [], kids: [] },
+      settings: hs.settings || { roundSeconds: 60, finalSeconds: 60, bonusFullCategory: 2 },
+      currentRound: hs.publicRound || null,
+      finalRound: hs.publicFinal || null,
+      lastEvent: hs.lastEvent || null,
+      explainerClientId: hs.explainerClientId || null,
+      guesserClientId: hs.guesserClientId || null,
+      explainerName: hs.explainerName || "",
+      guesserName: hs.guesserName || ""
+    },
+    mySecret: isExplainer ? (hs.secretForExplainer || null) : null
+  };
+  return payload;
+}
+
+function broadcastRoom(room) {
+  room.updatedAt = Date.now();
+  for (const [clientId, res] of room.streams.entries()) {
+    try {
+      const payload = buildClientPayload(room, clientId);
+      res.write(`event: state\ndata: ${JSON.stringify(payload)}\n\n`);
+    } catch (e) {
+      room.streams.delete(clientId);
+    }
+  }
+}
+
+// Cleanup stale rooms older than 12 hours
+setInterval(() => {
+  const cutoff = Date.now() - 12 * 60 * 60 * 1000;
+  for (const [code, room] of rooms.entries()) {
+    if (room.updatedAt < cutoff) {
+      for (const res of room.streams.values()) {
+        try { res.end(); } catch (e) {}
+      }
+      rooms.delete(code);
+    }
+  }
+}, 30 * 60 * 1000);
+
+const server = http.createServer(async (req, res) => {
+  const urlObj = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+  const pathname = urlObj.pathname;
+
+  if (req.method === "GET" && (pathname === "/" || pathname === "/index.html")) {
+    fs.readFile(INDEX_PATH, "utf8", (err, html) => {
+      if (err) {
+        res.writeHead(500);
+        res.end("Error loading index.html");
+        return;
+      }
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store"
+      });
+      res.end(html);
+    });
+    return;
+  }
+
+  if (req.method === "GET" && pathname === "/api/ping") {
+    sendJson(res, 200, { ok: true, lanIp: getLanIp(), port: PORT });
+    return;
+  }
+
+  if (req.method === "POST" && pathname === "/api/room/create") {
+    try {
+      const data = await readJsonBody(req);
+      const requested = String(data.roomCode || "").replace(/\D/g, "");
+      const code = requested && requested.length >= 4 && !rooms.has(requested)
+        ? requested
+        : generateRoomCode();
+      const hostToken = "h_" + Math.random().toString(36).slice(2, 12);
+      const room = {
+        code,
+        hostToken,
+        players: {},
+        hostState: data.hostState || {},
+        streams: new Map(),
+        updatedAt: Date.now()
+      };
+      rooms.set(code, room);
+      sendJson(res, 200, { ok: true, roomCode: code, hostToken });
+    } catch (e) {
+      sendJson(res, 400, { ok: false, error: "Invalid request" });
+    }
+    return;
+  }
+
+  if (req.method === "POST" && pathname === "/api/room/host-state") {
+    try {
+      const data = await readJsonBody(req);
+      const room = rooms.get(String(data.roomCode || ""));
+      if (!room) {
+        sendJson(res, 404, { ok: false, error: "Raum nicht gefunden" });
+        return;
+      }
+      if (room.hostToken !== data.hostToken) {
+        sendJson(res, 403, { ok: false, error: "Ungültiges Host-Token" });
+        return;
+      }
+      room.hostState = data.hostState || {};
+      broadcastRoom(room);
+      sendJson(res, 200, { ok: true });
+    } catch (e) {
+      sendJson(res, 400, { ok: false, error: "Invalid request" });
+    }
+    return;
+  }
+
+  if (req.method === "POST" && pathname === "/api/room/close") {
+    try {
+      const data = await readJsonBody(req);
+      const code = String(data.roomCode || "");
+      const room = rooms.get(code);
+      if (!room) {
+        sendJson(res, 200, { ok: true, alreadyClosed: true });
+        return;
+      }
+      if (room.hostToken !== data.hostToken) {
+        sendJson(res, 403, { ok: false, error: "Ungültiges Host-Token" });
+        return;
+      }
+      for (const resStream of room.streams.values()) {
+        try {
+          resStream.write(`event: closed\ndata: {"reason":"closed_by_host"}\n\n`);
+          resStream.end();
+        } catch (e) {}
+      }
+      room.streams.clear();
+      rooms.delete(code);
+      sendJson(res, 200, { ok: true });
+    } catch (e) {
+      sendJson(res, 400, { ok: false, error: "Invalid request" });
+    }
+    return;
+  }
+
+  if (req.method === "POST" && pathname === "/api/room/join") {
+    try {
+      const data = await readJsonBody(req);
+      const code = String(data.roomCode || "").trim();
+      const room = rooms.get(code);
+      if (!room) {
+        sendJson(res, 404, { ok: false, error: "Raum-Code nicht gefunden" });
+        return;
+      }
+      const clientId = String(data.clientId || "").trim();
+      if (!clientId) {
+        sendJson(res, 400, { ok: false, error: "Fehlende Client-ID" });
+        return;
+      }
+      const existing = room.players[clientId] || {};
+      room.players[clientId] = {
+        clientId,
+        name: String(data.name !== undefined ? data.name : (existing.name || "")).trim().slice(0, 28),
+        teamId: String(data.teamId !== undefined ? data.teamId : (existing.teamId || "t1")),
+        level: (data.level === "kids" || data.level === "adult") ? data.level : (existing.level || "adult"),
+        joinedAt: existing.joinedAt || Date.now()
+      };
+      broadcastRoom(room);
+      sendJson(res, 200, { ok: true, state: buildClientPayload(room, clientId) });
+    } catch (e) {
+      sendJson(res, 400, { ok: false, error: "Invalid request" });
+    }
+    return;
+  }
+
+  if (req.method === "GET" && pathname === "/api/stream") {
+    const code = String(urlObj.searchParams.get("room") || "");
+    const clientId = String(urlObj.searchParams.get("clientId") || "");
+    const room = rooms.get(code);
+    if (!room || !clientId) {
+      res.writeHead(404);
+      res.end("Room not found");
+      return;
+    }
+
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      "Connection": "keep-alive"
+    });
+    res.write(`event: state\ndata: ${JSON.stringify(buildClientPayload(room, clientId))}\n\n`);
+    room.streams.set(clientId, res);
+
+    const hb = setInterval(() => {
+      try { res.write(": ping\n\n"); } catch (e) {}
+    }, 15000);
+
+    req.on("close", () => {
+      clearInterval(hb);
+      if (room.streams.get(clientId) === res) {
+        room.streams.delete(clientId);
+      }
+    });
+    return;
+  }
+
+  res.writeHead(404);
+  res.end("Not found");
+});
+
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`Die Pyramide Live-Server aktiv: http://localhost:${PORT} (LAN: http://${getLanIp()}:${PORT})`);
+});
