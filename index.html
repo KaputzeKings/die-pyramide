@@ -1304,18 +1304,30 @@
       port: 8766,
       roomCode: "",
       hostToken: "",
-      joinedPlayers: [], // live array from server or PeerJS
+      joinedPlayers: [], // live array merged from server + PeerJS
+      serverPlayers: [],
       sse: null,
       bc: null,
       peer: null,
       peerReady: false,
+      peerError: "",
       peerConns: new Map(), // clientId -> DataConnection
       peerPlayers: new Map(), // clientId -> player object
       iceConfig: {
         iceServers: [
+          { urls: "stun:stun.cloudflare.com:3478" },
           { urls: "stun:stun.l.google.com:19302" },
           { urls: "stun:stun1.l.google.com:19302" }
         ]
+      },
+      syncMergedPlayers() {
+        const byId = new Map();
+        (this.serverPlayers || []).forEach(p => { if (p && p.clientId) byId.set(p.clientId, p); });
+        for (const p of this.peerPlayers.values()) {
+          if (p && p.clientId) byId.set(p.clientId, p);
+        }
+        this.joinedPlayers = Array.from(byId.values());
+        applyJoinedPlayersToTeams(this.joinedPlayers);
       },
       async init() {
         try {
@@ -1357,6 +1369,8 @@
               try { sessionStorage.setItem("pyramide_host_room", JSON.stringify({ roomCode: data.roomCode, hostToken: data.hostToken })); } catch (e) {}
               this.openHostStream();
               render();
+              await this.initPeerHost();
+              render();
               return;
             }
           } catch (e) {}
@@ -1371,10 +1385,15 @@
         render();
       },
       async initPeerHost(attempt = 0) {
-        if (this.hasServer || !this.roomCode) return;
+        if (!this.roomCode) return;
         this.peerReady = false;
+        this.peerError = "";
         const ok = await loadPeerJs();
-        if (!ok || !window.Peer) return;
+        if (!ok || !window.Peer) {
+          this.peerError = "peerjs-load-failed";
+          if (state.screen === "setup") render();
+          return;
+        }
         if (this.keepAliveTimer) { clearInterval(this.keepAliveTimer); this.keepAliveTimer = null; }
         if (this.peer) { try { this.peer.destroy(); } catch (e) {} }
         this.peerConns.clear();
@@ -1384,17 +1403,32 @@
           this.peer = peer;
           peer.on("open", () => {
             this.peerReady = true;
-            try { sessionStorage.setItem("pyramide_host_room", this.roomCode); } catch (e) {}
-            if (state.screen === "setup") render();
+            this.peerError = "";
+            if (!this.hasServer) {
+              try { sessionStorage.setItem("pyramide_host_room", this.roomCode); } catch (e) {}
+            }
+            if (state.screen === "setup" || state.screen === "board" || state.screen === "pre_round") render();
           });
           peer.on("disconnected", () => {
             try { peer.reconnect(); } catch (e) {}
           });
           peer.on("error", err => {
-            if (err && err.type === "unavailable-id" && attempt < 6) {
-              this.roomCode = String(1000 + Math.floor(Math.random() * 9000));
-              try { sessionStorage.setItem("pyramide_host_room", this.roomCode); } catch (e) {}
+            const errType = err?.type || "error";
+            if (errType === "unavailable-id" && attempt < 6) {
+              if (!this.hasServer) {
+                this.roomCode = String(1000 + Math.floor(Math.random() * 9000));
+                try { sessionStorage.setItem("pyramide_host_room", this.roomCode); } catch (e) {}
+              }
               this.initPeerHost(attempt + 1);
+              return;
+            }
+            this.peerReady = false;
+            this.peerError = errType;
+            if (state.screen === "setup") render();
+            if ((errType === "network" || errType === "server-error" || errType === "socket-error") && attempt < 3) {
+              setTimeout(() => {
+                if (state.role === "host" && this.roomCode) this.initPeerHost(attempt + 1);
+              }, 2500);
             }
           });
           this.keepAliveTimer = setInterval(() => {
@@ -1414,9 +1448,9 @@
                 level: (msg.level === "kids" || msg.level === "adult") ? msg.level : (existing.level || "adult"),
                 joinedAt: existing.joinedAt || Date.now()
               });
-              this.joinedPlayers = Array.from(this.peerPlayers.values());
-              applyJoinedPlayersToTeams(this.joinedPlayers);
+              this.syncMergedPlayers();
               this.broadcastPeerStates();
+              if (this.hasServer) this.pushState();
               if (state.screen === "setup" || state.screen === "board") render();
             });
             conn.on("close", () => {
@@ -1425,7 +1459,9 @@
               }
             });
           });
-        } catch (e) {}
+        } catch (e) {
+          this.peerError = "init-exception";
+        }
       },
       buildPeerClientPayload(clientId) {
         const hs = buildPublicAndSecretHostPayload();
@@ -1441,7 +1477,6 @@
         };
       },
       broadcastPeerStates() {
-        if (this.hasServer) return;
         for (const [cid, conn] of this.peerConns.entries()) {
           if (conn && conn.open) {
             try { conn.send({ type: "state", state: this.buildPeerClientPayload(cid) }); } catch (e) {}
@@ -1456,8 +1491,8 @@
           try {
             const payload = JSON.parse(ev.data);
             const prevCount = this.joinedPlayers.length;
-            this.joinedPlayers = payload.players || [];
-            applyJoinedPlayersToTeams(this.joinedPlayers);
+            this.serverPlayers = payload.players || [];
+            this.syncMergedPlayers();
             if (this.joinedPlayers.length !== prevCount || state.screen === "setup" || state.screen === "board") {
               render();
             }
@@ -1470,10 +1505,8 @@
         if (this.bc) {
           try { this.bc.postMessage({ type: "host_state", roomCode: this.roomCode, payload }); } catch (e) {}
         }
-        if (!this.hasServer) {
-          this.broadcastPeerStates();
-          return;
-        }
+        this.broadcastPeerStates();
+        if (!this.hasServer) return;
         if (!this.roomCode || !this.hostToken) return;
         try {
           await fetch("/api/room/host-state", {
@@ -1517,6 +1550,7 @@
         this.roomCode = "";
         this.hostToken = "";
         this.joinedPlayers = [];
+        this.serverPlayers = [];
 
         const fresh = createDefaultState();
         fresh.theme = state.theme;
@@ -1827,12 +1861,16 @@
             peer.on("open", () => {
               const conn = peer.connect("pyramide-weihnachten-" + playerSession.roomCode, { reliable: true });
               this.conn = conn;
+              let gotReply = false;
               conn.on("open", () => {
                 sendJoin();
+                setTimeout(() => { if (!gotReply && conn.open) sendJoin(); }, 750);
+                setTimeout(() => { if (!gotReply && conn.open) sendJoin(); }, 1800);
               });
               conn.on("data", msg => {
                 if (!msg) return;
                 if (msg.type === "closed") {
+                  gotReply = true;
                   explicitlyClosed = true;
                   clearTimeout(timer);
                   this.resetToJoin("Der Raum wurde geschlossen. Bitte neuen Code eingeben.");
@@ -1840,6 +1878,7 @@
                   return;
                 }
                 if (msg.type === "state" && msg.state) {
+                  gotReply = true;
                   clearTimeout(timer);
                   playerSession.error = "";
                   this.applyIncomingState(msg.state);
@@ -1858,11 +1897,14 @@
             });
             peer.on("error", err => {
               clearTimeout(timer);
-              if (err && err.type === "peer-unavailable" && attempt < 2 && playerSession.roomCode) {
+              const errType = err?.type || "unbekannt";
+              if (errType === "peer-unavailable" && attempt < 2 && playerSession.roomCode) {
                 setTimeout(() => finish(this.joinViaPeer(attempt + 1)), 1200);
                 return;
               }
-              playerSession.error = "Raum-Code nicht gefunden.";
+              playerSession.error = errType === "peer-unavailable"
+                ? `Raum ${playerSession.roomCode} nicht gefunden (prüfe Code & grünen Status am Host).`
+                : `Verbindungsfehler (${errType}).`;
               render();
               finish(false);
             });
@@ -2244,7 +2286,7 @@
         ${!isAnalog ? `
           <section class="room-banner">
             <div style="flex:1 1 340px; min-width:0;">
-              <div class="meta-tag ${HostNet.hasServer || HostNet.peerReady ? "ok" : "warn"}" style="margin-bottom:8px;">${ICONS.phone} ${HostNet.hasServer || HostNet.peerReady ? "Handy-Modus · Raum bereit" : "Handy-Modus · Verbinde Raum…"}</div>
+              <div class="meta-tag ${HostNet.peerReady ? "ok" : (HostNet.peerError ? "err" : "warn")}" style="margin-bottom:8px;">${ICONS.phone} ${HostNet.peerReady ? "Handy-Modus · Raum bereit" : (HostNet.peerError ? `Raum-Dienst Fehler (${esc(HostNet.peerError)})` : "Handy-Modus · Verbinde Raum…")}</div>
               <h1 style="margin:0 0 6px; font-size:1.35rem; font-weight:500;">Mit dem Handy beitreten</h1>
               <div class="secondary" style="margin-bottom:10px;">Alle Spieler öffnen diese Adresse am Handy und geben den Code ein:</div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -3722,7 +3764,7 @@
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible") return;
-      if (state.role === "host" && !HostNet.hasServer) {
+      if (state.role === "host") {
         if (HostNet.peer && !HostNet.peer.destroyed && HostNet.peer.disconnected) {
           try { HostNet.peer.reconnect(); } catch (e) {}
         }
