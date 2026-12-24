@@ -104,21 +104,26 @@
     .app-shell {
       position: relative;
       z-index: 2;
-      max-width: 1160px;
+      width: 100%;
+      max-width: 1680px;
       margin: 0 auto;
-      padding: 16px 16px 32px;
+      padding: 14px 16px 24px;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
+    #main-view { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+
     @media (min-width: 768px) {
-      .app-shell { padding: 20px 24px 36px; gap: 20px; }
+      .app-shell { padding: 18px 24px 28px; gap: 16px; }
+      #main-view { gap: 16px; }
     }
 
     @media (min-width: 1024px) {
-      .app-shell { padding: 24px 32px 40px; gap: 24px; }
+      .app-shell { padding: 20px 32px 32px; gap: 18px; }
+      #main-view { gap: 18px; }
     }
 
     .ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
@@ -314,16 +319,21 @@
       line-height: 1;
     }
 
-    .teams-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .teams-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    @media (min-width: 1120px) {
+      .teams-grid[data-team-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .teams-grid[data-team-cols="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
 
     .team-card {
       background: var(--bg-deep);
       border: 1px solid var(--hairline);
       border-radius: var(--r-card);
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
     }
 
     .team-card-head { display: flex; align-items: center; gap: 8px; }
@@ -380,19 +390,29 @@
     .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 
     /* Scoreboard */
-    .scoreboard { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+    .scoreboard { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+    @media (min-width: 768px) {
+      .scoreboard { display: grid; grid-template-columns: repeat(var(--team-cols, 2), minmax(0, 1fr)); overflow: visible; padding-bottom: 0; gap: 12px; }
+    }
 
     .score-pill {
-      flex: 1 1 172px;
-      min-width: 156px;
+      flex: 1 1 160px;
+      min-width: 150px;
       background: var(--surface);
       border: 1px solid var(--hairline);
       border-radius: var(--r-card);
-      padding: 12px 16px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
       gap: 4px;
-      transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+      text-align: left;
+      transition: border-color 160ms var(--ease), background-color 160ms var(--ease), transform 120ms var(--ease);
+    }
+    button.score-pill:hover { border-color: var(--hairline-strong); background: var(--surface-raised); }
+    button.score-pill:active { transform: scale(0.985); }
+
+    @media (min-width: 768px) {
+      .score-pill { min-width: 0; }
     }
 
     .score-pill.active {
@@ -401,11 +421,12 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    .score-pill-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .score-pill-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
     .score-team-name { font-weight: 500; font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
-    .score-mid { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
-    .score-points { font-size: 1.75rem; font-weight: 500; font-family: var(--font-mono); font-variant-numeric: tabular-nums; line-height: 1.1; }
-    .score-meta { font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .score-mid { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .score-points { font-size: 1.7rem; font-weight: 500; font-family: var(--font-mono); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .score-meta { font-size: 0.78rem; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .score-active-pill { font-size: 0.72rem; font-weight: 500; color: var(--accent); padding: 2px 7px; border-radius: var(--r-tag); background: var(--accent-tint); border: 1px solid var(--accent-border); flex-shrink: 0; }
 
     /* Turn Banner */
     .turn-banner {
@@ -436,8 +457,8 @@
       width: 100%;
       margin: 0 auto;
     }
-    .pyramid-wrap[data-rows="3"] { max-width: 860px; }
-    .pyramid-wrap[data-rows="4"] { max-width: 960px; }
+    .pyramid-wrap[data-rows="3"] { max-width: 980px; }
+    .pyramid-wrap[data-rows="4"] { max-width: 1240px; }
     .pyramid-wrap[data-rows="5"] { max-width: 100%; }
 
     .pyramid-row {
@@ -478,14 +499,15 @@
     .pyramid-tile.top-tile:not(:disabled):hover { background: var(--surface-raised); }
     .pyramid-tile.played { opacity: 0.45; border-color: var(--hairline); background: var(--bg-deep); box-shadow: none; cursor: default; }
 
-    .tile-level { font-size: 0.7rem; font-weight: 500; color: var(--accent); display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
-    .tile-title { font-size: clamp(0.8rem, 1.45vw, 0.98rem); font-weight: 500; line-height: 1.22; color: var(--text); overflow-wrap: anywhere; hyphens: auto; max-width: 100%; }
+    .tile-level { font-size: 0.72rem; font-weight: 500; color: var(--text-muted); display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
+    .pyramid-tile.top-tile .tile-level { color: var(--accent); }
+    .tile-title { font-size: clamp(0.84rem, 1.45vw, 1.04rem); font-weight: 500; line-height: 1.22; color: var(--text); overflow-wrap: anywhere; hyphens: auto; max-width: 100%; }
     .tile-status { font-size: 0.72rem; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-muted); }
 
     .pyramid-wrap.compact-tiles { --pyr-gap: 8px; }
-    .pyramid-wrap.compact-tiles .pyramid-tile { min-height: 78px; padding: 10px 8px; gap: 4px; }
-    .pyramid-wrap.compact-tiles .tile-level { font-size: 0.66rem; }
-    .pyramid-wrap.compact-tiles .tile-title { font-size: clamp(0.76rem, 1.25vw, 0.92rem); }
+    .pyramid-wrap.compact-tiles .pyramid-tile { min-height: 80px; padding: 10px 8px; gap: 4px; }
+    .pyramid-wrap.compact-tiles .tile-level { font-size: 0.68rem; }
+    .pyramid-wrap.compact-tiles .tile-title { font-size: clamp(0.78rem, 1.25vw, 0.96rem); }
 
     @media (max-width: 640px) {
       .pyramid-wrap { --pyr-gap: 6px; }
@@ -496,8 +518,8 @@
     }
 
     @media (min-width: 1024px) {
-      .pyramid-tile { min-height: 104px; padding: 14px 12px; }
-      .pyramid-wrap.compact-tiles .pyramid-tile { min-height: 86px; padding: 10px 10px; }
+      .pyramid-tile { min-height: 112px; padding: 16px 12px; }
+      .pyramid-wrap.compact-tiles .pyramid-tile { min-height: 92px; padding: 12px 10px; }
     }
 
     /* Active Stage & Live Animations */
@@ -643,17 +665,22 @@
 
     .spectator-stage {
       flex: 1;
-      min-height: 220px;
+      min-height: 260px;
       background: var(--surface);
       border: 1px solid var(--hairline);
       border-radius: var(--r-panel);
-      padding: 24px;
+      padding: 28px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 16px;
+      gap: 18px;
+    }
+
+    @media (min-width: 1024px) {
+      .word-card { min-height: 360px; padding: 36px; }
+      .spectator-stage { min-height: 360px; padding: 36px; }
     }
 
     .stats-4 {
@@ -661,6 +688,9 @@
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
       width: 100%;
+    }
+    @media (min-width: 768px) {
+      .stats-4 { grid-template-columns: repeat(4, 1fr); }
     }
 
     @media (min-width: 600px) {
@@ -2146,7 +2176,7 @@
         const playersStr = (t.players || []).join(", ");
 
         if (!isAnalog) {
-          // HANDY-MODUS: Teamname editierbar + reine Live-Vorschau wer beigetreten ist (keine manuelle Spieler-Eingabe)
+          // HANDY-MODUS: Kompakt, aufgeräumt + reine Live-Vorschau wer beigetreten ist
           return `
             <div class="team-card">
               <div class="team-card-head">
@@ -2155,9 +2185,9 @@
                 ${state.teams.length > 2 ? `<button class="icon-btn" type="button" data-remove-team="${idx}" style="color:var(--berry);padding:0 10px;">${ICONS.x}</button>` : ""}
               </div>
 
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                <span class="field-label" style="margin:0;">Beigetretene Spieler (${joined.length})</span>
-                <span class="meta-tag">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:0.8rem; color:var(--text-muted);">
+                <span>${joined.length === 0 ? "Noch niemand dabei" : `${joined.length} Spieler live`}</span>
+                <span style="display:inline-flex; align-items:center; gap:5px; color:var(--text-secondary);">
                   <span class="status-dot" style="background:${levelDotColor(t.level)}"></span>
                   ${joined.length > 0 ? levelLabel(t.level) : "Offen"}
                 </span>
@@ -2168,15 +2198,11 @@
                   ${joined.map(p => `
                     <span class="meta-tag">
                       <span class="status-dot" style="background:${levelDotColor(p.level)}"></span>
-                      ${esc(p.name)} · ${levelLabel(p.level)}
+                      ${esc(p.name)}
                     </span>
                   `).join("")}
                 </div>
-              ` : `
-                <div class="muted" style="padding:8px 12px; border-radius:var(--r-ctrl); background:var(--surface); border:1px dashed var(--hairline);">
-                  Warte auf Login per Handy-Code…
-                </div>
-              `}
+              ` : ""}
             </div>
           `;
         }
@@ -2254,7 +2280,7 @@
               </div>
             </div>
           </div>
-          <div class="teams-grid">${teamsHtml}</div>
+          <div class="teams-grid" data-team-cols="${state.teams.length}">${teamsHtml}</div>
         </section>
 
         <section class="panel">
@@ -2447,25 +2473,25 @@
 
     function renderScoreboardHtml(teamsList, activeIdx, selectable) {
       return `
-        <div class="scoreboard">
+        <div class="scoreboard" style="--team-cols:${teamsList.length};">
           ${teamsList.map((t, idx) => {
             const active = idx === activeIdx;
+            const tag = (selectable && !active) ? "button" : "div";
+            const attrs = (selectable && !active) ? `type="button" data-select-team="${idx}"` : "";
             return `
-              <div class="score-pill ${active ? "active" : ""}">
+              <${tag} class="score-pill ${active ? "active" : ""}" ${attrs}>
                 <div class="score-pill-top">
                   <span class="score-team-name"><span class="status-dot" style="background:${t.color}"></span>${esc(t.name)}</span>
+                  ${active ? `<span class="score-active-pill">Am Zug</span>` : ""}
                 </div>
                 <div class="score-mid">
                   <div class="score-points">${t.score}</div>
-                  <span class="meta-tag"><span class="status-dot" style="background:${levelDotColor(t.level)}"></span>${levelLabel(t.level)}</span>
+                  <div class="score-meta">
+                    <span class="status-dot" style="background:${levelDotColor(t.level)}"></span>
+                    <span>${levelLabel(t.level)} · <span class="mono-num">${t.turns} Rd.</span></span>
+                  </div>
                 </div>
-                <div class="score-meta">
-                  <span class="mono-num">${t.turns} ${t.turns === 1 ? "Runde" : "Runden"}</span>
-                  ${active
-                    ? `<span style="color:var(--accent);font-weight:500;">Am Zug</span>`
-                    : (selectable ? `<button type="button" data-select-team="${idx}" style="font-size:0.78rem;color:var(--text-secondary);text-decoration:underline;">Wählen</button>` : "")}
-                </div>
-              </div>
+              </${tag}>
             `;
           }).join("")}
         </div>
@@ -2488,14 +2514,14 @@
         const isTop = rowIdx === 0;
         const isBottom = rowIdx === totalRows - 1;
         const tierLabel = isTop
-          ? `${ICONS.star} Spitze · Schwer (+${state.settings.bonusFullCategory} Bonus)`
-          : (isBottom ? "Basis · Einstieg" : "Mitte · Mittel (+1 Bonus)");
+          ? `${ICONS.star} Spitze (+${state.settings.bonusFullCategory} Bonus)`
+          : (isBottom ? "Basis" : "+1 Bonus");
         const activeTerms = Math.min(bal.termsPerCat, cat.terms.length);
         return `
           <button type="button" class="pyramid-tile ${isTop ? "top-tile" : ""} ${cat.played ? "played" : ""}" ${cat.played ? "disabled" : ""} data-pick-slot="${cat.slot}">
             <span class="tile-level">${tierLabel}</span>
             <span class="tile-title">${esc(cat.title)}</span>
-            <span class="tile-status">${cat.played ? `Gespielt · ${cat.pointsEarned} Pkt` : `${activeTerms} Begriffe`}</span>
+            <span class="tile-status">${cat.played ? `${cat.pointsEarned} Pkt` : `${activeTerms} Begriffe`}</span>
           </button>
         `;
       };
@@ -2516,12 +2542,11 @@
           <div class="turn-info">
             <h2>
               <span class="status-dot" style="background:${team.color}"></span>
-              ${esc(team.name)}
-              <span class="meta-tag"><span class="status-dot" style="background:${levelDotColor(team.level)}"></span>${levelLabel(team.level)}-Pyramide</span>
-              <span class="meta-tag mono-num">${esc(shortUrl)}/ · Code ${HostNet.roomCode || "----"}</span>
+              <span>${esc(team.name)}</span>
+              ${!state.analogMode ? `<span class="meta-tag mono-num">Code ${HostNet.roomCode || "----"}</span>` : ""}
             </h2>
             <div class="turn-roles">
-              <span>Erklärer: <strong style="font-weight:500;color:var(--text);">${esc(roles.explainerName)}</strong> ${roles.explainerClientId ? "(Handy verbunden)" : "(ohne Handy)"}</span>
+              <span>Erklärer: <strong style="font-weight:500;color:var(--text);">${esc(roles.explainerName)}</strong></span>
               ${ICONS.arrowRight}
               <span>Errater: <strong style="font-weight:500;color:var(--text);">${esc(roles.guesserName)}</strong></span>
             </div>
@@ -2532,10 +2557,10 @@
           </div>
         </div>
 
-        <section class="panel">
-          <div class="section-header" style="margin-bottom:8px;">
-            <h2 class="section-title">Pyramiden-Feld wählen (${bal.totalFields} Felder)</h2>
-            <span class="muted">Unten leicht, oben schwer · ${bal.termsPerCat} Begriffe in ${bal.effectiveSeconds} Sek · geheim für ${esc(roles.explainerName)}</span>
+        <section class="panel" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+          <div class="section-header" style="margin-bottom:10px;">
+            <h2 class="section-title">Pyramide (${bal.totalFields} Felder)</h2>
+            <span class="muted">${bal.termsPerCat} Begriffe · ${bal.effectiveSeconds} Sek · geheim für ${esc(roles.explainerName)}</span>
           </div>
           <div class="pyramid-scroll">
             <div class="pyramid-wrap ${bal.totalFields >= 10 ? "compact-tiles" : ""}" data-rows="${bal.rowCounts.length}" style="--pyr-rows:${bal.rowCounts.length};">
