@@ -2960,7 +2960,7 @@
           applyPreferences();
           break;
         case "open_video":
-          openVideoModal(p.kind === "ko" ? "ko" : "basis", true);
+          openVideoModal(p.kind === "ko" ? "ko" : (p.kind === "finale" ? "finale" : "basis"), true);
           break;
         case "open_qr":
           openQrModal();
@@ -5044,6 +5044,7 @@
               <h1 class="section-title">${ICONS.trophy} Die Final-Pyramide</h1>
               <div class="muted">6 Oberbegriffe durch Beispiele nennen erraten</div>
             </div>
+            <button id="btn-final-video" class="btn btn-secondary btn-sm" type="button">${ICONS.video} Finale-Erklärvideo</button>
           </div>
           <div>
             <label class="field-label">Team für das Finale wählen</label>
@@ -5069,6 +5070,8 @@
         </section>
       `;
 
+      const finalVidBtn = document.getElementById("btn-final-video");
+      if (finalVidBtn) finalVidBtn.addEventListener("click", () => openVideoModal("finale"));
       mainView.querySelectorAll("[data-final-team]").forEach(el => {
         el.addEventListener("click", e => { state.finalSetupTeamIdx = Number(e.currentTarget.dataset.finalTeam); renderFinalSetup(); });
       });
@@ -5905,6 +5908,7 @@
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button id="adm-open-qr" class="btn btn-secondary btn-sm" style="flex:1 1 130px;" type="button">${ICONS.phone} Join-QR groß am TV</button>
               <button id="adm-play-basis-vid" class="btn btn-secondary btn-sm" style="flex:1 1 130px;" type="button">${ICONS.video} Erklär-Video am TV</button>
+              <button id="adm-play-finale-vid" class="btn btn-secondary btn-sm" style="flex:1 1 130px;" type="button">${ICONS.trophy} Finale-Video am TV</button>
               ${ko.enabled ? `<button id="adm-play-ko-vid" class="btn btn-amber btn-sm" style="flex:1 1 130px;" type="button">${ICONS.bolt} K.O.-Video am TV</button>` : ""}
             </div>
 
@@ -6107,6 +6111,7 @@
             </div>
             <div class="muted">Erklärer: <strong style="color:var(--text);">${esc(hs.explainerName || "")}</strong> → ${esc(hs.guesserName || "")}</div>
             <button id="adm-swap" class="btn btn-secondary btn-block" type="button">${ICONS.swap} Rollen tauschen</button>
+            <button id="adm-play-finale-vid" class="btn btn-secondary btn-block" type="button">${ICONS.video} Finale-Erklärvideo am TV abspielen</button>
             <button id="adm-final-start" class="btn btn-primary btn-block player-cta-big" type="button">${ICONS.timer} Finale jetzt starten</button>
             <button id="adm-final-back" class="btn btn-secondary btn-block" type="button">${ICONS.arrowLeft} Zur Vorrunde</button>
           </section>
@@ -6183,6 +6188,7 @@
       bind("adm-shuffle-teams", () => AdminNet.sendCmd("shuffle_teams"));
       bind("adm-open-qr", () => AdminNet.sendCmd("open_qr"));
       bind("adm-play-basis-vid", () => AdminNet.sendCmd("open_video", { kind: "basis" }));
+      bind("adm-play-finale-vid", () => AdminNet.sendCmd("open_video", { kind: "finale" }));
       bind("adm-play-ko-vid", () => AdminNet.sendCmd("open_video", { kind: "ko" }));
       bind("adm-start-game", () => AdminNet.sendCmd("start_game"));
       bind("adm-reset-defaults", () => { if (confirm("Alle Gruppen, Teamnamen, Modus und Zeiten auf Standard zurücksetzen? (Raum bleibt offen)")) AdminNet.sendCmd("reset_defaults"); });
@@ -6373,25 +6379,43 @@
     }
 
     function openVideoModal(kind, autoPlay = false) {
-      const isKo = kind === "ko";
-      const src = isKo ? "tutorial-ko.mp4" : "tutorial-basis.mp4";
-      const title = isKo ? "K.O.-Modus · Erklär-Video" : "Die Pyramide · Erklär-Video";
-      const sub = isKo
-        ? "So laufen steigende Pyramiden, +5-Sekunden-Bonus, K.O.-Entscheidung und Stechen ab."
-        : "So funktioniert das Spiel am großen Bildschirm und auf deinem Handy.";
-      state.videoModal = isKo ? "ko" : "basis";
+      const normKind = kind === "ko" ? "ko" : (kind === "finale" ? "finale" : "basis");
+      const meta = {
+        basis: {
+          src: "tutorial-basis.mp4",
+          title: "Die Pyramide · Erklär-Video",
+          sub: "So funktioniert das Spiel am großen Bildschirm und auf deinem Handy."
+        },
+        finale: {
+          src: "tutorial-finale.mp4",
+          title: "Das Finale · Erklär-Video",
+          sub: "6 Oberbegriffe per Beispielen erraten – alle Regeln, Strategien und das K.O.-Finale."
+        },
+        ko: {
+          src: "tutorial-ko.mp4",
+          title: "K.O.-Modus · Erklär-Video",
+          sub: "So laufen steigende Pyramiden, +5-Sekunden-Bonus, K.O.-Entscheidung und Stechen ab."
+        }
+      }[normKind];
+      const showKoTab = !!ensureKoState().enabled || normKind === "ko";
+      state.videoModal = normKind;
       if (state.role === "host") HostNet.pushState();
       modalRoot.classList.remove("hidden");
       modalRoot.innerHTML = `
         <div class="modal-card video-modal-card">
           <div class="section-header" style="margin-bottom:0;">
             <div>
-              <h2 class="section-title">${ICONS.video} ${esc(title)}</h2>
-              <div class="muted" style="margin-top:2px;">${esc(sub)}</div>
+              <h2 class="section-title">${ICONS.video} ${esc(meta.title)}</h2>
+              <div class="muted" style="margin-top:2px;">${esc(meta.sub)}</div>
             </div>
             <button id="modal-close" class="icon-btn" type="button" style="padding:0 10px;">${ICONS.x}</button>
           </div>
-          <video id="tutorial-video-player" class="tutorial-video-el" controls playsinline preload="metadata" src="${src}">
+          <div class="segmented" style="grid-template-columns:repeat(${showKoTab ? 3 : 2}, 1fr);">
+            <button type="button" class="seg-btn ${normKind === "basis" ? "active" : ""}" data-switch-vid="basis">${ICONS.phone} Spiel &amp; Handy</button>
+            <button type="button" class="seg-btn ${normKind === "finale" ? "active" : ""}" data-switch-vid="finale">${ICONS.trophy} Das Finale</button>
+            ${showKoTab ? `<button type="button" class="seg-btn ${normKind === "ko" ? "active" : ""}" data-switch-vid="ko">${ICONS.bolt} K.O.-Modus</button>` : ""}
+          </div>
+          <video id="tutorial-video-player" class="tutorial-video-el" controls playsinline preload="metadata" src="${meta.src}">
             Dein Browser unterstützt kein MP4-Video.
           </video>
           <div style="display:flex; justify-content:flex-end;">
@@ -6401,6 +6425,12 @@
       `;
       const v = document.getElementById("tutorial-video-player");
       if (autoPlay && v) { v.play().catch(() => {}); }
+      modalRoot.querySelectorAll("[data-switch-vid]").forEach(btn => {
+        btn.onclick = () => {
+          if (v) { try { v.pause(); } catch (e) {} }
+          openVideoModal(btn.dataset.switchVid, autoPlay);
+        };
+      });
       const stopAndClose = () => {
         if (v) { try { v.pause(); v.currentTime = 0; } catch (e) {} }
         closeModal();
@@ -6620,6 +6650,10 @@
         else if (demo === "tv_preround") { setSampleRound(false); state.screen = "pre_round"; }
         else if (demo === "tv_playing") { setSampleRound(false); state.screen = "playing"; }
         else if (demo === "tv_playing_green") { setSampleRound(true); state.screen = "playing"; }
+        else if (demo === "tv_final_setup") {
+          state.finalSetupTeamIdx = 0;
+          state.screen = "final_setup";
+        }
         else if (demo === "tv_finale") {
           state.finalRound = {
             teamIdx: 0, activeIdx: 2, timeLeft: 38, totalTime: 60, paused: false,
@@ -6633,6 +6667,20 @@
             ]
           };
           state.screen = "final_playing";
+        }
+        else if (demo === "tv_final_summary") {
+          state.finalRound = {
+            teamIdx: 0, activeIdx: 5, timeLeft: 14, totalTime: 60, paused: false,
+            bricks: [
+              { idx: 0, tier: 1, title: "Rote Lebensmittel", status: "solved" },
+              { idx: 1, tier: 1, title: "Dinge aus Holz", status: "solved" },
+              { idx: 2, tier: 1, title: "Sportarten mit einem Ball", status: "solved" },
+              { idx: 3, tier: 2, title: "Berufe mit Uniform", status: "solved" },
+              { idx: 4, tier: 2, title: "Dinge, die im Dunkeln leuchten", status: "solved" },
+              { idx: 5, tier: 3, title: "Dinge mit Zähnen", status: "solved" }
+            ]
+          };
+          state.screen = "final_summary";
         }
         else if (demo === "tv_ko_setup") {
           state.ko.enabled = true; state.screen = "setup";
@@ -6696,6 +6744,39 @@
             playerSession.teamId = "t2";
             setSampleRound(false);
             state.screen = "playing";
+          }
+          else if (demo === "ph_final_explainer") {
+            playerSession.step = "lobby";
+            state.finalRound = {
+              teamIdx: 0, activeIdx: 0, timeLeft: 48, totalTime: 60, paused: false,
+              bricks: [
+                { idx: 0, tier: 1, title: "Rote Lebensmittel", status: "open" },
+                { idx: 1, tier: 1, title: "Dinge aus Holz", status: "open" },
+                { idx: 2, tier: 1, title: "Sportarten mit einem Ball", status: "open" },
+                { idx: 3, tier: 2, title: "Berufe mit Uniform", status: "open" },
+                { idx: 4, tier: 2, title: "Dinge, die im Dunkeln leuchten", status: "open" },
+                { idx: 5, tier: 3, title: "Dinge mit Zähnen", status: "open" }
+              ]
+            };
+            state.screen = "final_playing";
+            HostNet.joinedPlayers[0].clientId = MY_CLIENT_ID;
+          }
+          else if (demo === "ph_final_guesser") {
+            playerSession.step = "lobby";
+            playerSession.name = "Lukas";
+            state.finalRound = {
+              teamIdx: 0, activeIdx: 2, timeLeft: 38, totalTime: 60, paused: false,
+              bricks: [
+                { idx: 0, tier: 1, title: "Rote Lebensmittel", status: "solved" },
+                { idx: 1, tier: 1, title: "Dinge aus Holz", status: "solved" },
+                { idx: 2, tier: 2, title: "Berufe mit Uniform", status: "open" },
+                { idx: 3, tier: 2, title: "Dinge im Badezimmer", status: "open" },
+                { idx: 4, tier: 2, title: "Kleidung für den Winter", status: "open" },
+                { idx: 5, tier: 3, title: "Dinge mit Zähnen", status: "open" }
+              ]
+            };
+            state.screen = "final_playing";
+            HostNet.joinedPlayers[1].clientId = MY_CLIENT_ID;
           }
           else if (demo === "ph_ko_elim") {
             playerSession.step = "lobby";

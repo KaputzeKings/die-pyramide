@@ -149,7 +149,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (req.method === "GET" && (pathname === "/tutorial-basis.mp4" || pathname === "/tutorial-ko.mp4")) {
+  if (req.method === "GET" && (pathname === "/tutorial-basis.mp4" || pathname === "/tutorial-ko.mp4" || pathname === "/tutorial-finale.mp4")) {
     const filePath = path.join(__dirname, path.basename(pathname));
     fs.stat(filePath, (err, stat) => {
       if (err || !stat.isFile()) {
