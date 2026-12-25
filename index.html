@@ -5418,21 +5418,25 @@
             </div>
 
             <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
-              ${teams.map(t => {
+              ${teams.map((t, idx) => {
                 const mem = players.filter(p => p.teamId === t.id && p.name);
                 return `
-                  <div style="padding:9px 10px; border-radius:var(--r-card); background:var(--bg-deep); border:1px solid var(--hairline);">
-                    <div style="display:flex; align-items:center; gap:6px; font-weight:500; font-size:0.86rem;">
-                      <span class="status-dot" style="background:${t.color};"></span>
-                      <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(t.name)}</span>
+                  <button type="button" data-adm-rename="${idx}" style="padding:9px 10px; border-radius:var(--r-card); background:var(--bg-deep); border:1px solid var(--hairline-strong); text-align:left; width:100%; display:flex; flex-direction:column; gap:4px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; font-weight:500; font-size:0.86rem; width:100%;">
+                      <span style="display:flex; align-items:center; gap:6px; min-width:0; flex:1;">
+                        <span class="status-dot" style="background:${t.color};"></span>
+                        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(t.name)}</span>
+                      </span>
+                      <span style="color:var(--accent); opacity:0.85; flex-shrink:0;" title="Teamnamen ändern">${ICONS.edit}</span>
                     </div>
-                    <div class="muted" style="font-size:0.76rem; margin-top:4px;">
+                    <div class="muted" style="font-size:0.76rem;">
                       ${mem.length > 0 ? esc(mem.map(m => m.name).join(", ")) : "Noch niemand dabei"}
                     </div>
-                  </div>
+                  </button>
                 `;
               }).join("")}
             </div>
+            <div class="muted" style="font-size:0.76rem; margin-top:-6px;">Tippe auf ein Team, um den Teamnamen zu ändern.</div>
 
             <div class="ko-card ${ko.enabled ? "is-on" : ""}" style="padding:12px;">
               <div style="flex:1; min-width:160px;">
@@ -5479,7 +5483,8 @@
                 <div class="muted" style="font-size:0.78rem;">${ko.enabled ? `K.O. · Pyramide ${ko.stage}` : "Vorrunde"} · Am Zug</div>
                 <div style="font-size:1.15rem; font-weight:600; display:flex; align-items:center; gap:8px;">
                   <span class="status-dot" style="background:${activeTeam.color};"></span>
-                  ${esc(activeTeam.name)}
+                  <span>${esc(activeTeam.name)}</span>
+                  <button type="button" data-adm-rename="${hs.activeTeamIdx}" style="color:var(--text-muted); padding:2px 4px;" title="Teamnamen ändern">${ICONS.edit}</button>
                 </div>
                 <div class="muted" style="font-size:0.82rem; margin-top:2px;">
                   Erklärer: <strong style="color:var(--text);">${esc(hs.explainerName || "–")}</strong> → ${esc(hs.guesserName || "–")}
@@ -5735,6 +5740,10 @@
       bind("adm-close-room", () => { if (confirm("Aktuellen Raum wirklich schließen und neuen Code erstellen?")) AdminNet.sendCmd("close_room"); });
 
       mainView.querySelectorAll("[data-adm-groups]").forEach(b => b.addEventListener("click", e => AdminNet.sendCmd("set_group_count", { count: Number(e.currentTarget.dataset.admGroups) })));
+      mainView.querySelectorAll("[data-adm-rename]").forEach(b => b.addEventListener("click", e => {
+        const idx = Number(e.currentTarget.dataset.admRename);
+        if (teams[idx]) openAdminRenameModal(idx, teams[idx].name);
+      }));
       mainView.querySelectorAll("[data-adm-pyr]").forEach(b => b.addEventListener("click", e => AdminNet.sendCmd("set_pyramid_size", { size: e.currentTarget.dataset.admPyr })));
       mainView.querySelectorAll("[data-adm-sec]").forEach(b => b.addEventListener("click", e => AdminNet.sendCmd("set_round_seconds", { seconds: Number(e.currentTarget.dataset.admSec) })));
       mainView.querySelectorAll("[data-adm-team]").forEach(b => b.addEventListener("click", e => AdminNet.sendCmd("select_team", { idx: Number(e.currentTarget.dataset.admTeam) })));
@@ -5779,6 +5788,35 @@
         state.videoModal = null;
         if (state.role === "host") HostNet.pushState();
       }
+    }
+
+    function openAdminRenameModal(idx, currentName) {
+      modalRoot.classList.remove("hidden");
+      modalRoot.innerHTML = `
+        <div class="modal-card" style="max-width:420px;">
+          <div class="section-header" style="margin-bottom:0;">
+            <h2 class="section-title">${ICONS.edit} Teamnamen ändern</h2>
+            <button id="modal-close" class="icon-btn" type="button" style="padding:0 10px;">${ICONS.x}</button>
+          </div>
+          <input id="adm-rename-input" class="input-field player-input-big" maxlength="28" value="${esc(currentName || "")}" placeholder="Neuer Teamname" />
+          <div style="display:flex; gap:10px; justify-content:flex-end;">
+            <button id="adm-rename-cancel" class="btn btn-secondary" type="button">Abbrechen</button>
+            <button id="adm-rename-save" class="btn btn-primary" type="button">${ICONS.check} Speichern</button>
+          </div>
+        </div>
+      `;
+      const inp = document.getElementById("adm-rename-input");
+      const save = async () => {
+        const name = inp.value.trim();
+        if (!name) return;
+        closeModal();
+        await AdminNet.sendCmd("rename_team", { idx, name });
+      };
+      document.getElementById("modal-close").onclick = closeModal;
+      document.getElementById("adm-rename-cancel").onclick = closeModal;
+      document.getElementById("adm-rename-save").onclick = save;
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") save(); });
+      setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) {} }, 40);
     }
 
     function openAdminPairingModal() {
