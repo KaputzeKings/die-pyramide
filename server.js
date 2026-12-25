@@ -140,6 +140,15 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === "GET" && pathname === "/qrcode.min.js") {
+    fs.readFile(path.join(__dirname, "qrcode.min.js"), "utf8", (err, js) => {
+      if (err) { res.writeHead(404); res.end("Not found"); return; }
+      res.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+      res.end(js);
+    });
+    return;
+  }
+
   if (req.method === "GET" && (pathname === "/tutorial-basis.mp4" || pathname === "/tutorial-ko.mp4")) {
     const filePath = path.join(__dirname, path.basename(pathname));
     fs.stat(filePath, (err, stat) => {

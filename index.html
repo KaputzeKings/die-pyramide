@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Die Pyramide" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <meta name="theme-color" content="#161513" />
+  <script src="qrcode.min.js"></script>
   <title>Die Pyramide – Familienquiz</title>
   <style>
     :root {
@@ -1275,6 +1276,33 @@
     .admin-cat-btn:active { transform: scale(0.97); }
     .admin-cat-btn.is-top { border-color: var(--accent-border); background: linear-gradient(180deg, rgba(216,162,74,0.14), var(--surface)); grid-column: 1 / -1; }
     .admin-cat-btn.is-played { opacity: 0.42; pointer-events: none; }
+    .qr-join-btn {
+      background: #faf6ed;
+      padding: 6px;
+      border-radius: 12px;
+      border: 2px solid var(--accent-border);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+      transition: transform 140ms var(--ease), border-color 140ms var(--ease);
+      flex-shrink: 0;
+    }
+    .qr-join-btn:hover { transform: scale(1.04); border-color: var(--accent); }
+    .qr-join-btn svg { display: block; width: 92px; height: 92px; }
+    .qr-join-cap { font-size: 0.68rem; font-weight: 600; color: #161513; letter-spacing: 0.02em; }
+    .qr-big-frame {
+      background: #faf6ed;
+      padding: 16px;
+      border-radius: 20px;
+      border: 3px solid var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+    .qr-big-frame svg { display: block; width: min(320px, 68vw); height: min(320px, 68vw); }
     .admin-pin-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -2759,6 +2787,9 @@
         case "open_video":
           openVideoModal(p.kind === "ko" ? "ko" : "basis", true);
           break;
+        case "open_qr":
+          openQrModal();
+          break;
         case "toggle_video_play": {
           const v = document.getElementById("tutorial-video-player");
           if (v) { if (v.paused) v.play().catch(() => {}); else v.pause(); }
@@ -2923,6 +2954,18 @@
     // =========================================================================
     // 5. HELPERS & BOARD LOGIC
     // =========================================================================
+    function makeQrSvg(text) {
+      try {
+        if (typeof window.qrcode !== "function" || !text) return "";
+        const qr = window.qrcode(0, "M");
+        qr.addData(String(text));
+        qr.make();
+        return qr.createSvgTag({ scalable: true, margin: 1 });
+      } catch (e) {
+        return "";
+      }
+    }
+
     function shuffle(arr) {
       const a = arr.slice();
       for (let i = a.length - 1; i > 0; i--) {
@@ -3451,9 +3494,17 @@
                 <button id="btn-setup-admin-pair" class="btn ${HostNet.adminConnected ? "btn-pine" : "btn-secondary"} btn-sm" type="button">${ICONS.remote} ${HostNet.adminConnected ? "Admin-Handy aktiv" : "Admin-Handy verbinden"}</button>
               </div>
             </div>
-            <div style="text-align:center;">
-              <div class="muted" style="margin-bottom:4px;">Raum-Code</div>
-              <div class="room-code-box">${HostNet.roomCode || "----"}</div>
+            <div style="display:flex; align-items:center; gap:14px; flex-shrink:0;">
+              ${HostNet.roomCode ? `
+                <button id="btn-qr-zoom" class="qr-join-btn" type="button" title="QR-Code groß auf dem Fernseher anzeigen">
+                  ${makeQrSvg(directUrl)}
+                  <span class="qr-join-cap">Scannen · Groß</span>
+                </button>
+              ` : ""}
+              <div style="text-align:center;">
+                <div class="muted" style="margin-bottom:4px;">Raum-Code</div>
+                <div class="room-code-box">${HostNet.roomCode || "----"}</div>
+              </div>
             </div>
           </section>
         ` : `
@@ -3613,6 +3664,8 @@
       }
       const setupAdminPairBtn = document.getElementById("btn-setup-admin-pair");
       if (setupAdminPairBtn) setupAdminPairBtn.addEventListener("click", openAdminPairingModal);
+      const qrZoomBtn = document.getElementById("btn-qr-zoom");
+      if (qrZoomBtn) qrZoomBtn.addEventListener("click", openQrModal);
       const randTeamsBtn = document.getElementById("btn-random-teams-toggle");
       if (randTeamsBtn) randTeamsBtn.addEventListener("click", () => {
         state.randomTeamsMode = !state.randomTeamsMode;
@@ -5623,8 +5676,9 @@
             </div>
 
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button id="adm-play-basis-vid" class="btn btn-secondary btn-sm" style="flex:1 1 140px;" type="button">${ICONS.video} Erklär-Video am TV</button>
-              ${ko.enabled ? `<button id="adm-play-ko-vid" class="btn btn-amber btn-sm" style="flex:1 1 140px;" type="button">${ICONS.bolt} K.O.-Video am TV</button>` : ""}
+              <button id="adm-open-qr" class="btn btn-secondary btn-sm" style="flex:1 1 130px;" type="button">${ICONS.phone} Join-QR groß am TV</button>
+              <button id="adm-play-basis-vid" class="btn btn-secondary btn-sm" style="flex:1 1 130px;" type="button">${ICONS.video} Erklär-Video am TV</button>
+              ${ko.enabled ? `<button id="adm-play-ko-vid" class="btn btn-amber btn-sm" style="flex:1 1 130px;" type="button">${ICONS.bolt} K.O.-Video am TV</button>` : ""}
             </div>
 
             <button id="adm-start-game" class="btn btn-primary btn-block player-cta-big" type="button" style="font-size:1.08rem;">
@@ -5900,6 +5954,7 @@
       bind("adm-ko-toggle", () => AdminNet.sendCmd("toggle_ko", { enabled: !ko.enabled }));
       bind("adm-random-toggle", () => AdminNet.sendCmd("toggle_random_teams", { enabled: !hs.randomTeamsMode }));
       bind("adm-shuffle-teams", () => AdminNet.sendCmd("shuffle_teams"));
+      bind("adm-open-qr", () => AdminNet.sendCmd("open_qr"));
       bind("adm-play-basis-vid", () => AdminNet.sendCmd("open_video", { kind: "basis" }));
       bind("adm-play-ko-vid", () => AdminNet.sendCmd("open_video", { kind: "ko" }));
       bind("adm-start-game", () => AdminNet.sendCmd("start_game"));
@@ -5986,6 +6041,28 @@
       setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) {} }, 40);
     }
 
+    function openQrModal() {
+      const { shortUrl, directUrl } = getJoinLinks(HostNet.roomCode || "");
+      modalRoot.classList.remove("hidden");
+      modalRoot.innerHTML = `
+        <div class="modal-card" style="max-width:480px; text-align:center; align-items:center;">
+          <div class="section-header" style="width:100%; margin-bottom:0;">
+            <h2 class="section-title">${ICONS.phone} Per QR-Code beitreten</h2>
+            <button id="modal-close" class="icon-btn" type="button" style="padding:0 10px;">${ICONS.x}</button>
+          </div>
+          <div class="muted">Einfach Handy-Kamera auf den QR-Code halten – der Raum-Code wird automatisch ausgefüllt!</div>
+          <div class="qr-big-frame">${makeQrSvg(directUrl)}</div>
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center;">
+            <span class="meta-tag mono-num" style="font-size:1.05rem; padding:6px 12px;">Raum-Code: <strong>${esc(HostNet.roomCode || "----")}</strong></span>
+            <span class="muted mono-num" style="font-size:0.85rem;">${esc(shortUrl)}/</span>
+          </div>
+          <button id="modal-ok" class="btn btn-primary btn-block" type="button">Schließen</button>
+        </div>
+      `;
+      document.getElementById("modal-close").onclick = closeModal;
+      document.getElementById("modal-ok").onclick = closeModal;
+    }
+
     function openAdminPairingModal() {
       const { shortUrl } = getJoinLinks(HostNet.roomCode || "");
       const adminDirectUrl = `${shortUrl}?admin=${encodeURIComponent(HostNet.roomCode || "")}&pin=${encodeURIComponent(HostNet.adminPin || "")}`;
@@ -6016,6 +6093,17 @@
               <div class="admin-pin-val" style="color:var(--pine);">${esc(HostNet.adminPin || "----")}</div>
             </div>
           </div>
+
+          ${HostNet.roomCode && HostNet.adminPin ? `
+            <div style="display:flex; align-items:center; gap:14px; padding:10px 12px; border-radius:var(--r-card); background:var(--bg-deep); border:1px solid var(--hairline);">
+              <div class="qr-join-btn" style="pointer-events:none; padding:5px;">
+                ${makeQrSvg(adminDirectUrl)}
+              </div>
+              <div style="font-size:0.86rem; color:var(--text-secondary);">
+                <strong style="color:var(--text);">Am schnellsten:</strong> Admin-QR-Code mit deiner iPhone-Kamera scannen – du bist sofort ohne Tippen als Admin drin!
+              </div>
+            </div>
+          ` : ""}
 
           <div class="callout-quiet">
             ${ICONS.key}
@@ -6454,7 +6542,14 @@
         state.role = "host";
       } else {
         state.role = "player";
-        if (urlRoom) playerSession.roomCode = urlRoom;
+        if (urlRoom) {
+          if (playerSession.roomCode !== urlRoom) {
+            playerSession.step = "code";
+            playerSession.teamId = "";
+            playerSession.roomData = null;
+          }
+          playerSession.roomCode = urlRoom;
+        }
       }
       SnowEngine.init();
       render();
