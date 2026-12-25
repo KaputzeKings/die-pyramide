@@ -1194,6 +1194,8 @@
     body.tv-display-only #btn-back-board,
     body.tv-display-only #btn-toggle-analog,
     body.tv-display-only #btn-reset-defaults,
+    body.tv-display-only #btn-random-teams-toggle,
+    body.tv-display-only #btn-shuffle-teams,
     body.tv-display-only [data-remove-team] {
       display: none !important;
     }
@@ -1679,6 +1681,7 @@
           winnerTeamId: null
         },
         tvDisplayOnly: false,
+        randomTeamsMode: false,
         videoModal: null,
         lastEvent: null // { type: 'correct'|'taboo'|'skip', seq: number, label: string }
       };
@@ -2038,6 +2041,33 @@
           } catch (e) {}
         });
       },
+      async assignPlayerTeams(assignments) {
+        if (!assignments || typeof assignments !== "object") return false;
+        this.serverPlayers = (this.serverPlayers || []).map(p =>
+          assignments[p.clientId] !== undefined ? { ...p, teamId: assignments[p.clientId] } : p
+        );
+        for (const [cid, p] of this.peerPlayers.entries()) {
+          if (assignments[cid] !== undefined) {
+            this.peerPlayers.set(cid, { ...p, teamId: assignments[cid] });
+          }
+        }
+        this.syncMergedPlayers();
+        if (this.hasServer && this.roomCode && this.hostToken) {
+          try {
+            await fetch(this.apiUrl("/api/room/assign-teams"), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                roomCode: this.roomCode,
+                hostToken: this.hostToken,
+                assignments
+              })
+            });
+          } catch (e) {}
+        }
+        await this.pushState();
+        return true;
+      },
       async pushState() {
         if (state.role !== "host") return;
         const payload = buildPublicAndSecretHostPayload();
@@ -2291,6 +2321,7 @@
         publicRound,
         publicFinal,
         tvDisplayOnly: !!state.tvDisplayOnly,
+        randomTeamsMode: !!state.randomTeamsMode,
         videoModal: state.videoModal || null,
         lastEvent: state.lastEvent,
         explainerClientId: roleInfo.explainerClientId,
@@ -2344,6 +2375,18 @@
       applyIncomingState(next) {
         const prev = playerSession.roomData;
         playerSession.roomData = next;
+        const me = (next?.players || []).find(p => p.clientId === MY_CLIENT_ID);
+        if (me && me.teamId !== undefined && me.teamId !== playerSession.teamId) {
+          const wasUnassigned = !playerSession.teamId;
+          playerSession.teamId = me.teamId;
+          savePlayerSession();
+          if (me.teamId && playerSession.step === "lobby") {
+            triggerScreenFlash("correct");
+          } else if (me.teamId && wasUnassigned && playerSession.step === "team") {
+            playerSession.step = "level";
+            savePlayerSession();
+          }
+        }
         const prevScr = prev?.hostState?.screen;
         const nextScr = next?.hostState?.screen;
         if (prev && prevScr === nextScr && (nextScr === "playing" || nextScr === "final_playing")) {
@@ -2747,6 +2790,15 @@
             if (want !== !!ko.enabled) clickId("ko-mode-switch");
           }
           break;
+        case "toggle_random_teams":
+          state.randomTeamsMode = p.enabled !== undefined ? !!p.enabled : !state.randomTeamsMode;
+          saveHostState();
+          HostNet.pushState();
+          render();
+          break;
+        case "shuffle_teams":
+          shuffleAndAssignTeams();
+          break;
         case "set_pyramid_size":
           if (state.screen === "setup") clickSel(`[data-pyr-size="${String(p.size)}"]`);
           break;
@@ -3015,6 +3067,23 @@
       dealBoard("adult");
       dealBoard("kids");
       HostNet.pushState();
+    }
+
+    async function shuffleAndAssignTeams() {
+      const joined = (HostNet.joinedPlayers || []).filter(p => p && p.name && p.clientId);
+      if (joined.length === 0 || !state.teams.length) return;
+      const pool = shuffle(joined);
+      const assignments = {};
+      const teamCount = state.teams.length;
+      state.teams.forEach(t => { t.players = []; t.manualLevel = false; });
+      pool.forEach((p, idx) => {
+        assignments[p.clientId] = state.teams[idx % teamCount].id;
+      });
+      AudioEngine.unlock();
+      AudioEngine.fanfare();
+      triggerScreenFlash("correct");
+      await HostNet.assignPlayerTeams(assignments);
+      render();
     }
 
     function resetToDefaults() {
@@ -3366,6 +3435,8 @@
       const kidsTotal = BUILTIN_VORRUNDE_KIDS.length + state.customCategories.kids.length;
 
       const bal = getBalancedParams();
+      const unassignedPlayers = (HostNet.joinedPlayers || []).filter(p => p.name && !state.teams.some(t => t.id === p.teamId));
+      const totalJoinedNamed = (HostNet.joinedPlayers || []).filter(p => p.name).length;
 
       mainView.innerHTML = `
         ${!isAnalog ? `
@@ -3402,12 +3473,28 @@
               <h2 class="section-title">${ICONS.users} ${isAnalog ? "Gruppen und Spieler (Analog)" : "Live-Vorschau der Gruppen"}</h2>
               <div class="muted">${isAnalog ? "Gruppenanzahl, Namen und Schwierigkeit festlegen" : "Gruppenanzahl wählen, Namen bearbeiten · Spieler erscheinen live nach Handy-Login"}</div>
             </div>
-            <div style="min-width:220px;">
-              <div class="segmented" style="grid-template-columns:repeat(4, 1fr);">
-                ${[2, 3, 4, 5].map(n => `<button type="button" class="seg-btn mono-num ${state.teams.length === n ? "active" : ""}" data-team-count="${n}">${n} Gr.</button>`).join("")}
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              ${!isAnalog ? `
+                <button id="btn-random-teams-toggle" class="btn ${state.randomTeamsMode ? "btn-primary" : "btn-secondary"} btn-sm" type="button">
+                  ${ICONS.shuffle} Zufalls-Teams ${state.randomTeamsMode ? "AN" : "AUS"}
+                </button>
+                <button id="btn-shuffle-teams" class="btn ${unassignedPlayers.length > 0 ? "btn-pine" : "btn-secondary"} btn-sm" type="button" ${totalJoinedNamed < 2 ? "disabled" : ""}>
+                  ${ICONS.shuffle} Teams auslosen (${totalJoinedNamed})
+                </button>
+              ` : ""}
+              <div style="min-width:210px;">
+                <div class="segmented" style="grid-template-columns:repeat(4, 1fr);">
+                  ${[2, 3, 4, 5].map(n => `<button type="button" class="seg-btn mono-num ${state.teams.length === n ? "active" : ""}" data-team-count="${n}">${n} Gr.</button>`).join("")}
+                </div>
               </div>
             </div>
           </div>
+          ${!isAnalog && unassignedPlayers.length > 0 ? `
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; padding:8px 12px; border-radius:var(--r-ctrl); background:var(--accent-tint); border:1px solid var(--accent-border);">
+              <span style="font-size:0.82rem; font-weight:600; color:var(--accent);">${ICONS.users} Warten auf Auslosung (${unassignedPlayers.length}):</span>
+              ${unassignedPlayers.map(p => `<span class="meta-tag"><span class="status-dot" style="background:${levelDotColor(p.level)}"></span>${esc(p.name)}</span>`).join("")}
+            </div>
+          ` : ""}
           <div class="teams-grid" data-team-cols="${state.teams.length}">${teamsHtml}</div>
         </section>
 
@@ -3526,6 +3613,15 @@
       }
       const setupAdminPairBtn = document.getElementById("btn-setup-admin-pair");
       if (setupAdminPairBtn) setupAdminPairBtn.addEventListener("click", openAdminPairingModal);
+      const randTeamsBtn = document.getElementById("btn-random-teams-toggle");
+      if (randTeamsBtn) randTeamsBtn.addEventListener("click", () => {
+        state.randomTeamsMode = !state.randomTeamsMode;
+        saveHostState();
+        HostNet.pushState();
+        renderSetup();
+      });
+      const shuffleTeamsBtn = document.getElementById("btn-shuffle-teams");
+      if (shuffleTeamsBtn) shuffleTeamsBtn.addEventListener("click", () => shuffleAndAssignTeams());
       const copyJoinBtn = document.getElementById("btn-copy-join");
       if (copyJoinBtn) {
         copyJoinBtn.addEventListener("click", async () => {
@@ -4494,6 +4590,8 @@
       const currentTeamIdx = state.teams.findIndex(t => t.id === currentTeam.id);
       const roles = getActiveExplainerAndGuesser(currentTeam);
       const bal = getBalancedParams();
+      const unassignedPlayers = (HostNet.joinedPlayers || []).filter(p => p.name && !state.teams.some(t => t.id === p.teamId));
+      const totalJoinedNamed = (HostNet.joinedPlayers || []).filter(p => p.name).length;
 
       mainView.innerHTML = `
         <section class="panel" style="max-width:780px; width:100%; margin:auto; padding:28px 24px; display:flex; flex-direction:column; gap:18px; align-items:center; text-align:center;">
@@ -5026,9 +5124,10 @@
         const submitName = async () => {
           const name = inp.value.trim();
           if (!name) { playerSession.error = "Bitte deinen Namen eingeben"; render(); return; }
-          const ok = await PlayerNet.joinOrUpdate({ name });
+          const isRand = !!hs?.randomTeamsMode;
+          const ok = await PlayerNet.joinOrUpdate(isRand ? { name, teamId: "" } : { name });
           if (ok) {
-            playerSession.step = "team";
+            playerSession.step = isRand ? "level" : "team";
             savePlayerSession();
             render();
           }
@@ -5087,14 +5186,15 @@
 
       // Step 4: Pick Kinder or Erwachsene (Fullscreen)
       if (playerSession.step === "level") {
+        const isRand = !!hs?.randomTeamsMode;
         const myTeam = teams.find(t => t.id === playerSession.teamId) || teams[0];
         mainView.innerHTML = `
           <div class="player-canvas">
             <div class="player-hero" style="align-items:stretch; text-align:left; max-width:560px; width:100%; margin:0 auto;">
               <div>
-                <div class="meta-tag warn" style="margin-bottom:10px;">${ICONS.sliders} Schritt 4 von 4 · ${esc(myTeam.name)}</div>
+                <div class="meta-tag warn" style="margin-bottom:10px;">${ICONS.sliders} ${isRand ? `Schritt 3 von 3 · Zufalls-Teams` : `Schritt 4 von 4 · ${esc(myTeam.name)}`}</div>
                 <h1 class="player-hero-title" style="font-size:clamp(1.65rem, 6.5vw, 2.3rem);">Kinder oder Erwachsene</h1>
-                <div class="player-hero-sub" style="margin-top:6px;">Wähle deine Wissensstufe im Team</div>
+                <div class="player-hero-sub" style="margin-top:6px;">Wähle deine Wissensstufe</div>
               </div>
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
                 <button type="button" data-pick-lvl="adult" class="pyramid-tile" style="min-height:148px;">
@@ -5108,11 +5208,11 @@
                   <span class="muted">Kinderwissen</span>
                 </button>
               </div>
-              <button id="btn-p-back-team" class="btn btn-secondary player-cta-big" type="button">${ICONS.arrowLeft} Team wechseln</button>
+              <button id="btn-p-back-team" class="btn btn-secondary player-cta-big" type="button">${ICONS.arrowLeft} ${isRand ? "Name ändern" : "Team wechseln"}</button>
             </div>
           </div>
         `;
-        document.getElementById("btn-p-back-team").addEventListener("click", () => { playerSession.step = "team"; savePlayerSession(); render(); });
+        document.getElementById("btn-p-back-team").addEventListener("click", () => { playerSession.step = isRand ? "name" : "team"; savePlayerSession(); render(); });
         mainView.querySelectorAll("[data-pick-lvl]").forEach(btn => {
           btn.addEventListener("click", async e => {
             const level = e.currentTarget.dataset.pickLvl;
@@ -5247,8 +5347,13 @@
       if (activeScreen === "setup") {
         showEditControls = true;
         heroEyebrow = `${esc(playerSession.name)} · ${levelLabel(playerSession.level)}`;
-        heroTitle = "Warte auf Spielstart";
-        heroSub = `Du bist in ${esc(myTeam.name)}`;
+        if (myTeamIdx < 0) {
+          heroTitle = "Warte auf Auslosung";
+          heroSub = "Du bist dabei! Die Spielleitung lost gleich alle Teams zufällig aus.";
+        } else {
+          heroTitle = "Warte auf Spielstart";
+          heroSub = `Du bist in ${esc(myTeam.name)}`;
+        }
       } else if (activeScreen === "board") {
         if (isMyTeamsTurn) {
           heroEyebrow = isExplainer ? "Du erklärst gleich" : "Du rätst gleich";
@@ -5310,7 +5415,9 @@
         heroSub = "Du kannst das Turnier live weiter verfolgen";
       }
 
-      const teamMembers = (rd.players || []).filter(p => p.teamId === myTeam.id && p.name);
+      const teamMembers = myTeamIdx < 0
+        ? (rd.players || []).filter(p => p.name)
+        : (rd.players || []).filter(p => p.teamId === myTeam.id && p.name);
 
       mainView.innerHTML = `
         <div class="player-canvas">
@@ -5326,7 +5433,7 @@
                 ${teamMembers.map(m => `<span class="meta-tag"><span class="status-dot" style="background:${levelDotColor(m.level)}"></span>${esc(m.name)} · ${levelLabel(m.level)}</span>`).join("")}
               </div>
               <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-                <button id="btn-p-edit-team" class="btn btn-secondary btn-sm" type="button">Team wechseln</button>
+                ${!hs?.randomTeamsMode ? `<button id="btn-p-edit-team" class="btn btn-secondary btn-sm" type="button">Team wechseln</button>` : ""}
                 <button id="btn-p-edit-lvl" class="btn btn-secondary btn-sm" type="button">Kinder / Erwachsene ändern</button>
                 <button id="btn-p-leave-inline" class="btn btn-berry btn-sm" type="button">${ICONS.arrowLeft} Raum verlassen</button>
               </div>
@@ -5437,14 +5544,39 @@
       let bodyHtml = "";
 
       if (scr === "setup") {
+        const namedPlayers = players.filter(p => p.name);
+        const unassigned = namedPlayers.filter(p => !teams.some(t => t.id === p.teamId));
         bodyHtml = `
           <section class="panel" style="display:flex; flex-direction:column; gap:14px;">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-              <h2 class="section-title" style="margin:0;">${ICONS.users} Lobby &amp; Gruppen (${players.length} live)</h2>
+              <h2 class="section-title" style="margin:0;">${ICONS.users} Lobby &amp; Gruppen (${namedPlayers.length} live)</h2>
               <div class="segmented" style="padding:2px;">
                 ${[2, 3, 4, 5].map(n => `<button type="button" class="seg-btn ${teams.length === n ? "active" : ""}" data-adm-groups="${n}" style="padding:4px 9px; font-size:0.78rem;">${n} Gr.</button>`).join("")}
               </div>
             </div>
+
+            <div class="ko-card ${hs.randomTeamsMode ? "active" : ""}" style="padding:11px 12px; border-color:${hs.randomTeamsMode ? "var(--accent-border)" : "var(--hairline-strong)"}; background:${hs.randomTeamsMode ? "var(--accent-tint)" : "var(--bg-deep)"};">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;">
+                <div style="flex:1; min-width:160px;">
+                  <div style="font-weight:600; font-size:0.92rem;">${ICONS.shuffle} Zufalls-Teams (nur Vorname)</div>
+                  <div class="muted" style="font-size:0.76rem;">Spieler tragen nur ihren Namen ein – du lost alle gleichmäßig in Teams aus.</div>
+                </div>
+                <button id="adm-random-toggle" class="ko-switch" type="button" role="switch" aria-checked="${hs.randomTeamsMode ? "true" : "false"}"><span class="ko-switch-knob"></span></button>
+              </div>
+            </div>
+
+            ${unassigned.length > 0 ? `
+              <div style="padding:9px 11px; border-radius:var(--r-card); background:var(--accent-tint); border:1px solid var(--accent-border); display:flex; flex-direction:column; gap:6px;">
+                <div style="font-size:0.8rem; font-weight:600; color:var(--accent);">Warten auf Auslosung (${unassigned.length}):</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                  ${unassigned.map(p => `<span class="meta-tag"><span class="status-dot" style="background:${levelDotColor(p.level)}"></span>${esc(p.name)}</span>`).join("")}
+                </div>
+              </div>
+            ` : ""}
+
+            <button id="adm-shuffle-teams" class="btn ${unassigned.length > 0 ? "btn-pine" : "btn-amber"} btn-block" type="button" style="min-height:48px; font-size:0.98rem;" ${namedPlayers.length < 2 ? "disabled" : ""}>
+              ${ICONS.shuffle} Alle ${namedPlayers.length} Spieler zufällig &amp; gleichmäßig in Teams auslosen
+            </button>
 
             <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
               ${teams.map((t, idx) => {
@@ -5766,6 +5898,8 @@
       bind("adm-vid-close", () => AdminNet.sendCmd("close_modal"));
 
       bind("adm-ko-toggle", () => AdminNet.sendCmd("toggle_ko", { enabled: !ko.enabled }));
+      bind("adm-random-toggle", () => AdminNet.sendCmd("toggle_random_teams", { enabled: !hs.randomTeamsMode }));
+      bind("adm-shuffle-teams", () => AdminNet.sendCmd("shuffle_teams"));
       bind("adm-play-basis-vid", () => AdminNet.sendCmd("open_video", { kind: "basis" }));
       bind("adm-play-ko-vid", () => AdminNet.sendCmd("open_video", { kind: "ko" }));
       bind("adm-start-game", () => AdminNet.sendCmd("start_game"));

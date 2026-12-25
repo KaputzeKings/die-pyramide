@@ -327,6 +327,30 @@ export class RoomDO extends DurableObject {
 		return { ok: true };
 	}
 
+	async assignPlayerTeams(hostToken: string, assignmentsJson: string): Promise<RpcBasicResult> {
+		if (!this.room) return { ok: false, status: 404, error: "Raum nicht gefunden" };
+		if (!hostToken || hostToken !== this.room.hostToken) {
+			return { ok: false, status: 403, error: "Ungültiger Host-Token" };
+		}
+		let map: Record<string, string> = {};
+		try {
+			map = assignmentsJson ? (JSON.parse(assignmentsJson) as Record<string, string>) : {};
+		} catch {
+			map = {};
+		}
+		const players = { ...(this.room.players || {}) };
+		let updated = 0;
+		for (const [cid, teamId] of Object.entries(map)) {
+			if (players[cid]) {
+				players[cid] = { ...players[cid], teamId: String(teamId ?? "") };
+				updated++;
+			}
+		}
+		this.saveRoom({ ...this.room, players });
+		this.broadcastState();
+		return { ok: true, delivered: updated };
+	}
+
 	async closeRoom(hostToken: string): Promise<RpcBasicResult> {
 		if (!this.room) return { ok: true };
 		if (!hostToken || hostToken !== this.room.hostToken) {
@@ -525,6 +549,21 @@ export default {
 				String(body.cmd ?? ""),
 				payloadJson,
 			);
+			return jsonResponse(res, res.status || (res.ok ? 200 : 400));
+		}
+
+		if (request.method === "POST" && path === "/api/room/assign-teams") {
+			let body: Record<string, unknown>;
+			try {
+				body = (await request.json()) as Record<string, unknown>;
+			} catch {
+				return jsonResponse({ ok: false, error: "Ungültiges JSON" }, 400);
+			}
+			const code = String(body.roomCode ?? "").replace(/\D/g, "");
+			if (code.length < 4) return jsonResponse({ ok: false, error: "Ungültiger Raumcode" }, 400);
+			const stub = rooms.getByName(code);
+			const assignmentsJson = body.assignments ? JSON.stringify(body.assignments) : "{}";
+			const res = await stub.assignPlayerTeams(String(body.hostToken ?? ""), assignmentsJson);
 			return jsonResponse(res, res.status || (res.ok ? 200 : 400));
 		}
 

@@ -85,6 +85,7 @@ function buildClientPayload(room, clientId, isAdmin = false) {
       guesserName: hs.guesserName || "",
       ko: hs.ko || null,
       tvDisplayOnly: !!hs.tvDisplayOnly,
+      randomTeamsMode: !!hs.randomTeamsMode,
       videoModal: hs.videoModal || null
     },
     mySecret: isExplainer ? (hs.secretForExplainer || null) : null,
@@ -217,6 +218,29 @@ const server = http.createServer(async (req, res) => {
       room.hostState = data.hostState || {};
       broadcastRoom(room);
       sendJson(res, 200, { ok: true });
+    } catch (e) {
+      sendJson(res, 400, { ok: false, error: "Invalid request" });
+    }
+    return;
+  }
+
+  if (req.method === "POST" && pathname === "/api/room/assign-teams") {
+    try {
+      const data = await readJsonBody(req);
+      const code = String(data.roomCode || "").replace(/\D/g, "");
+      const room = rooms.get(code);
+      if (!room) { sendJson(res, 404, { ok: false, error: "Raum nicht gefunden" }); return; }
+      if (room.hostToken !== data.hostToken) { sendJson(res, 403, { ok: false, error: "Ungültiges Host-Token" }); return; }
+      const map = (data.assignments && typeof data.assignments === "object") ? data.assignments : {};
+      let updated = 0;
+      for (const [cid, teamId] of Object.entries(map)) {
+        if (room.players[cid]) {
+          room.players[cid].teamId = String(teamId ?? "");
+          updated++;
+        }
+      }
+      broadcastRoom(room);
+      sendJson(res, 200, { ok: true, delivered: updated });
     } catch (e) {
       sendJson(res, 400, { ok: false, error: "Invalid request" });
     }
