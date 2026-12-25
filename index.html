@@ -1113,6 +1113,137 @@
       font-size: 1.05rem;
       border-radius: var(--r-card);
     }
+
+    /* TV-Nur-Anzeige-Modus (iPad wird von Admin-Handy gesteuert) */
+    body.tv-display-only .controls-bar,
+    body.tv-display-only .kbd-hints,
+    body.tv-display-only .card-utility-row,
+    body.tv-display-only #btn-pause,
+    body.tv-display-only #btn-final-pause,
+    body.tv-display-only #btn-final-end,
+    body.tv-display-only #btn-begin-round,
+    body.tv-display-only #btn-cancel-round,
+    body.tv-display-only #btn-commit-round,
+    body.tv-display-only #btn-start-game,
+    body.tv-display-only #btn-resume-game,
+    body.tv-display-only #btn-swap-roles,
+    body.tv-display-only #btn-shuffle-board,
+    body.tv-display-only #btn-back-setup,
+    body.tv-display-only #btn-go-final,
+    body.tv-display-only #btn-eval-ko,
+    body.tv-display-only #btn-ko-back-board,
+    body.tv-display-only #btn-ko-start-tb,
+    body.tv-display-only #btn-ko-next-stage,
+    body.tv-display-only #btn-tb-spin,
+    body.tv-display-only #btn-tb-play,
+    body.tv-display-only #btn-tb-rematch,
+    body.tv-display-only #btn-tb-finish,
+    body.tv-display-only #btn-ko-restart,
+    body.tv-display-only #btn-final-swap,
+    body.tv-display-only #btn-final-back,
+    body.tv-display-only #btn-final-start,
+    body.tv-display-only #btn-another-final,
+    body.tv-display-only #btn-back-board,
+    body.tv-display-only #btn-toggle-analog,
+    body.tv-display-only [data-remove-team] {
+      display: none !important;
+    }
+
+    /* Admin-Handy Fernbedienung */
+    body.is-admin .garland-strip { display: none; }
+    body.is-admin .app-shell { max-width: 640px; padding: 12px 14px 20px; gap: 12px; }
+    .admin-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+    .admin-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: var(--r-card);
+      background: var(--surface);
+      border: 1px solid var(--hairline-strong);
+    }
+    .admin-word-peek {
+      background: var(--card-paper);
+      color: var(--card-ink);
+      border-radius: var(--r-panel);
+      padding: 20px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+    }
+    .admin-word-peek .word-val {
+      font-size: clamp(1.7rem, 7.5vw, 2.6rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .admin-grade-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+    .admin-grade-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .admin-grade-top .btn { min-height: 60px; font-size: 1.05rem; }
+    .admin-grade-main { min-height: 76px; font-size: 1.25rem; font-weight: 600; }
+    .admin-cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .admin-cat-btn {
+      padding: 11px 10px;
+      border-radius: var(--r-card);
+      background: var(--surface);
+      border: 1px solid var(--hairline-strong);
+      color: var(--text);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 140ms var(--ease), transform 120ms var(--ease);
+    }
+    .admin-cat-btn:active { transform: scale(0.97); }
+    .admin-cat-btn.is-top { border-color: var(--accent-border); background: linear-gradient(180deg, rgba(216,162,74,0.14), var(--surface)); grid-column: 1 / -1; }
+    .admin-cat-btn.is-played { opacity: 0.42; pointer-events: none; }
+    .admin-pin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .admin-pin-box {
+      padding: 14px 12px;
+      border-radius: var(--r-card);
+      background: var(--bg-deep);
+      border: 1px solid var(--hairline-strong);
+      text-align: center;
+    }
+    .admin-pin-val {
+      font-family: var(--font-mono);
+      font-size: 1.9rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
@@ -1145,6 +1276,8 @@
         <button id="btn-rules" class="icon-btn" type="button" title="Spielregeln"></button>
         <button id="btn-tutorial" class="icon-btn" type="button" title="Erklär-Video ansehen"></button>
         <button id="btn-ko-tutorial-top" class="icon-btn hidden" type="button" title="K.O.-Modus Tutorial-Video" style="color:var(--accent);"></button>
+        <button id="btn-admin-remote" class="icon-btn hidden" type="button" title="Admin-Handy (Fernbedienung) verbinden"></button>
+        <button id="btn-tv-display-toggle" class="icon-btn hidden" type="button" title="Nur-Anzeige-Modus am iPad umschalten"></button>
         <button id="btn-close-room" class="icon-btn" type="button" title="Raum schließen und neuen Code erstellen" style="color:var(--berry);"></button>
         <button id="btn-leave-room" class="icon-btn" type="button" title="Raum verlassen" style="color:var(--berry);"></button>
       </div>
@@ -1211,6 +1344,8 @@
       clock: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
       video: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="14" rx="2"/><polygon points="22 7 16 12 22 17 22 7"/></svg>',
       bolt: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+      remote: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="16" rx="2"/><circle cx="12" cy="10" r="1.5"/><path d="M12 15h.01"/><path d="M5 3.5a9.5 9.5 0 0 1 14 0"/></svg>',
+      key: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>',
       pineCorner: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 C8 12, 16 6, 26 4"/><path d="M10 12 L6 7 M14 9 L11 4 M19 6 L18 2 M12 15 L17 16 M16 11 L21 12"/><circle cx="8" cy="18" r="1.6" stroke="#d15353"/></svg>'
     };
 
@@ -1494,6 +1629,8 @@
           tiebreak: null,
           winnerTeamId: null
         },
+        tvDisplayOnly: false,
+        videoModal: null,
         lastEvent: null // { type: 'correct'|'taboo'|'skip', seq: number, label: string }
       };
     }
@@ -1599,6 +1736,8 @@
       port: 8766,
       roomCode: "",
       hostToken: "",
+      adminPin: "",
+      adminConnected: false,
       joinedPlayers: [], // live array merged from server + PeerJS
       serverPlayers: [],
       sse: null,
@@ -1680,7 +1819,8 @@
             if (data.ok) {
               this.roomCode = data.roomCode;
               this.hostToken = data.hostToken;
-              try { sessionStorage.setItem("pyramide_host_room", JSON.stringify({ roomCode: data.roomCode, hostToken: data.hostToken })); } catch (e) {}
+              this.adminPin = data.adminPin || String(1000 + Math.floor(Math.random() * 9000));
+              try { sessionStorage.setItem("pyramide_host_room", JSON.stringify({ roomCode: data.roomCode, hostToken: data.hostToken, adminPin: this.adminPin })); } catch (e) {}
               this.openHostStream();
               render();
               if (this.serverMode === "local") {
@@ -1825,16 +1965,27 @@
       openHostStream() {
         if (!this.hasServer || !this.roomCode) return;
         if (this.sse) this.sse.close();
-        this.sse = new EventSource(this.apiUrl(`/api/stream?room=${encodeURIComponent(this.roomCode)}&clientId=${encodeURIComponent(MY_CLIENT_ID)}`));
+        this.sse = new EventSource(this.apiUrl(`/api/stream?room=${encodeURIComponent(this.roomCode)}&clientId=${encodeURIComponent(MY_CLIENT_ID)}&hostToken=${encodeURIComponent(this.hostToken || "")}`));
         this.sse.addEventListener("state", ev => {
           try {
             const payload = JSON.parse(ev.data);
             const prevCount = this.joinedPlayers.length;
+            const prevAdmin = this.adminConnected;
+            this.adminConnected = !!payload.adminConnected;
             this.serverPlayers = payload.players || [];
             this.syncMergedPlayers();
+            if (this.adminConnected !== prevAdmin) {
+              applyPreferences();
+            }
             if (this.joinedPlayers.length !== prevCount || state.screen === "setup" || state.screen === "board") {
               render();
             }
+          } catch (e) {}
+        });
+        this.sse.addEventListener("admin_cmd", ev => {
+          try {
+            const data = JSON.parse(ev.data);
+            if (data && data.cmd) handleAdminCommand(data.cmd, data.payload || {});
           } catch (e) {}
         });
       },
@@ -1890,6 +2041,8 @@
         try { sessionStorage.removeItem("pyramide_host_room"); } catch (e) {}
         this.roomCode = "";
         this.hostToken = "";
+        this.adminPin = "";
+        this.adminConnected = false;
         this.joinedPlayers = [];
         this.serverPlayers = [];
 
@@ -2088,6 +2241,8 @@
         },
         publicRound,
         publicFinal,
+        tvDisplayOnly: !!state.tvDisplayOnly,
+        videoModal: state.videoModal || null,
         lastEvent: state.lastEvent,
         explainerClientId: roleInfo.explainerClientId,
         guesserClientId: roleInfo.guesserClientId,
@@ -2322,6 +2477,344 @@
         });
       }
     };
+
+    // =========================================================================
+    // 4b. ADMIN-HANDY REMOTE CONTROL (Fernbedienung für den Lobby-Host)
+    // =========================================================================
+    let adminSession = {
+      roomCode: "",
+      adminPin: "",
+      connected: false,
+      roomData: null,
+      error: "",
+      hideWord: false,
+      lastEventSeqSeen: 0,
+      busy: false
+    };
+    try {
+      const savedAdmin = sessionStorage.getItem("pyramide_admin_session");
+      if (savedAdmin) {
+        const p = JSON.parse(savedAdmin);
+        if (p && p.roomCode && p.adminPin) {
+          adminSession.roomCode = String(p.roomCode);
+          adminSession.adminPin = String(p.adminPin);
+        }
+      }
+    } catch (e) {}
+
+    function saveAdminSession() {
+      try {
+        sessionStorage.setItem("pyramide_admin_session", JSON.stringify({
+          roomCode: adminSession.roomCode,
+          adminPin: adminSession.adminPin
+        }));
+      } catch (e) {}
+    }
+
+    const AdminNet = {
+      sse: null,
+      disconnect(message, goPlayer) {
+        if (this.sse) { this.sse.close(); this.sse = null; }
+        adminSession.connected = false;
+        adminSession.roomData = null;
+        adminSession.error = message || "";
+        adminSession.lastEventSeqSeen = 0;
+        try { sessionStorage.removeItem("pyramide_admin_session"); } catch (e) {}
+        if (goPlayer) {
+          adminSession.roomCode = "";
+          adminSession.adminPin = "";
+          state.role = "player";
+          try { history.replaceState(null, "", location.pathname); } catch (e) {}
+        }
+        render();
+      },
+      async connect(roomCode, adminPin) {
+        const code = String(roomCode || "").replace(/\D/g, "");
+        const pin = String(adminPin || "").replace(/\D/g, "");
+        if (code.length < 4 || pin.length < 4) {
+          adminSession.error = "Bitte 4-stelligen Raum-Code und 4-stelligen Admin-PIN eingeben.";
+          render();
+          return false;
+        }
+        if (!HostNet.hasServer) {
+          adminSession.error = "Cloudflare-Verbindung nicht erreichbar. Bitte Seite neu laden.";
+          render();
+          return false;
+        }
+        adminSession.busy = true;
+        adminSession.error = "";
+        adminSession.roomCode = code;
+        adminSession.adminPin = pin;
+        render();
+        try {
+          const res = await fetch(HostNet.apiUrl("/api/room/admin-auth"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ roomCode: code, adminPin: pin })
+          });
+          const data = await res.json();
+          adminSession.busy = false;
+          if (!res.ok || !data.ok) {
+            adminSession.error = data.error || "Anmeldung fehlgeschlagen";
+            adminSession.connected = false;
+            render();
+            return false;
+          }
+          adminSession.connected = true;
+          adminSession.roomData = data.state || null;
+          adminSession.error = "";
+          saveAdminSession();
+          this.openStream();
+          render();
+          return true;
+        } catch (e) {
+          adminSession.busy = false;
+          adminSession.error = "Netzwerkfehler beim Verbinden.";
+          render();
+          return false;
+        }
+      },
+      openStream() {
+        if (!HostNet.hasServer || !adminSession.roomCode || !adminSession.adminPin) return;
+        if (this.sse) this.sse.close();
+        const url = HostNet.apiUrl(
+          `/api/stream?room=${encodeURIComponent(adminSession.roomCode)}&clientId=${encodeURIComponent("admin_" + MY_CLIENT_ID)}&adminPin=${encodeURIComponent(adminSession.adminPin)}`
+        );
+        this.sse = new EventSource(url);
+        this.sse.addEventListener("closed", () => {
+          this.disconnect("Der Raum wurde geschlossen. Bitte neuen Code & PIN vom iPad eingeben.", false);
+        });
+        this.sse.addEventListener("state", ev => {
+          try {
+            const data = JSON.parse(ev.data);
+            adminSession.roomData = data;
+            adminSession.connected = true;
+            const seq = data?.hostState?.lastEvent?.seq || 0;
+            if (seq > adminSession.lastEventSeqSeen) {
+              adminSession.lastEventSeqSeen = seq;
+              triggerScreenFlash(data.hostState.lastEvent.type);
+            }
+            if (state.role === "admin") render();
+          } catch (e) {}
+        });
+        this.sse.onerror = () => {
+          if (this.sse && this.sse.readyState === EventSource.CLOSED && adminSession.connected) {
+            setTimeout(() => {
+              if (state.role === "admin" && adminSession.connected && adminSession.roomCode && adminSession.adminPin) {
+                this.openStream();
+              }
+            }, 1500);
+          }
+        };
+      },
+      async sendCmd(cmd, payload = {}) {
+        if (!HostNet.hasServer || !adminSession.roomCode || !adminSession.adminPin) return false;
+        try {
+          const res = await fetch(HostNet.apiUrl("/api/room/admin-cmd"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              roomCode: adminSession.roomCode,
+              adminPin: adminSession.adminPin,
+              cmd,
+              payload
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            if (res.status === 404 || res.status === 403) {
+              this.disconnect(data.error || "Sitzung abgelaufen.", false);
+            }
+            return false;
+          }
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+    };
+
+    function handleAdminCommand(cmd, p = {}) {
+      if (state.role !== "host") return;
+      try { AudioEngine.unlock(); } catch (e) {}
+      const clickId = id => { const el = document.getElementById(id); if (el) el.click(); };
+      const clickSel = sel => { const el = mainView.querySelector(sel); if (el) el.click(); };
+
+      switch (cmd) {
+        case "toggle_tv_display":
+          state.tvDisplayOnly = p.enabled !== undefined ? !!p.enabled : !state.tvDisplayOnly;
+          saveHostState();
+          HostNet.pushState();
+          applyPreferences();
+          break;
+        case "toggle_snow":
+          state.snow = !(state.snow !== false);
+          saveHostState();
+          applyPreferences();
+          break;
+        case "toggle_sound":
+          state.sound = !state.sound;
+          AudioEngine.enabled = state.sound;
+          if (state.sound) AudioEngine.ding();
+          saveHostState();
+          applyPreferences();
+          break;
+        case "toggle_theme":
+          state.theme = state.theme === "light" ? "dark" : "light";
+          saveHostState();
+          applyPreferences();
+          break;
+        case "open_video":
+          openVideoModal(p.kind === "ko" ? "ko" : "basis", true);
+          break;
+        case "toggle_video_play": {
+          const v = document.getElementById("tutorial-video-player");
+          if (v) { if (v.paused) v.play().catch(() => {}); else v.pause(); }
+          break;
+        }
+        case "close_modal": {
+          const v = document.getElementById("tutorial-video-player");
+          if (v) { try { v.pause(); v.currentTime = 0; } catch (e) {} }
+          closeModal();
+          break;
+        }
+        case "set_group_count":
+          if (state.screen === "setup") clickSel(`[data-group-count="${Number(p.count)}"]`);
+          break;
+        case "rename_team": {
+          const idx = Number(p.idx);
+          if (state.teams[idx] && typeof p.name === "string" && p.name.trim()) {
+            state.teams[idx].name = p.name.trim().slice(0, 28);
+            saveHostState();
+            HostNet.pushState();
+            render();
+          }
+          break;
+        }
+        case "toggle_ko":
+          if (state.screen === "setup") {
+            const ko = ensureKoState();
+            const want = p.enabled !== undefined ? !!p.enabled : !ko.enabled;
+            if (want !== !!ko.enabled) clickId("ko-mode-switch");
+          }
+          break;
+        case "set_pyramid_size":
+          if (state.screen === "setup") clickSel(`[data-pyr-size="${String(p.size)}"]`);
+          break;
+        case "set_round_seconds":
+          if (state.screen === "setup") clickSel(`[data-round-sec="${Number(p.seconds)}"]`);
+          break;
+        case "set_final_seconds":
+          if (state.screen === "setup") clickSel(`[data-final-sec="${Number(p.seconds)}"]`);
+          break;
+        case "start_game":
+          if (state.screen === "setup") clickId("btn-start-game");
+          break;
+        case "resume_game":
+          if (state.screen === "setup") clickId("btn-resume-game");
+          break;
+        case "back_to_setup":
+          stopTimer();
+          state.screen = "setup";
+          saveHostState();
+          HostNet.pushState();
+          render();
+          break;
+        case "close_room":
+          HostNet.closeAndRecreateRoom();
+          break;
+        case "select_team":
+          if (state.screen === "board") clickSel(`[data-select-team="${Number(p.idx)}"]`);
+          else if (state.screen === "final_setup") clickSel(`[data-final-team="${Number(p.idx)}"]`);
+          break;
+        case "swap_roles":
+          if (state.screen === "board") clickId("btn-swap-roles");
+          else if (state.screen === "final_setup") clickId("btn-final-swap");
+          break;
+        case "reshuffle_board":
+          if (state.screen === "board") clickId("btn-shuffle-board");
+          break;
+        case "select_category":
+          if (state.screen === "board") clickSel(`[data-pick-slot="${Number(p.slot)}"]`);
+          break;
+        case "open_ko_eval":
+          if (state.screen === "board") clickId("btn-eval-ko");
+          break;
+        case "open_final_setup":
+          if (state.screen === "board") clickId("btn-go-final");
+          break;
+        case "start_round":
+          if (state.screen === "pre_round") clickId("btn-begin-round");
+          break;
+        case "cancel_round":
+          if (state.screen === "pre_round") clickId("btn-cancel-round");
+          break;
+        case "grade_correct":
+          if (state.screen === "playing") clickId("btn-correct");
+          else if (state.screen === "final_playing") clickId("btn-final-solved");
+          break;
+        case "grade_skip":
+          if (state.screen === "playing") clickId("btn-skip");
+          else if (state.screen === "final_playing") clickId("btn-final-skip");
+          break;
+        case "grade_taboo":
+          if (state.screen === "playing") clickId("btn-taboo");
+          else if (state.screen === "final_playing") clickId("btn-final-taboo");
+          break;
+        case "toggle_pause":
+          if (state.screen === "playing") clickId("btn-pause");
+          else if (state.screen === "final_playing") clickId("btn-final-pause");
+          break;
+        case "end_round":
+          if (state.screen === "playing") clickId("btn-end-early");
+          else if (state.screen === "final_playing") clickId("btn-final-end");
+          break;
+        case "toggle_summary_item":
+          if (state.screen === "round_summary") clickSel(`[data-toggle-item="${Number(p.idx)}"]`);
+          else if (state.screen === "final_summary") clickSel(`[data-toggle-final="${Number(p.idx)}"]`);
+          break;
+        case "commit_round":
+          if (state.screen === "round_summary") clickId("btn-commit-round");
+          break;
+        case "ko_back_board":
+          if (state.screen === "ko_elim") clickId("btn-ko-back-board");
+          break;
+        case "ko_start_tiebreak":
+          if (state.screen === "ko_elim") clickId("btn-ko-start-tb");
+          break;
+        case "ko_next_stage":
+          if (state.screen === "ko_elim") clickId("btn-ko-next-stage");
+          break;
+        case "tb_spin":
+          if (state.screen === "ko_tiebreak") clickId("btn-tb-spin");
+          break;
+        case "tb_play":
+          if (state.screen === "ko_tiebreak") clickId("btn-tb-play");
+          break;
+        case "tb_rematch":
+          if (state.screen === "ko_tiebreak") clickId("btn-tb-rematch");
+          break;
+        case "tb_finish":
+          if (state.screen === "ko_tiebreak") clickId("btn-tb-finish");
+          break;
+        case "ko_restart":
+          if (state.screen === "ko_winner") clickId("btn-ko-restart");
+          break;
+        case "final_back":
+          if (state.screen === "final_setup") clickId("btn-final-back");
+          else if (state.screen === "final_summary") clickId("btn-back-board");
+          break;
+        case "final_start":
+          if (state.screen === "final_setup") clickId("btn-final-start");
+          break;
+        case "final_jump":
+          if (state.screen === "final_playing") clickSel(`[data-jump-brick="${Number(p.idx)}"]`);
+          break;
+        case "final_another":
+          if (state.screen === "final_summary") clickId("btn-another-final");
+          break;
+      }
+    }
 
     // =========================================================================
     // 5. HELPERS & BOARD LOGIC
@@ -2594,9 +3087,13 @@
       const themeMeta = document.querySelector('meta[name="theme-color"]');
       if (themeMeta) themeMeta.setAttribute("content", isLight ? "#f6f2ea" : "#161513");
       document.body.classList.toggle("is-player", state.role === "player");
+      document.body.classList.toggle("is-admin", state.role === "admin");
+      document.body.classList.toggle("tv-display-only", state.role === "host" && !!state.tvDisplayOnly);
       const activePlay = state.role === "host"
         ? (state.screen === "playing" || state.screen === "final_playing")
-        : (playerSession.roomData && ["playing", "final_playing"].includes(playerSession.roomData.hostState?.screen));
+        : state.role === "admin"
+          ? (adminSession.roomData && ["playing", "final_playing"].includes(adminSession.roomData.hostState?.screen))
+          : (playerSession.roomData && ["playing", "final_playing"].includes(playerSession.roomData.hostState?.screen));
       document.body.classList.toggle("is-playing", !!activePlay);
 
       AudioEngine.enabled = !!state.sound;
@@ -2604,13 +3101,18 @@
       SnowEngine.sync();
 
       document.getElementById("brand-sub-text").textContent = state.role === "host"
-        ? "iPad-Steuerung & Zuschauer-Übersicht"
-        : "Spieler-Handy";
+        ? (state.tvDisplayOnly ? "TV-Anzeige (gesteuert vom Admin-Handy)" : "iPad-Steuerung & Zuschauer-Übersicht")
+        : state.role === "admin"
+          ? "Admin-Fernbedienung (Handy)"
+          : "Spieler-Handy";
 
       const btnRole = document.getElementById("btn-switch-role");
       btnRole.innerHTML = state.role === "host"
         ? `${ICONS.phone}<span class="btn-label-opt">Spieler-Ansicht</span>`
-        : `${ICONS.tv}<span class="btn-label-opt">Lobby hosten</span>`;
+        : state.role === "admin"
+          ? `${ICONS.phone}<span class="btn-label-opt">Spieler-Ansicht</span>`
+          : `${ICONS.tv}<span class="btn-label-opt">Lobby hosten</span>`;
+      btnRole.classList.toggle("hidden", state.role === "admin");
 
       const btnSnow = document.getElementById("btn-snow");
       btnSnow.innerHTML = `${ICONS.snowflake}<span class="btn-label-opt">Schnee</span>`;
@@ -2638,6 +3140,21 @@
         btnKoTutorialTop.classList.toggle("hidden", !(state.role === "host" && ko.enabled));
       }
 
+      const btnAdminRemote = document.getElementById("btn-admin-remote");
+      if (btnAdminRemote) {
+        btnAdminRemote.innerHTML = `${ICONS.remote}<span class="btn-label-opt">${HostNet.adminConnected ? "Admin aktiv" : "Admin-Handy"}</span>`;
+        btnAdminRemote.classList.toggle("hidden", state.role !== "host");
+        btnAdminRemote.classList.toggle("is-active", !!HostNet.adminConnected);
+        btnAdminRemote.style.color = HostNet.adminConnected ? "var(--pine)" : "";
+      }
+
+      const btnTvDisplay = document.getElementById("btn-tv-display-toggle");
+      if (btnTvDisplay) {
+        btnTvDisplay.innerHTML = `${ICONS.tv}<span class="btn-label-opt">${state.tvDisplayOnly ? "TV-Modus: AN" : "Nur Anzeige"}</span>`;
+        btnTvDisplay.classList.toggle("hidden", !(state.role === "host" && (state.tvDisplayOnly || HostNet.adminConnected)));
+        btnTvDisplay.classList.toggle("is-active", !!state.tvDisplayOnly);
+      }
+
       const btnCloseRoom = document.getElementById("btn-close-room");
       btnCloseRoom.innerHTML = `${ICONS.x}<span class="btn-label-opt">Raum schließen</span>`;
       btnCloseRoom.classList.toggle("hidden", state.role !== "host");
@@ -2653,12 +3170,19 @@
       applyPreferences();
       const key = state.role === "host"
         ? `host:${state.screen}`
-        : `player:${playerSession.step}:${playerSession.roomData?.hostState?.screen || "none"}`;
+        : state.role === "admin"
+          ? `admin:${adminSession.connected}:${adminSession.roomData?.hostState?.screen || "none"}`
+          : `player:${playerSession.step}:${playerSession.roomData?.hostState?.screen || "none"}`;
       if (key !== lastRenderedKey) {
         lastRenderedKey = key;
         mainView.classList.remove("view-animate");
         void mainView.offsetWidth;
         mainView.classList.add("view-animate");
+      }
+
+      if (state.role === "admin") {
+        renderAdminApp();
+        return;
       }
 
       if (state.role === "player") {
@@ -2769,6 +3293,7 @@
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <span class="mono-num" style="padding:10px 14px; border-radius:var(--r-ctrl); background:var(--bg-deep); border:1px solid var(--accent-border); color:var(--text); font-size:clamp(0.95rem, 2.2vw, 1.18rem); font-weight:500; word-break:break-all;">${esc(shortUrl)}/</span>
                 <button id="btn-copy-join" class="btn btn-secondary btn-sm" type="button">Link kopieren</button>
+                <button id="btn-setup-admin-pair" class="btn ${HostNet.adminConnected ? "btn-pine" : "btn-secondary"} btn-sm" type="button">${ICONS.remote} ${HostNet.adminConnected ? "Admin-Handy aktiv" : "Admin-Handy verbinden"}</button>
               </div>
             </div>
             <div style="text-align:center;">
@@ -2908,6 +3433,8 @@
           renderSetup();
         });
       }
+      const setupAdminPairBtn = document.getElementById("btn-setup-admin-pair");
+      if (setupAdminPairBtn) setupAdminPairBtn.addEventListener("click", openAdminPairingModal);
       const copyJoinBtn = document.getElementById("btn-copy-join");
       if (copyJoinBtn) {
         copyJoinBtn.addEventListener("click", async () => {
@@ -4345,7 +4872,8 @@
               ${playerSession.error ? `<div class="meta-tag err">${ICONS.x} ${esc(playerSession.error)}</div>` : ""}
               <button id="btn-p-code" class="btn btn-primary btn-block player-cta-big" type="button">Beitreten ${ICONS.arrowRight}</button>
               <button id="btn-p-tutorial" class="btn btn-secondary btn-block" type="button">${ICONS.video} Erklär-Video ansehen (Spiel &amp; Handy)</button>
-              <div style="margin-top:8px; padding-top:14px; border-top:1px solid var(--hairline); display:flex; justify-content:center;">
+              <div style="margin-top:8px; padding-top:14px; border-top:1px solid var(--hairline); display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+                <button id="btn-open-admin" class="btn btn-secondary btn-sm" type="button">${ICONS.remote} Admin-Steuerung (Handy)</button>
                 <button id="btn-host-lobby" class="btn btn-secondary btn-sm" type="button">${ICONS.tv} Lobby hosten (iPad)</button>
               </div>
             </div>
@@ -4366,6 +4894,12 @@
         document.getElementById("btn-p-code").addEventListener("click", submitCode);
         document.getElementById("btn-p-tutorial").addEventListener("click", () => openVideoModal("basis"));
         inp.addEventListener("keydown", e => { if (e.key === "Enter") submitCode(); });
+        document.getElementById("btn-open-admin").addEventListener("click", () => {
+          state.role = "admin";
+          adminSession.roomCode = inp.value.replace(/\D/g, "") || adminSession.roomCode;
+          adminSession.error = "";
+          render();
+        });
         document.getElementById("btn-host-lobby").addEventListener("click", async () => {
           state.role = "host";
           try { history.replaceState(null, "", "?host=1"); } catch (e) {}
@@ -4721,17 +5255,547 @@
     }
 
     // =========================================================================
+    // 9b. ADMIN-HANDY REMOTE CONTROL APP (Steuert das iPad live per Handy)
+    // =========================================================================
+    function renderAdminApp() {
+      const rd = adminSession.roomData;
+      const hs = rd?.hostState;
+
+      // Login screen for Admin-Handy
+      if (!adminSession.connected || !hs) {
+        mainView.innerHTML = `
+          <div class="admin-shell" style="justify-content:center; max-width:480px; margin:0 auto;">
+            <section class="panel" style="display:flex; flex-direction:column; gap:14px;">
+              <div>
+                <div class="meta-tag warn" style="margin-bottom:8px;">${ICONS.remote} Admin-Fernbedienung</div>
+                <h1 style="margin:0; font-size:1.5rem; font-weight:600;">Mit iPad-Lobby verbinden</h1>
+                <div class="muted" style="margin-top:4px; font-size:0.9rem;">
+                  Tippe am iPad oben auf <strong>Admin-Handy</strong>, um Raum-Code und 4-stelligen Admin-PIN abzulesen.
+                </div>
+              </div>
+
+              <div class="admin-pin-grid">
+                <div>
+                  <label class="field-label">Raum-Code</label>
+                  <input id="adm-code-in" class="input-field mono-num" inputmode="numeric" maxlength="5" placeholder="4829" value="${esc(adminSession.roomCode)}" style="font-size:1.5rem; text-align:center; letter-spacing:0.14em; min-height:54px;" />
+                </div>
+                <div>
+                  <label class="field-label">Admin-PIN</label>
+                  <input id="adm-pin-in" class="input-field mono-num" inputmode="numeric" maxlength="4" placeholder="7314" value="${esc(adminSession.adminPin)}" style="font-size:1.5rem; text-align:center; letter-spacing:0.14em; min-height:54px;" />
+                </div>
+              </div>
+
+              ${adminSession.error ? `<div class="meta-tag err">${ICONS.x} ${esc(adminSession.error)}</div>` : ""}
+
+              <button id="btn-adm-login" class="btn btn-primary btn-block player-cta-big" type="button" ${adminSession.busy ? "disabled" : ""}>
+                ${ICONS.key} ${adminSession.busy ? "Verbinde…" : "Als Admin verbinden"}
+              </button>
+
+              <button id="btn-adm-back-player" class="btn btn-secondary btn-block" type="button">
+                ${ICONS.arrowLeft} Zurück zum Spieler-Beitritt
+              </button>
+            </section>
+          </div>
+        `;
+        const codeEl = document.getElementById("adm-code-in");
+        const pinEl = document.getElementById("adm-pin-in");
+        const go = () => AdminNet.connect(codeEl.value, pinEl.value);
+        document.getElementById("btn-adm-login").addEventListener("click", go);
+        pinEl.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+        document.getElementById("btn-adm-back-player").addEventListener("click", () => {
+          state.role = "player";
+          try { history.replaceState(null, "", location.pathname); } catch (e) {}
+          render();
+        });
+        return;
+      }
+
+      const teams = hs.teams || [];
+      const activeTeam = teams[hs.activeTeamIdx] || teams[0] || { id: "t1", name: "Team 1", level: "adult", score: 0, color: TEAM_COLORS[0] };
+      const ko = hs.ko || { enabled: false, stage: 1, eliminatedTeamIds: [] };
+      const players = rd.players || [];
+      const scr = hs.screen || "setup";
+
+      const topStrip = `
+        <div class="admin-bar">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="status-dot" style="background:var(--pine);"></span>
+            <strong style="font-size:0.9rem;">Admin · Raum <span class="mono-num">${esc(adminSession.roomCode)}</span></strong>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button id="adm-tv-only" class="btn ${hs.tvDisplayOnly ? "btn-pine" : "btn-secondary"} btn-sm" type="button">
+              ${ICONS.tv} ${hs.tvDisplayOnly ? "iPad: Nur Anzeige" : "iPad-Buttons an"}
+            </button>
+            <button id="adm-disconnect" class="btn btn-berry btn-sm" type="button">${ICONS.x} Trennen</button>
+          </div>
+        </div>
+        ${hs.videoModal ? `
+          <div class="admin-bar" style="border-color:var(--accent-border); background:var(--accent-tint);">
+            <span style="font-size:0.86rem; font-weight:500;">${ICONS.video} Video läuft am TV (${hs.videoModal === "ko" ? "K.O.-Tutorial" : "Erklär-Video"})</span>
+            <div style="display:flex; gap:6px;">
+              <button id="adm-vid-play" class="btn btn-secondary btn-sm" type="button">${ICONS.play} Play/Pause</button>
+              <button id="adm-vid-close" class="btn btn-primary btn-sm" type="button">${ICONS.x} Schließen</button>
+            </div>
+          </div>
+        ` : ""}
+      `;
+
+      let bodyHtml = "";
+
+      if (scr === "setup") {
+        bodyHtml = `
+          <section class="panel" style="display:flex; flex-direction:column; gap:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <h2 class="section-title" style="margin:0;">${ICONS.users} Lobby &amp; Gruppen (${players.length} live)</h2>
+              <div class="segmented" style="padding:2px;">
+                ${[2, 3, 4, 5].map(n => `<button type="button" class="seg-btn ${teams.length === n ? "active" : ""}" data-adm-groups="${n}" style="padding:4px 9px; font-size:0.78rem;">${n} Gr.</button>`).join("")}
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px;">
+              ${teams.map(t => {
+                const mem = players.filter(p => p.teamId === t.id && p.name);
+                return `
+                  <div style="padding:9px 10px; border-radius:var(--r-card); background:var(--bg-deep); border:1px solid var(--hairline);">
+                    <div style="display:flex; align-items:center; gap:6px; font-weight:500; font-size:0.86rem;">
+                      <span class="status-dot" style="background:${t.color};"></span>
+                      <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(t.name)}</span>
+                    </div>
+                    <div class="muted" style="font-size:0.76rem; margin-top:4px;">
+                      ${mem.length > 0 ? esc(mem.map(m => m.name).join(", ")) : "Noch niemand dabei"}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="ko-card ${ko.enabled ? "is-on" : ""}" style="padding:12px;">
+              <div style="flex:1; min-width:160px;">
+                <div style="font-weight:600; font-size:0.94rem;">${ICONS.bolt} K.O.-Modus</div>
+                <div class="muted" style="font-size:0.78rem;">Turnier bis zum letzten Team (+5 s Bonus &amp; Stechen)</div>
+              </div>
+              <button id="adm-ko-toggle" class="ko-switch" type="button" role="switch" aria-checked="${ko.enabled ? "true" : "false"}"><span class="ko-switch-knob"></span></button>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>
+                <div class="field-label">Pyramide</div>
+                <div class="segmented">
+                  ${[["auto","Auto"],[6,"6"],[10,"10"],[15,"15"]].map(([v, l]) => `<button type="button" class="seg-btn mono-num ${String(hs.settings?.pyramidSize || "auto") === String(v) ? "active" : ""}" data-adm-pyr="${v}" style="padding:6px 4px; font-size:0.78rem;">${l}</button>`).join("")}
+                </div>
+              </div>
+              <div>
+                <div class="field-label">Rundenzeit</div>
+                <div class="segmented">
+                  ${[45, 60, 75].map(s => `<button type="button" class="seg-btn mono-num ${(hs.settings?.roundSeconds || 60) === s ? "active" : ""}" data-adm-sec="${s}" style="padding:6px 4px; font-size:0.78rem;">${s}s</button>`).join("")}
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="adm-play-basis-vid" class="btn btn-secondary btn-sm" style="flex:1 1 140px;" type="button">${ICONS.video} Erklär-Video am TV</button>
+              ${ko.enabled ? `<button id="adm-play-ko-vid" class="btn btn-amber btn-sm" style="flex:1 1 140px;" type="button">${ICONS.bolt} K.O.-Video am TV</button>` : ""}
+            </div>
+
+            <button id="adm-start-game" class="btn btn-primary btn-block player-cta-big" type="button" style="font-size:1.08rem;">
+              ${ko.enabled ? `${ICONS.bolt} K.O.-Turnier starten` : `Spiel starten`} ${ICONS.arrowRight}
+            </button>
+
+            <button id="adm-close-room" class="btn btn-berry btn-sm btn-block" type="button">${ICONS.x} Raum schließen &amp; neuen Code erstellen</button>
+          </section>
+        `;
+      } else if (scr === "board") {
+        const boardCats = (hs.boards?.[activeTeam.level] || []);
+        const openCount = boardCats.filter(c => !c.played).length;
+        bodyHtml = `
+          <section class="panel" style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <div>
+                <div class="muted" style="font-size:0.78rem;">${ko.enabled ? `K.O. · Pyramide ${ko.stage}` : "Vorrunde"} · Am Zug</div>
+                <div style="font-size:1.15rem; font-weight:600; display:flex; align-items:center; gap:8px;">
+                  <span class="status-dot" style="background:${activeTeam.color};"></span>
+                  ${esc(activeTeam.name)}
+                </div>
+                <div class="muted" style="font-size:0.82rem; margin-top:2px;">
+                  Erklärer: <strong style="color:var(--text);">${esc(hs.explainerName || "–")}</strong> → ${esc(hs.guesserName || "–")}
+                </div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button id="adm-swap" class="btn btn-secondary btn-sm" type="button">${ICONS.swap} Tauschen</button>
+                <button id="adm-shuffle" class="btn btn-secondary btn-sm" type="button">${ICONS.shuffle} Mischen</button>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${teams.map((t, i) => {
+                const elim = ko.enabled && (ko.eliminatedTeamIds || []).includes(t.id);
+                return `<button type="button" data-adm-team="${i}" class="btn ${i === hs.activeTeamIdx ? "btn-primary" : "btn-secondary"} btn-sm" ${elim ? "disabled" : ""} style="font-size:0.78rem; opacity:${elim ? 0.35 : 1};">${esc(t.name)} (${t.score})</button>`;
+              }).join("")}
+            </div>
+
+            <div class="field-label" style="margin:0;">Kategorie auswählen (${openCount} offen)</div>
+            <div class="admin-cat-grid">
+              ${boardCats.map(c => `
+                <button type="button" class="admin-cat-btn ${c.slot === 0 ? "is-top" : ""} ${c.played ? "is-played" : ""}" data-adm-slot="${c.slot}">
+                  <span style="font-size:0.72rem; color:${c.slot === 0 ? "var(--accent)" : "var(--text-muted)"};">
+                    ${c.slot === 0 ? "Spitze (+2 Bonus)" : (c.played ? "Gespielt" : `Feld ${c.slot + 1}`)}
+                  </span>
+                  <span style="font-weight:500; font-size:0.9rem;">${esc(c.title)}</span>
+                </button>
+              `).join("")}
+            </div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+              <button id="adm-back-setup" class="btn btn-secondary btn-sm" style="flex:1;" type="button">${ICONS.arrowLeft} Setup</button>
+              ${ko.enabled ? `
+                <button id="adm-ko-eval" class="btn btn-primary btn-sm" style="flex:2;" type="button">${ICONS.bolt} K.O.-Auswertung ${ICONS.arrowRight}</button>
+              ` : `
+                <button id="adm-go-final" class="btn btn-primary btn-sm" style="flex:2;" type="button">${ICONS.trophy} Zur Final-Pyramide ${ICONS.arrowRight}</button>
+              `}
+            </div>
+          </section>
+        `;
+      } else if (scr === "pre_round") {
+        const r = hs.currentRound || {};
+        bodyHtml = `
+          <section class="panel" style="display:flex; flex-direction:column; gap:16px; text-align:center; padding:24px 18px;">
+            <div class="muted">Bereit für ${esc(activeTeam.name)}</div>
+            <h1 style="margin:0; font-size:1.55rem; color:var(--accent);">${esc(r.title || "Kategorie")}</h1>
+            <div style="background:var(--bg-deep); border:1px solid var(--hairline); border-radius:var(--r-card); padding:14px;">
+              <div><strong>${esc(hs.explainerName || "")}</strong> erklärt für <strong>${esc(hs.guesserName || "")}</strong></div>
+              <div class="muted mono-num" style="margin-top:4px;">${r.counts?.total || 7} Begriffe · ${r.totalTime || 60} Sekunden</div>
+            </div>
+            <button id="adm-begin-round" class="btn btn-pine btn-block admin-grade-main" type="button">
+              ${ICONS.timer} Timer jetzt starten
+            </button>
+            <button id="adm-cancel-round" class="btn btn-secondary btn-block" type="button">
+              ${ICONS.arrowLeft} Andere Kategorie wählen
+            </button>
+          </section>
+        `;
+      } else if (scr === "playing") {
+        const r = hs.currentRound || {};
+        const sec = rd.adminSecret;
+        const c = r.counts || { correct: 0, taboo: 0, skipped: 0, remaining: 0, total: 7 };
+        const urgent = (r.timeLeft || 0) <= 10;
+        bodyHtml = `
+          <div class="admin-shell" style="flex:1;">
+            <div class="admin-bar">
+              <span class="timer-digits ${urgent ? "urgent" : ""}" style="font-size:1.9rem;">${r.timeLeft ?? 0} s</span>
+              <div style="display:flex; gap:6px;">
+                <button id="adm-pause" class="btn btn-secondary btn-sm" type="button">${r.paused ? `${ICONS.play} Weiter` : `${ICONS.pause} Pause`}</button>
+                <button id="adm-end-round" class="btn btn-secondary btn-sm" type="button">${ICONS.stop} Ende</button>
+              </div>
+            </div>
+
+            <div class="admin-word-peek">
+              <div style="width:100%; display:flex; align-items:center; justify-content:space-between; font-size:0.78rem; opacity:0.7;">
+                <span>${esc(r.title || "")} · Begriff ${sec ? sec.index + 1 : 1} / ${c.total}</span>
+                <button id="adm-toggle-word" type="button" style="color:inherit; font-size:0.76rem; padding:2px 6px; border:1px solid rgba(0,0,0,0.2); border-radius:6px;">
+                  ${adminSession.hideWord ? "Zeigen" : "Verstecken"}
+                </button>
+              </div>
+              <div class="word-val ${adminSession.hideWord ? "word-masked" : ""}">${esc(sec?.word || "…")}</div>
+              <div style="font-size:0.78rem; opacity:0.65;">Moderator-Vorschau (Tabu-Kontrolle)</div>
+            </div>
+
+            <div class="stats-4">
+              <div class="stat-box"><span class="stat-val" style="color:var(--pine); font-size:1.3rem;">${c.correct}</span><span class="stat-lbl">Richtig</span></div>
+              <div class="stat-box"><span class="stat-val" style="color:var(--berry); font-size:1.3rem;">${c.taboo}</span><span class="stat-lbl">Tabu</span></div>
+              <div class="stat-box"><span class="stat-val" style="color:var(--accent); font-size:1.3rem;">${c.skipped}</span><span class="stat-lbl">Skip</span></div>
+              <div class="stat-box"><span class="stat-val" style="font-size:1.3rem;">${c.remaining}</span><span class="stat-lbl">Offen</span></div>
+            </div>
+
+            <div class="admin-grade-wrap">
+              <div class="admin-grade-top">
+                <button id="adm-taboo" class="btn btn-berry" type="button">${ICONS.x} Tabu</button>
+                <button id="adm-skip" class="btn btn-amber" type="button" ${c.remaining <= 1 ? "disabled" : ""}>${ICONS.skip} Passen</button>
+              </div>
+              <button id="adm-correct" class="btn btn-pine btn-block admin-grade-main" type="button">${ICONS.check} Richtig (+1)</button>
+            </div>
+          </div>
+        `;
+      } else if (scr === "round_summary") {
+        const r = hs.currentRound || {};
+        const items = r.items || [];
+        bodyHtml = `
+          <section class="panel" style="display:flex; flex-direction:column; gap:12px;">
+            <div style="text-align:center;">
+              <div class="muted">Auswertung · ${esc(activeTeam.name)}</div>
+              <h2 style="margin:4px 0 0; font-size:1.3rem;">${esc(r.title || "")}</h2>
+            </div>
+            <div class="muted" style="font-size:0.8rem; text-align:center;">Tippe einen Begriff zum Korrigieren an</div>
+            <div class="review-list">
+              ${items.map((it, idx) => `
+                <button type="button" class="review-item" data-adm-toggle-item="${idx}">
+                  <span class="review-word">${esc(it.word || "Begriff " + (idx + 1))}</span>
+                  <span class="meta-tag ${it.status === "correct" ? "ok" : (it.status === "taboo" ? "err" : "")}">${it.status === "correct" ? "Richtig" : (it.status === "taboo" ? "Tabu" : "Offen")}</span>
+                </button>
+              `).join("")}
+            </div>
+            <button id="adm-commit-round" class="btn btn-primary btn-block player-cta-big" type="button">
+              Punkte gutschreiben &amp; Weiter ${ICONS.arrowRight}
+            </button>
+          </section>
+        `;
+      } else if (scr === "ko_elim") {
+        const rev = ko.elimReveal || {};
+        const isTie = rev.status === "tiebreak";
+        bodyHtml = `
+          <section class="panel" style="display:flex; flex-direction:column; gap:14px; text-align:center;">
+            <div class="meta-tag err" style="align-self:center;">${ICONS.bolt} K.O.-Entscheidung · Pyramide ${ko.stage}</div>
+            <h2 style="margin:0;">${isTie ? "Gleichstand – Stechen nötig!" : "Ausscheidung bereit"}</h2>
+            <div class="muted">Auf dem TV läuft die K.O.-Auflösung. Tippe unten, sobald es weitergeht.</div>
+            ${isTie ? `
+              <button id="adm-ko-start-tb" class="btn btn-primary btn-block player-cta-big" type="button">${ICONS.bolt} Stechen starten ${ICONS.arrowRight}</button>
+            ` : `
+              <button id="adm-ko-next-stage" class="btn btn-primary btn-block player-cta-big" type="button">Weiter zur nächsten Pyramide ${ICONS.arrowRight}</button>
+            `}
+            <button id="adm-ko-back" class="btn btn-secondary btn-block" type="button">${ICONS.arrowLeft} Zurück zum Brett</button>
+          </section>
+        `;
+      } else if (scr === "ko_tiebreak") {
+        const tb = ko.tiebreak || {};
+        const isResult = tb.phase === "result";
+        bodyHtml = `
+          <section class="panel" style="display:flex; flex-direction:column; gap:14px; text-align:center;">
+            <div class="meta-tag err" style="align-self:center;">${ICONS.bolt} K.O.-Stechen</div>
+            ${isResult ? `
+              <h2 style="margin:0;">Stechen ausgewertet</h2>
+              <button id="adm-tb-finish" class="btn btn-primary btn-block player-cta-big" type="button">Ergebnis bestätigen &amp; Weiter ${ICONS.arrowRight}</button>
+              <button id="adm-tb-rematch" class="btn btn-amber btn-block" type="button">${ICONS.bolt} Neues Stechen (bei Gleichstand)</button>
+            ` : `
+              <h2 style="margin:0;">Zufalls-Kategorie</h2>
+              <div style="padding:14px; border-radius:var(--r-card); background:var(--bg-deep); border:1px solid var(--accent-border); font-size:1.2rem; font-weight:600; color:var(--accent);">
+                ${esc(tb.categoryTitle || "Noch nicht ausgelost")}
+              </div>
+              <button id="adm-tb-spin" class="btn btn-secondary btn-block" type="button">${ICONS.shuffle} ${tb.categoryTitle ? "Andere Zufalls-Kategorie" : "Zufalls-Kategorie auslosen"}</button>
+              <button id="adm-tb-play" class="btn btn-primary btn-block player-cta-big" type="button" ${tb.categoryTitle ? "" : "disabled"}>${ICONS.play} Stechen-Runde vorbereiten ${ICONS.arrowRight}</button>
+            `}
+          </section>
+        `;
+      } else if (scr === "ko_winner") {
+        const win = teams.find(t => t.id === ko.winnerTeamId) || activeTeam;
+        bodyHtml = `
+          <section class="panel" style="display:flex; flex-direction:column; gap:16px; text-align:center;">
+            <div style="color:var(--accent);">${ICONS.trophy}</div>
+            <h2 style="margin:0;">Turniersieger: ${esc(win.name)}</h2>
+            <button id="adm-ko-restart" class="btn btn-primary btn-block player-cta-big" type="button">${ICONS.rotate} Neues Turnier im Setup</button>
+          </section>
+        `;
+      } else if (scr === "final_setup") {
+        bodyHtml = `
+          <section class="panel" style="display:flex; flex-direction:column; gap:14px;">
+            <h2 class="section-title" style="margin:0;">${ICONS.trophy} Final-Pyramide Setup</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${teams.map((t, i) => `<button type="button" data-adm-team="${i}" class="btn ${i === hs.activeTeamIdx ? "btn-primary" : "btn-secondary"} btn-sm">${esc(t.name)} (${t.score})</button>`).join("")}
+            </div>
+            <div class="muted">Erklärer: <strong style="color:var(--text);">${esc(hs.explainerName || "")}</strong> → ${esc(hs.guesserName || "")}</div>
+            <button id="adm-swap" class="btn btn-secondary btn-block" type="button">${ICONS.swap} Rollen tauschen</button>
+            <button id="adm-final-start" class="btn btn-primary btn-block player-cta-big" type="button">${ICONS.timer} Finale jetzt starten</button>
+            <button id="adm-final-back" class="btn btn-secondary btn-block" type="button">${ICONS.arrowLeft} Zur Vorrunde</button>
+          </section>
+        `;
+      } else if (scr === "final_playing") {
+        const f = hs.finalRound || {};
+        const sec = rd.adminSecret;
+        const bricks = f.bricks || [];
+        const urgent = (f.timeLeft || 0) <= 10;
+        bodyHtml = `
+          <div class="admin-shell" style="flex:1;">
+            <div class="admin-bar">
+              <span class="timer-digits ${urgent ? "urgent" : ""}" style="font-size:1.9rem;">${f.timeLeft ?? 0} s</span>
+              <div style="display:flex; gap:6px;">
+                <button id="adm-pause" class="btn btn-secondary btn-sm" type="button">${f.paused ? `${ICONS.play} Weiter` : `${ICONS.pause} Pause`}</button>
+                <button id="adm-end-round" class="btn btn-secondary btn-sm" type="button">${ICONS.stop} Ende</button>
+              </div>
+            </div>
+            <div class="admin-word-peek">
+              <div style="width:100%; display:flex; justify-content:space-between; font-size:0.78rem; opacity:0.7;">
+                <span>Final-Feld ${(f.activeIdx ?? 0) + 1} / 6</span>
+                <button id="adm-toggle-word" type="button" style="color:inherit; font-size:0.76rem; padding:2px 6px; border:1px solid rgba(0,0,0,0.2); border-radius:6px;">
+                  ${adminSession.hideWord ? "Zeigen" : "Verstecken"}
+                </button>
+              </div>
+              <div class="word-val ${adminSession.hideWord ? "word-masked" : ""}" style="font-size:clamp(1.3rem, 5.5vw, 1.9rem);">${esc(sec?.word || "…")}</div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
+              ${bricks.map(b => `
+                <button type="button" data-adm-brick="${b.idx}" class="btn ${b.status === "solved" ? "btn-pine" : (b.status === "taboo" ? "btn-berry" : (b.idx === f.activeIdx ? "btn-primary" : "btn-secondary"))} btn-sm" ${b.status !== "open" ? "disabled" : ""}>
+                  Feld ${b.idx + 1}
+                </button>
+              `).join("")}
+            </div>
+            <div class="admin-grade-wrap">
+              <div class="admin-grade-top">
+                <button id="adm-taboo" class="btn btn-berry" type="button">${ICONS.x} Tabu</button>
+                <button id="adm-skip" class="btn btn-amber" type="button">${ICONS.skip} Später</button>
+              </div>
+              <button id="adm-correct" class="btn btn-pine btn-block admin-grade-main" type="button">${ICONS.check} Erraten</button>
+            </div>
+          </div>
+        `;
+      } else if (scr === "final_summary") {
+        const f = hs.finalRound || {};
+        bodyHtml = `
+          <section class="panel" style="display:flex; flex-direction:column; gap:12px;">
+            <h2 style="margin:0; text-align:center;">Final-Auswertung</h2>
+            <div class="review-list">
+              ${(f.bricks || []).map(b => `
+                <button type="button" class="review-item" data-adm-toggle-item="${b.idx}">
+                  <span class="review-word">${esc(b.title || "Feld " + (b.idx + 1))}</span>
+                  <span class="meta-tag ${b.status === "solved" ? "ok" : ""}">${b.status === "solved" ? "Gelöst" : "Offen"}</span>
+                </button>
+              `).join("")}
+            </div>
+            <button id="adm-final-another" class="btn btn-secondary btn-block" type="button">${ICONS.trophy} Weiteres Finale</button>
+            <button id="adm-final-back" class="btn btn-primary btn-block" type="button">${ICONS.arrowLeft} Zurück zum Spielbrett</button>
+          </section>
+        `;
+      }
+
+      mainView.innerHTML = `<div class="admin-shell">${topStrip}${bodyHtml}</div>`;
+
+      // Wire Admin-Handy controls
+      const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
+      bind("adm-tv-only", () => AdminNet.sendCmd("toggle_tv_display", { enabled: !hs.tvDisplayOnly }));
+      bind("adm-disconnect", () => AdminNet.disconnect("", true));
+      bind("adm-vid-play", () => AdminNet.sendCmd("toggle_video_play"));
+      bind("adm-vid-close", () => AdminNet.sendCmd("close_modal"));
+
+      bind("adm-ko-toggle", () => AdminNet.sendCmd("toggle_ko", { enabled: !ko.enabled }));
+      bind("adm-play-basis-vid", () => AdminNet.sendCmd("open_video", { kind: "basis" }));
+      bind("adm-play-ko-vid", () => AdminNet.sendCmd("open_video", { kind: "ko" }));
+      bind("adm-start-game", () => AdminNet.sendCmd("start_game"));
+      bind("adm-close-room", () => { if (confirm("Aktuellen Raum wirklich schließen und neuen Code erstellen?")) AdminNet.sendCmd("close_room"); });
+
+      mainView.querySelectorAll("[data-adm-groups]").forEach(b => b.addEventListener("click", e => AdminNet.sendCmd("set_group_count", { count: Number(e.currentTarget.dataset.admGroups) })));
+      mainView.querySelectorAll("[data-adm-pyr]").forEach(b => b.addEventListener("click", e => AdminNet.sendCmd("set_pyramid_size", { size: e.currentTarget.dataset.admPyr })));
+      mainView.querySelectorAll("[data-adm-sec]").forEach(b => b.addEventListener("click", e => AdminNet.sendCmd("set_round_seconds", { seconds: Number(e.currentTarget.dataset.admSec) })));
+      mainView.querySelectorAll("[data-adm-team]").forEach(b => b.addEventListener("click", e => AdminNet.sendCmd("select_team", { idx: Number(e.currentTarget.dataset.admTeam) })));
+      mainView.querySelectorAll("[data-adm-slot]").forEach(b => b.addEventListener("click", e => AdminNet.sendCmd("select_category", { slot: Number(e.currentTarget.dataset.admSlot) })));
+      mainView.querySelectorAll("[data-adm-toggle-item]").forEach(b => b.addEventListener("click", e => AdminNet.sendCmd("toggle_summary_item", { idx: Number(e.currentTarget.dataset.admToggleItem) })));
+      mainView.querySelectorAll("[data-adm-brick]").forEach(b => b.addEventListener("click", e => AdminNet.sendCmd("final_jump", { idx: Number(e.currentTarget.dataset.admBrick) })));
+
+      bind("adm-swap", () => AdminNet.sendCmd("swap_roles"));
+      bind("adm-shuffle", () => AdminNet.sendCmd("reshuffle_board"));
+      bind("adm-back-setup", () => AdminNet.sendCmd("back_to_setup"));
+      bind("adm-ko-eval", () => AdminNet.sendCmd("open_ko_eval"));
+      bind("adm-go-final", () => AdminNet.sendCmd("open_final_setup"));
+      bind("adm-begin-round", () => AdminNet.sendCmd("start_round"));
+      bind("adm-cancel-round", () => AdminNet.sendCmd("cancel_round"));
+      bind("adm-pause", () => AdminNet.sendCmd("toggle_pause"));
+      bind("adm-end-round", () => AdminNet.sendCmd("end_round"));
+      bind("adm-toggle-word", () => { adminSession.hideWord = !adminSession.hideWord; renderAdminApp(); });
+      bind("adm-correct", () => AdminNet.sendCmd("grade_correct"));
+      bind("adm-skip", () => AdminNet.sendCmd("grade_skip"));
+      bind("adm-taboo", () => AdminNet.sendCmd("grade_taboo"));
+      bind("adm-commit-round", () => AdminNet.sendCmd("commit_round"));
+      bind("adm-ko-start-tb", () => AdminNet.sendCmd("ko_start_tiebreak"));
+      bind("adm-ko-next-stage", () => AdminNet.sendCmd("ko_next_stage"));
+      bind("adm-ko-back", () => AdminNet.sendCmd("ko_back_board"));
+      bind("adm-tb-spin", () => AdminNet.sendCmd("tb_spin"));
+      bind("adm-tb-play", () => AdminNet.sendCmd("tb_play"));
+      bind("adm-tb-finish", () => AdminNet.sendCmd("tb_finish"));
+      bind("adm-tb-rematch", () => AdminNet.sendCmd("tb_rematch"));
+      bind("adm-ko-restart", () => AdminNet.sendCmd("ko_restart"));
+      bind("adm-final-start", () => AdminNet.sendCmd("final_start"));
+      bind("adm-final-back", () => AdminNet.sendCmd("final_back"));
+      bind("adm-final-another", () => AdminNet.sendCmd("final_another"));
+    }
+
+    // =========================================================================
     // 10. MODALS (Rules & Custom Categories)
     // =========================================================================
-    function closeModal() { modalRoot.classList.add("hidden"); modalRoot.innerHTML = ""; }
+    function closeModal() {
+      modalRoot.classList.add("hidden");
+      modalRoot.innerHTML = "";
+      if (state.videoModal) {
+        state.videoModal = null;
+        if (state.role === "host") HostNet.pushState();
+      }
+    }
 
-    function openVideoModal(kind) {
+    function openAdminPairingModal() {
+      const { shortUrl } = getJoinLinks(HostNet.roomCode || "");
+      const adminDirectUrl = `${shortUrl}?admin=${encodeURIComponent(HostNet.roomCode || "")}&pin=${encodeURIComponent(HostNet.adminPin || "")}`;
+      modalRoot.classList.remove("hidden");
+      modalRoot.innerHTML = `
+        <div class="modal-card">
+          <div class="section-header" style="margin-bottom:0;">
+            <div>
+              <h2 class="section-title">${ICONS.remote} Admin-Handy (Fernbedienung)</h2>
+              <div class="muted" style="margin-top:2px;">Steuere die gesamte Show entspannt von deinem Handy aus – das iPad dient als Anzeige am TV.</div>
+            </div>
+            <button id="modal-close" class="icon-btn" type="button" style="padding:0 10px;">${ICONS.x}</button>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="meta-tag ${HostNet.adminConnected ? "ok" : "warn"}">
+              ${HostNet.adminConnected ? `${ICONS.check} Admin-Handy ist live verbunden` : `${ICONS.phone} Bereit – noch kein Admin-Handy verbunden`}
+            </span>
+          </div>
+
+          <div class="admin-pin-grid">
+            <div class="admin-pin-box">
+              <div class="muted" style="font-size:0.8rem;">Raum-Code</div>
+              <div class="admin-pin-val">${esc(HostNet.roomCode || "----")}</div>
+            </div>
+            <div class="admin-pin-box">
+              <div class="muted" style="font-size:0.8rem;">Geheimer Admin-PIN</div>
+              <div class="admin-pin-val" style="color:var(--pine);">${esc(HostNet.adminPin || "----")}</div>
+            </div>
+          </div>
+
+          <div class="callout-quiet">
+            ${ICONS.key}
+            <span>Öffne auf deinem Handy <strong>${esc(shortUrl)}</strong>, tippe unten auf <strong>Admin-Steuerung (Handy)</strong> und gib Raum-Code + Admin-PIN ein – oder kopiere den Direktlink unten (z. B. per AirDrop/Nachricht).</span>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input id="adm-direct-link-val" class="input-field mono-num" readonly value="${esc(adminDirectUrl)}" style="flex:1 1 200px; font-size:0.8rem;" />
+            <button id="btn-copy-admin-link" class="btn btn-secondary btn-sm" type="button">Direktlink kopieren</button>
+          </div>
+
+          <div class="ko-card ${state.tvDisplayOnly ? "is-on" : ""}" style="padding:12px 14px; border-color:var(--hairline-strong);">
+            <div style="flex:1; min-width:180px;">
+              <div style="font-weight:600; font-size:0.95rem;">${ICONS.tv} iPad nur als Anzeige (TV-Modus)</div>
+              <div class="muted" style="font-size:0.8rem;">Blendet Steuer-Buttons am iPad/Fernseher aus. Du steuerst komplett vom Handy.</div>
+            </div>
+            <button id="modal-tv-only-switch" class="ko-switch" type="button" role="switch" aria-checked="${state.tvDisplayOnly ? "true" : "false"}"><span class="ko-switch-knob"></span></button>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end;">
+            <button id="modal-ok" class="btn btn-primary" type="button">Schließen</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("modal-close").onclick = closeModal;
+      document.getElementById("modal-ok").onclick = closeModal;
+      document.getElementById("btn-copy-admin-link").onclick = () => {
+        const b = document.getElementById("btn-copy-admin-link");
+        if (navigator.clipboard) navigator.clipboard.writeText(adminDirectUrl).catch(() => {});
+        b.textContent = "Kopiert!";
+        setTimeout(() => { b.textContent = "Direktlink kopieren"; }, 1800);
+      };
+      document.getElementById("modal-tv-only-switch").onclick = () => {
+        state.tvDisplayOnly = !state.tvDisplayOnly;
+        saveHostState();
+        HostNet.pushState();
+        applyPreferences();
+        openAdminPairingModal();
+      };
+    }
+
+    function openVideoModal(kind, autoPlay = false) {
       const isKo = kind === "ko";
       const src = isKo ? "tutorial-ko.mp4" : "tutorial-basis.mp4";
       const title = isKo ? "K.O.-Modus · Erklär-Video" : "Die Pyramide · Erklär-Video";
       const sub = isKo
         ? "So laufen steigende Pyramiden, +5-Sekunden-Bonus, K.O.-Entscheidung und Stechen ab."
         : "So funktioniert das Spiel am großen Bildschirm und auf deinem Handy.";
+      state.videoModal = isKo ? "ko" : "basis";
+      if (state.role === "host") HostNet.pushState();
       modalRoot.classList.remove("hidden");
       modalRoot.innerHTML = `
         <div class="modal-card video-modal-card">
@@ -4750,8 +5814,9 @@
           </div>
         </div>
       `;
+      const v = document.getElementById("tutorial-video-player");
+      if (autoPlay && v) { v.play().catch(() => {}); }
       const stopAndClose = () => {
-        const v = document.getElementById("tutorial-video-player");
         if (v) { try { v.pause(); v.currentTime = 0; } catch (e) {} }
         closeModal();
       };
@@ -4862,6 +5927,13 @@
     document.getElementById("btn-rules").addEventListener("click", openRulesModal);
     document.getElementById("btn-tutorial").addEventListener("click", () => openVideoModal("basis"));
     document.getElementById("btn-ko-tutorial-top").addEventListener("click", () => openVideoModal("ko"));
+    document.getElementById("btn-admin-remote").addEventListener("click", openAdminPairingModal);
+    document.getElementById("btn-tv-display-toggle").addEventListener("click", () => {
+      state.tvDisplayOnly = !state.tvDisplayOnly;
+      saveHostState();
+      HostNet.pushState();
+      applyPreferences();
+    });
     document.getElementById("btn-custom").addEventListener("click", openCustomModal);
     document.getElementById("btn-close-room").addEventListener("click", async () => {
       await HostNet.closeAndRecreateRoom();
@@ -4892,6 +5964,10 @@
           try { HostNet.peer.reconnect(); } catch (e) {}
         }
         HostNet.pushState();
+      } else if (state.role === "admin" && adminSession.connected && adminSession.roomCode && adminSession.adminPin) {
+        if (HostNet.hasServer && (!AdminNet.sse || AdminNet.sse.readyState === EventSource.CLOSED)) {
+          AdminNet.openStream();
+        }
       } else if (state.role === "player" && playerSession.step !== "code" && playerSession.roomCode) {
         if (HostNet.hasServer) {
           if (!PlayerNet.sse || PlayerNet.sse.readyState === EventSource.CLOSED) {
@@ -5098,7 +6174,13 @@
       }
 
       const urlRoom = (params.get("room") || "").replace(/\D/g, "");
-      if (params.has("host")) {
+      const urlAdmin = (params.get("admin") || "").replace(/\D/g, "");
+      const urlPin = (params.get("pin") || "").replace(/\D/g, "");
+      if (params.has("admin")) {
+        state.role = "admin";
+        if (urlAdmin.length >= 4) adminSession.roomCode = urlAdmin;
+        if (urlPin.length >= 4) adminSession.adminPin = urlPin;
+      } else if (params.has("host")) {
         state.role = "host";
       } else {
         state.role = "player";
@@ -5107,7 +6189,9 @@
       SnowEngine.init();
       render();
       await HostNet.init();
-      if (state.role === "player" && playerSession.roomCode) {
+      if (state.role === "admin" && adminSession.roomCode.length >= 4 && adminSession.adminPin.length >= 4) {
+        await AdminNet.connect(adminSession.roomCode, adminSession.adminPin);
+      } else if (state.role === "player" && playerSession.roomCode) {
         const ok = await PlayerNet.joinOrUpdate({ roomCode: playerSession.roomCode });
         if (ok && playerSession.roomData && playerSession.step === "code") {
           playerSession.step = "name";

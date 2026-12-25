@@ -58,11 +58,15 @@ function sendJson(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-function buildClientPayload(room, clientId) {
+function buildClientPayload(room, clientId, isAdmin = false) {
   const hs = room.hostState || {};
   const isExplainer = hs.explainerClientId && hs.explainerClientId === clientId;
+  let adminConnected = false;
+  for (const sub of room.streams.values()) {
+    if (sub && sub.isAdmin) { adminConnected = true; break; }
+  }
 
-  // Strip unrevealed secret words from public view; only send secretWord to active explainer
+  // Strip unrevealed secret words from public view; only send secretWord to active explainer (or authenticated Admin)
   const payload = {
     roomCode: room.code,
     players: Object.values(room.players),
@@ -79,21 +83,25 @@ function buildClientPayload(room, clientId) {
       guesserClientId: hs.guesserClientId || null,
       explainerName: hs.explainerName || "",
       guesserName: hs.guesserName || "",
-      ko: hs.ko || null
+      ko: hs.ko || null,
+      tvDisplayOnly: !!hs.tvDisplayOnly,
+      videoModal: hs.videoModal || null
     },
-    mySecret: isExplainer ? (hs.secretForExplainer || null) : null
+    mySecret: isExplainer ? (hs.secretForExplainer || null) : null,
+    adminSecret: isAdmin ? (hs.secretForExplainer || null) : null,
+    adminConnected
   };
   return payload;
 }
 
 function broadcastRoom(room) {
   room.updatedAt = Date.now();
-  for (const [clientId, res] of room.streams.entries()) {
+  for (const [sid, sub] of room.streams.entries()) {
     try {
-      const payload = buildClientPayload(room, clientId);
-      res.write(`event: state\ndata: ${JSON.stringify(payload)}\n\n`);
+      const payload = buildClientPayload(room, sub.clientId, sub.isAdmin);
+      sub.res.write(`event: state\ndata: ${JSON.stringify(payload)}\n\n`);
     } catch (e) {
-      room.streams.delete(clientId);
+      room.streams.delete(sid);
     }
   }
 }
@@ -103,8 +111,8 @@ setInterval(() => {
   const cutoff = Date.now() - 12 * 60 * 60 * 1000;
   for (const [code, room] of rooms.entries()) {
     if (room.updatedAt < cutoff) {
-      for (const res of room.streams.values()) {
-        try { res.end(); } catch (e) {}
+      for (const sub of room.streams.values()) {
+        try { sub.res.end(); } catch (e) {}
       }
       rooms.delete(code);
     }
@@ -176,16 +184,18 @@ const server = http.createServer(async (req, res) => {
         ? requested
         : generateRoomCode();
       const hostToken = "h_" + Math.random().toString(36).slice(2, 12);
+      const adminPin = String(1000 + Math.floor(Math.random() * 9000));
       const room = {
         code,
         hostToken,
+        adminPin,
         players: {},
         hostState: data.hostState || {},
         streams: new Map(),
         updatedAt: Date.now()
       };
       rooms.set(code, room);
-      sendJson(res, 200, { ok: true, roomCode: code, hostToken });
+      sendJson(res, 200, { ok: true, roomCode: code, hostToken, adminPin });
     } catch (e) {
       sendJson(res, 400, { ok: false, error: "Invalid request" });
     }
@@ -226,10 +236,10 @@ const server = http.createServer(async (req, res) => {
         sendJson(res, 403, { ok: false, error: "Ungültiges Host-Token" });
         return;
       }
-      for (const resStream of room.streams.values()) {
+      for (const sub of room.streams.values()) {
         try {
-          resStream.write(`event: closed\ndata: {"reason":"closed_by_host"}\n\n`);
-          resStream.end();
+          sub.res.write(`event: closed\ndata: {"reason":"closed_by_host"}\n\n`);
+          sub.res.end();
         } catch (e) {}
       }
       room.streams.clear();
@@ -288,9 +298,47 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === "POST" && pathname === "/api/room/admin-auth") {
+    try {
+      const data = await readJsonBody(req);
+      const code = String(data.roomCode || "").replace(/\D/g, "");
+      const pin = String(data.adminPin || "").replace(/\D/g, "");
+      const room = rooms.get(code);
+      if (!room) { sendJson(res, 404, { ok: false, error: "Raum-Code nicht gefunden" }); return; }
+      if (!pin || pin !== room.adminPin) { sendJson(res, 403, { ok: false, error: "Falscher Admin-PIN" }); return; }
+      sendJson(res, 200, { ok: true, state: buildClientPayload(room, "__admin__", true) });
+    } catch (e) {
+      sendJson(res, 400, { ok: false, error: "Invalid request" });
+    }
+    return;
+  }
+
+  if (req.method === "POST" && pathname === "/api/room/admin-cmd") {
+    try {
+      const data = await readJsonBody(req);
+      const code = String(data.roomCode || "").replace(/\D/g, "");
+      const pin = String(data.adminPin || "").replace(/\D/g, "");
+      const room = rooms.get(code);
+      if (!room) { sendJson(res, 404, { ok: false, error: "Raum nicht gefunden" }); return; }
+      if (!pin || pin !== room.adminPin) { sendJson(res, 403, { ok: false, error: "Ungültiger Admin-PIN" }); return; }
+      const msg = `event: admin_cmd\ndata: ${JSON.stringify({ cmd: String(data.cmd || ""), payload: data.payload || {}, ts: Date.now() })}\n\n`;
+      let delivered = 0;
+      for (const [sid, sub] of room.streams.entries()) {
+        if (!sub.isHost) continue;
+        try { sub.res.write(msg); delivered++; } catch (e) { room.streams.delete(sid); }
+      }
+      sendJson(res, 200, { ok: true, delivered });
+    } catch (e) {
+      sendJson(res, 400, { ok: false, error: "Invalid request" });
+    }
+    return;
+  }
+
   if (req.method === "GET" && pathname === "/api/stream") {
     const code = String(urlObj.searchParams.get("room") || "");
     const clientId = String(urlObj.searchParams.get("clientId") || "");
+    const hostToken = String(urlObj.searchParams.get("hostToken") || "");
+    const adminPin = String(urlObj.searchParams.get("adminPin") || "").replace(/\D/g, "");
     const room = rooms.get(code);
     if (!room || !clientId) {
       res.writeHead(404);
@@ -298,13 +346,18 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    const isHost = Boolean(hostToken && hostToken === room.hostToken);
+    const isAdmin = Boolean(adminPin && adminPin === room.adminPin);
+    const sid = clientId + "_" + Math.random().toString(36).slice(2, 8);
+
     res.writeHead(200, {
       "Content-Type": "text/event-stream; charset=utf-8",
       "Cache-Control": "no-cache, no-transform",
       "Connection": "keep-alive"
     });
-    res.write(`event: state\ndata: ${JSON.stringify(buildClientPayload(room, clientId))}\n\n`);
-    room.streams.set(clientId, res);
+    room.streams.set(sid, { clientId, isHost, isAdmin, res });
+    res.write(`event: state\ndata: ${JSON.stringify(buildClientPayload(room, clientId, isAdmin))}\n\n`);
+    if (isAdmin) broadcastRoom(room);
 
     const hb = setInterval(() => {
       try { res.write(": ping\n\n"); } catch (e) {}
@@ -312,8 +365,9 @@ const server = http.createServer(async (req, res) => {
 
     req.on("close", () => {
       clearInterval(hb);
-      if (room.streams.get(clientId) === res) {
-        room.streams.delete(clientId);
+      if (room.streams.has(sid)) {
+        room.streams.delete(sid);
+        if (isAdmin) broadcastRoom(room);
       }
     });
     return;

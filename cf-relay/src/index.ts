@@ -18,6 +18,7 @@ interface PlayerRecord {
 interface RoomState {
 	code: string;
 	hostToken: string;
+	adminPin: string;
 	hostState: Record<string, unknown> | null;
 	players: Record<string, PlayerRecord>;
 	createdAt: number;
@@ -25,6 +26,8 @@ interface RoomState {
 
 interface StreamSubscriber {
 	clientId: string;
+	isHost: boolean;
+	isAdmin: boolean;
 	controller: ReadableStreamDefaultController<Uint8Array>;
 	pingTimer: ReturnType<typeof setInterval>;
 }
@@ -33,6 +36,7 @@ interface RpcBasicResult {
 	ok: boolean;
 	status?: number;
 	error?: string;
+	delivered?: number;
 }
 
 interface RpcCreateResult {
@@ -40,6 +44,7 @@ interface RpcCreateResult {
 	ok?: boolean;
 	roomCode?: string;
 	hostToken?: string;
+	adminPin?: string;
 }
 
 interface RpcJoinResult {
@@ -66,7 +71,13 @@ function makeToken(): string {
 	return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function filterPayloadForClient(room: RoomState, clientId: string) {
+function makeAdminPin(): string {
+	const arr = new Uint16Array(1);
+	crypto.getRandomValues(arr);
+	return String(1000 + (arr[0] % 9000));
+}
+
+function filterPayloadForClient(room: RoomState, clientId: string, isAdmin = false, adminConnected = false) {
 	const playersList = Object.values(room.players || {}).map((p) => ({
 		clientId: p.clientId,
 		name: p.name,
@@ -76,7 +87,7 @@ function filterPayloadForClient(room: RoomState, clientId: string) {
 	}));
 	const hs = room.hostState || null;
 	if (!hs) {
-		return { roomCode: room.code, players: playersList, hostState: null, mySecret: null };
+		return { roomCode: room.code, players: playersList, hostState: null, mySecret: null, adminSecret: null, adminConnected };
 	}
 	const isExplainer = Boolean(hs.explainerClientId && hs.explainerClientId === clientId);
 	const { secretForExplainer, publicRound, publicFinal, ...publicHost } = hs;
@@ -89,6 +100,8 @@ function filterPayloadForClient(room: RoomState, clientId: string) {
 			finalRound: publicFinal ?? null,
 		},
 		mySecret: isExplainer ? (secretForExplainer ?? null) : null,
+		adminSecret: isAdmin ? (secretForExplainer ?? null) : null,
+		adminConnected,
 	};
 }
 
@@ -131,11 +144,19 @@ export class RoomDO extends DurableObject {
 		this.room = room;
 	}
 
+	private hasConnectedAdmin(): boolean {
+		for (const sub of this.streams.values()) {
+			if (sub.isAdmin) return true;
+		}
+		return false;
+	}
+
 	private broadcastState(): void {
 		if (!this.room) return;
 		const enc = new TextEncoder();
+		const adminConnected = this.hasConnectedAdmin();
 		for (const [sid, sub] of this.streams.entries()) {
-			const payload = filterPayloadForClient(this.room, sub.clientId);
+			const payload = filterPayloadForClient(this.room, sub.clientId, sub.isAdmin, adminConnected);
 			const chunk = enc.encode(`event: state\ndata: ${JSON.stringify(payload)}\n\n`);
 			try {
 				sub.controller.enqueue(chunk);
@@ -148,12 +169,16 @@ export class RoomDO extends DurableObject {
 	private dropStream(sid: string): void {
 		const sub = this.streams.get(sid);
 		if (!sub) return;
+		const wasAdmin = sub.isAdmin;
 		clearInterval(sub.pingTimer);
 		this.streams.delete(sid);
 		try {
 			sub.controller.close();
 		} catch {
 			// Stream already closed
+		}
+		if (wasAdmin && this.room) {
+			this.broadcastState();
 		}
 	}
 
@@ -178,9 +203,11 @@ export class RoomDO extends DurableObject {
 			parsedHostState = null;
 		}
 		const hostToken = makeToken();
+		const adminPin = makeAdminPin();
 		const room: RoomState = {
 			code,
 			hostToken,
+			adminPin,
 			hostState: parsedHostState,
 			players: {},
 			createdAt: now,
@@ -188,7 +215,52 @@ export class RoomDO extends DurableObject {
 		this.saveRoom(room);
 		await this.ctx.storage.setAlarm(now + 12 * 3600 * 1000);
 		console.log(JSON.stringify({ event: "room_created", code }));
-		return { ok: true, roomCode: code, hostToken };
+		return { ok: true, roomCode: code, hostToken, adminPin };
+	}
+
+	async authAdmin(rawPin: string): Promise<RpcJoinResult> {
+		if (!this.room) {
+			return { ok: false, status: 404, error: "Raum nicht gefunden oder bereits geschlossen" };
+		}
+		const pin = String(rawPin ?? "").replace(/\D/g, "").trim();
+		if (!pin || pin !== this.room.adminPin) {
+			return { ok: false, status: 403, error: "Falscher Admin-PIN" };
+		}
+		return {
+			ok: true,
+			stateJson: JSON.stringify(filterPayloadForClient(this.room, "__admin__", true, true)),
+		};
+	}
+
+	async sendAdminCommand(rawPin: string, cmd: string, payloadJson: string): Promise<RpcBasicResult> {
+		if (!this.room) {
+			return { ok: false, status: 404, error: "Raum nicht gefunden" };
+		}
+		const pin = String(rawPin ?? "").replace(/\D/g, "").trim();
+		if (!pin || pin !== this.room.adminPin) {
+			return { ok: false, status: 403, error: "Ungültiger Admin-PIN" };
+		}
+		let payload: unknown = {};
+		try {
+			payload = payloadJson ? JSON.parse(payloadJson) : {};
+		} catch {
+			payload = {};
+		}
+		const enc = new TextEncoder();
+		const chunk = enc.encode(
+			`event: admin_cmd\ndata: ${JSON.stringify({ cmd: String(cmd || ""), payload, ts: Date.now() })}\n\n`,
+		);
+		let delivered = 0;
+		for (const [sid, sub] of Array.from(this.streams.entries())) {
+			if (!sub.isHost) continue;
+			try {
+				sub.controller.enqueue(chunk);
+				delivered++;
+			} catch {
+				this.dropStream(sid);
+			}
+		}
+		return { ok: true, delivered };
 	}
 
 	async updateHostState(hostToken: string, hostStateJson: string): Promise<RpcBasicResult> {
@@ -286,6 +358,10 @@ export class RoomDO extends DurableObject {
 			return jsonResponse({ ok: false, error: "Raum nicht gefunden" }, 404);
 		}
 		const clientId = url.searchParams.get("clientId") || "";
+		const hostToken = url.searchParams.get("hostToken") || "";
+		const adminPin = (url.searchParams.get("adminPin") || "").replace(/\D/g, "");
+		const isHost = Boolean(hostToken && hostToken === this.room.hostToken);
+		const isAdmin = Boolean(adminPin && adminPin === this.room.adminPin);
 		const sid = makeToken();
 		const enc = new TextEncoder();
 
@@ -298,9 +374,14 @@ export class RoomDO extends DurableObject {
 						this.dropStream(sid);
 					}
 				}, 20000);
-				this.streams.set(sid, { clientId, controller, pingTimer });
-				const initial = filterPayloadForClient(this.room!, clientId);
+				this.streams.set(sid, { clientId, isHost, isAdmin, controller, pingTimer });
+				const adminConnected = this.hasConnectedAdmin();
+				const initial = filterPayloadForClient(this.room!, clientId, isAdmin, adminConnected);
 				controller.enqueue(enc.encode(`event: state\ndata: ${JSON.stringify(initial)}\n\n`));
+				if (isAdmin) {
+					// Notify host immediately that Admin-Handy connected
+					this.broadcastState();
+				}
 			},
 			cancel: () => {
 				this.dropStream(sid);
@@ -405,6 +486,46 @@ export default {
 			const stub = rooms.getByName(code);
 			const res = await stub.leavePlayer(String(body.clientId ?? ""));
 			return jsonResponse(res, 200);
+		}
+
+		if (request.method === "POST" && path === "/api/room/admin-auth") {
+			let body: Record<string, unknown>;
+			try {
+				body = (await request.json()) as Record<string, unknown>;
+			} catch {
+				return jsonResponse({ ok: false, error: "Ungültiges JSON" }, 400);
+			}
+			const code = String(body.roomCode ?? "").replace(/\D/g, "");
+			if (code.length < 4) {
+				return jsonResponse({ ok: false, error: "Bitte 4-stelligen Raum-Code eingeben" }, 400);
+			}
+			const stub = rooms.getByName(code);
+			const res = await stub.authAdmin(String(body.adminPin ?? ""));
+			if (!res.ok) {
+				return jsonResponse({ ok: false, error: res.error }, res.status || 403);
+			}
+			return jsonResponse({ ok: true, state: res.stateJson ? JSON.parse(res.stateJson) : null }, 200);
+		}
+
+		if (request.method === "POST" && path === "/api/room/admin-cmd") {
+			let body: Record<string, unknown>;
+			try {
+				body = (await request.json()) as Record<string, unknown>;
+			} catch {
+				return jsonResponse({ ok: false, error: "Ungültiges JSON" }, 400);
+			}
+			const code = String(body.roomCode ?? "").replace(/\D/g, "");
+			if (code.length < 4) {
+				return jsonResponse({ ok: false, error: "Ungültiger Raum-Code" }, 400);
+			}
+			const stub = rooms.getByName(code);
+			const payloadJson = body.payload !== undefined ? JSON.stringify(body.payload) : "{}";
+			const res = await stub.sendAdminCommand(
+				String(body.adminPin ?? ""),
+				String(body.cmd ?? ""),
+				payloadJson,
+			);
+			return jsonResponse(res, res.status || (res.ok ? 200 : 400));
 		}
 
 		if (request.method === "POST" && path === "/api/room/close") {
