@@ -40,7 +40,8 @@
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
-    body.theme-light {
+    body.theme-light,
+    html.theme-light {
       --bg-deep: #efe9df;
       --bg: #f6f2ea;
       --surface: #fdfbf7;
@@ -603,23 +604,31 @@
 
     #screen-flash-overlay {
       position: fixed;
-      inset: 0;
+      top: calc(env(safe-area-inset-top, 0px) + 14px);
+      right: 10px;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+      left: 10px;
+      border-radius: 18px;
       pointer-events: none;
       z-index: 45;
       opacity: 0;
+      display: none;
     }
 
     #screen-flash-overlay.pulse-correct {
+      display: block;
       background: rgba(56, 168, 112, 0.44);
       animation: fullScreenPulse 980ms var(--ease) forwards;
     }
 
     #screen-flash-overlay.pulse-taboo {
+      display: block;
       background: rgba(214, 72, 72, 0.44);
       animation: fullScreenPulse 980ms var(--ease) forwards;
     }
 
     #screen-flash-overlay.pulse-skip {
+      display: block;
       background: rgba(226, 165, 52, 0.42);
       animation: fullScreenPulse 980ms var(--ease) forwards;
     }
@@ -2186,14 +2195,21 @@
       }, 1000);
     }
 
+    let flashCleanupTimer = null;
     function triggerScreenFlash(type) {
       const ov = document.getElementById("screen-flash-overlay");
       if (!ov || !type) return;
+      if (flashCleanupTimer) clearTimeout(flashCleanupTimer);
       ov.classList.remove("pulse-correct", "pulse-taboo", "pulse-skip");
+      ov.style.display = "block";
       void ov.offsetWidth;
       if (type === "correct") ov.classList.add("pulse-correct");
       else if (type === "taboo") ov.classList.add("pulse-taboo");
       else if (type === "skip") ov.classList.add("pulse-skip");
+      flashCleanupTimer = setTimeout(() => {
+        ov.classList.remove("pulse-correct", "pulse-taboo", "pulse-skip");
+        ov.style.display = "none";
+      }, 1020);
     }
 
     function emitHostEvent(type, label) {
@@ -2213,7 +2229,11 @@
     let lastRenderedKey = "";
 
     function applyPreferences() {
-      document.body.classList.toggle("theme-light", state.theme === "light");
+      const isLight = state.theme === "light";
+      document.documentElement.classList.toggle("theme-light", isLight);
+      document.body.classList.toggle("theme-light", isLight);
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute("content", isLight ? "#f6f2ea" : "#161513");
       document.body.classList.toggle("is-player", state.role === "player");
       const activePlay = state.role === "host"
         ? (state.screen === "playing" || state.screen === "final_playing")
