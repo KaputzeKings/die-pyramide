@@ -1193,6 +1193,7 @@
     body.tv-display-only #btn-another-final,
     body.tv-display-only #btn-back-board,
     body.tv-display-only #btn-toggle-analog,
+    body.tv-display-only #btn-reset-defaults,
     body.tv-display-only [data-remove-team] {
       display: none !important;
     }
@@ -2768,6 +2769,9 @@
           HostNet.pushState();
           render();
           break;
+        case "reset_defaults":
+          resetToDefaults();
+          break;
         case "close_room":
           HostNet.closeAndRecreateRoom();
           break;
@@ -3011,6 +3015,24 @@
       dealBoard("adult");
       dealBoard("kids");
       HostNet.pushState();
+    }
+
+    function resetToDefaults() {
+      stopTimer();
+      const fresh = createDefaultState();
+      fresh.role = state.role;
+      fresh.theme = state.theme;
+      fresh.sound = state.sound;
+      fresh.snow = state.snow;
+      fresh.tvDisplayOnly = state.tvDisplayOnly;
+      fresh.customCategories = state.customCategories;
+      state = fresh;
+      HostNet.syncMergedPlayers();
+      dealBoard("adult");
+      dealBoard("kids");
+      saveHostState();
+      HostNet.pushState();
+      render();
     }
 
     function dealBoard(level) {
@@ -3398,6 +3420,7 @@
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <span class="meta-tag mono-num">${adultTotal} Erw. · ${kidsTotal} Kinder-Kategorien</span>
               <button id="btn-setup-tutorial" class="btn btn-secondary btn-sm" type="button">${ICONS.video} Erklär-Video</button>
+              <button id="btn-reset-defaults" class="btn btn-secondary btn-sm" type="button">${ICONS.rotate} Standard zurücksetzen</button>
             </div>
           </div>
 
@@ -3469,6 +3492,12 @@
 
       const setupTutBtn = document.getElementById("btn-setup-tutorial");
       if (setupTutBtn) setupTutBtn.addEventListener("click", () => openVideoModal("basis"));
+      const resetDefBtn = document.getElementById("btn-reset-defaults");
+      if (resetDefBtn) resetDefBtn.addEventListener("click", () => {
+        if (confirm("Alle Gruppen, Teamnamen, Modus und Zeiten auf Standard zurücksetzen? (Raum bleibt offen)")) {
+          resetToDefaults();
+        }
+      });
       const koTutSetupBtn = document.getElementById("btn-ko-tutorial-setup");
       if (koTutSetupBtn) koTutSetupBtn.addEventListener("click", () => openVideoModal("ko"));
 
@@ -5470,7 +5499,10 @@
               ${ko.enabled ? `${ICONS.bolt} K.O.-Turnier starten` : `Spiel starten`} ${ICONS.arrowRight}
             </button>
 
-            <button id="adm-close-room" class="btn btn-berry btn-sm btn-block" type="button">${ICONS.x} Raum schließen &amp; neuen Code erstellen</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="adm-reset-defaults" class="btn btn-secondary btn-sm" style="flex:1 1 140px;" type="button">${ICONS.rotate} Standard zurücksetzen</button>
+              <button id="adm-close-room" class="btn btn-berry btn-sm" style="flex:1 1 140px;" type="button">${ICONS.x} Raum schließen</button>
+            </div>
           </section>
         `;
       } else if (scr === "board") {
@@ -5737,6 +5769,7 @@
       bind("adm-play-basis-vid", () => AdminNet.sendCmd("open_video", { kind: "basis" }));
       bind("adm-play-ko-vid", () => AdminNet.sendCmd("open_video", { kind: "ko" }));
       bind("adm-start-game", () => AdminNet.sendCmd("start_game"));
+      bind("adm-reset-defaults", () => { if (confirm("Alle Gruppen, Teamnamen, Modus und Zeiten auf Standard zurücksetzen? (Raum bleibt offen)")) AdminNet.sendCmd("reset_defaults"); });
       bind("adm-close-room", () => { if (confirm("Aktuellen Raum wirklich schließen und neuen Code erstellen?")) AdminNet.sendCmd("close_room"); });
 
       mainView.querySelectorAll("[data-adm-groups]").forEach(b => b.addEventListener("click", e => AdminNet.sendCmd("set_group_count", { count: Number(e.currentTarget.dataset.admGroups) })));
