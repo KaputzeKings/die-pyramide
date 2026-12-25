@@ -242,6 +242,19 @@ export class RoomDO extends DurableObject {
 		return { ok: true, stateJson: JSON.stringify(filterPayloadForClient(nextRoom, clientId)) };
 	}
 
+	async leavePlayer(rawClientId: string): Promise<RpcBasicResult> {
+		if (!this.room) return { ok: true };
+		const clientId = String(rawClientId ?? "").trim().slice(0, 64);
+		if (!clientId) return { ok: true };
+		if (this.room.players && this.room.players[clientId]) {
+			const players = { ...this.room.players };
+			delete players[clientId];
+			this.saveRoom({ ...this.room, players });
+			this.broadcastState();
+		}
+		return { ok: true };
+	}
+
 	async closeRoom(hostToken: string): Promise<RpcBasicResult> {
 		if (!this.room) return { ok: true };
 		if (!hostToken || hostToken !== this.room.hostToken) {
@@ -378,6 +391,20 @@ export default {
 				return jsonResponse({ ok: false, error: res.error }, res.status || 400);
 			}
 			return jsonResponse({ ok: true, state: res.stateJson ? JSON.parse(res.stateJson) : null }, 200);
+		}
+
+		if (request.method === "POST" && path === "/api/room/leave") {
+			let body: Record<string, unknown>;
+			try {
+				body = (await request.json()) as Record<string, unknown>;
+			} catch {
+				return jsonResponse({ ok: false, error: "Ungültiges JSON" }, 400);
+			}
+			const code = String(body.roomCode ?? "").replace(/\D/g, "");
+			if (code.length < 4) return jsonResponse({ ok: true }, 200);
+			const stub = rooms.getByName(code);
+			const res = await stub.leavePlayer(String(body.clientId ?? ""));
+			return jsonResponse(res, 200);
 		}
 
 		if (request.method === "POST" && path === "/api/room/close") {

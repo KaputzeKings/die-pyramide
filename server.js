@@ -238,6 +238,23 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === "POST" && pathname === "/api/room/leave") {
+    try {
+      const data = await readJsonBody(req);
+      const code = String(data.roomCode || "").trim();
+      const clientId = String(data.clientId || "").trim();
+      const room = rooms.get(code);
+      if (room && clientId && room.players[clientId]) {
+        delete room.players[clientId];
+        broadcastRoom(room);
+      }
+      sendJson(res, 200, { ok: true });
+    } catch (e) {
+      sendJson(res, 400, { ok: false, error: "Invalid request" });
+    }
+    return;
+  }
+
   if (req.method === "GET" && pathname === "/api/stream") {
     const code = String(urlObj.searchParams.get("room") || "");
     const clientId = String(urlObj.searchParams.get("clientId") || "");

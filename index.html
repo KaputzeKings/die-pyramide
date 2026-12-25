@@ -889,6 +889,7 @@
         <button id="btn-custom" class="icon-btn" type="button" title="Eigene Kategorien"></button>
         <button id="btn-rules" class="icon-btn" type="button" title="Spielregeln"></button>
         <button id="btn-close-room" class="icon-btn" type="button" title="Raum schließen und neuen Code erstellen" style="color:var(--berry);"></button>
+        <button id="btn-leave-room" class="icon-btn" type="button" title="Raum verlassen" style="color:var(--berry);"></button>
       </div>
     </header>
 
@@ -1476,7 +1477,17 @@
           }, 20000);
           peer.on("connection", conn => {
             conn.on("data", msg => {
-              if (!msg || msg.type !== "join" || !msg.clientId) return;
+              if (!msg || !msg.clientId) return;
+              if (msg.type === "leave") {
+                this.peerPlayers.delete(msg.clientId);
+                this.peerConns.delete(msg.clientId);
+                this.syncMergedPlayers();
+                this.broadcastPeerStates();
+                if (this.hasServer) this.pushState();
+                if (state.screen === "setup" || state.screen === "board") render();
+                return;
+              }
+              if (msg.type !== "join") return;
               this.peerConns.set(msg.clientId, conn);
               const existing = this.peerPlayers.get(msg.clientId) || {};
               this.peerPlayers.set(msg.clientId, {
@@ -1796,6 +1807,28 @@
         playerSession.error = message || "";
         savePlayerSession();
         render();
+      },
+      async leaveRoom() {
+        const code = playerSession.roomCode;
+        if (HostNet.hasServer && code) {
+          try {
+            await Promise.race([
+              fetch(HostNet.apiUrl("/api/room/leave"), {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ roomCode: code, clientId: MY_CLIENT_ID }),
+                keepalive: true
+              }),
+              new Promise(r => setTimeout(r, 400))
+            ]);
+          } catch (e) {}
+        } else if (this.conn && this.conn.open) {
+          try {
+            this.conn.send({ type: "leave", clientId: MY_CLIENT_ID });
+            await new Promise(r => setTimeout(r, 60));
+          } catch (e) {}
+        }
+        this.resetToJoin("");
       },
       applyIncomingState(next) {
         const prev = playerSession.roomData;
@@ -2219,6 +2252,10 @@
       const btnCloseRoom = document.getElementById("btn-close-room");
       btnCloseRoom.innerHTML = `${ICONS.x}<span class="btn-label-opt">Raum schließen</span>`;
       btnCloseRoom.classList.toggle("hidden", state.role !== "host");
+
+      const btnLeaveRoom = document.getElementById("btn-leave-room");
+      btnLeaveRoom.innerHTML = `${ICONS.arrowLeft}<span>Raum verlassen</span>`;
+      btnLeaveRoom.classList.toggle("hidden", !(state.role === "player" && playerSession.step !== "code" && playerSession.roomCode));
 
       updateClockUI();
     }
@@ -3673,10 +3710,14 @@
               <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
                 <button id="btn-p-edit-team" class="btn btn-secondary btn-sm" type="button">Team wechseln</button>
                 <button id="btn-p-edit-lvl" class="btn btn-secondary btn-sm" type="button">Kinder / Erwachsene ändern</button>
+                <button id="btn-p-leave-inline" class="btn btn-berry btn-sm" type="button">${ICONS.arrowLeft} Raum verlassen</button>
               </div>
             </div>
           ` : `
             ${hs && hs.teams ? renderScoreboardHtml(hs.teams, hs.activeTeamIdx, false) : ""}
+            <div style="display:flex; justify-content:center; margin-top:4px;">
+              <button id="btn-p-leave-inline" class="btn btn-berry btn-sm" type="button">${ICONS.arrowLeft} Raum verlassen</button>
+            </div>
           `}
         </div>
       `;
@@ -3685,6 +3726,8 @@
       if (editTeamBtn) editTeamBtn.addEventListener("click", () => { playerSession.step = "team"; savePlayerSession(); render(); });
       const editLvlBtn = document.getElementById("btn-p-edit-lvl");
       if (editLvlBtn) editLvlBtn.addEventListener("click", () => { playerSession.step = "level"; savePlayerSession(); render(); });
+      const leaveInlineBtn = document.getElementById("btn-p-leave-inline");
+      if (leaveInlineBtn) leaveInlineBtn.addEventListener("click", () => { PlayerNet.leaveRoom(); });
     }
 
     // =========================================================================
@@ -3796,6 +3839,9 @@
     document.getElementById("btn-custom").addEventListener("click", openCustomModal);
     document.getElementById("btn-close-room").addEventListener("click", async () => {
       await HostNet.closeAndRecreateRoom();
+    });
+    document.getElementById("btn-leave-room").addEventListener("click", async () => {
+      await PlayerNet.leaveRoom();
     });
 
     // PC Keyboard Shortcuts on Host
