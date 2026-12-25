@@ -210,8 +210,11 @@
     .icon-btn.is-active { color: var(--text); border-color: var(--accent-border); background: var(--accent-tint); }
 
     @media (max-width: 640px) {
+      html, body { max-width: 100%; overflow-x: hidden; }
+      .app-shell { max-width: 100%; overflow-x: hidden; padding: 12px 14px 20px; }
+      .topbar-actions { gap: 5px; max-width: 100%; min-width: 0; }
       .icon-btn .btn-label-opt { display: none; }
-      .icon-btn { padding: 0 10px; }
+      .icon-btn { padding: 0 8px; gap: 4px; font-size: 0.78rem; }
     }
 
     .panel {
@@ -799,6 +802,221 @@
       display: flex; align-items: flex-start; gap: 10px;
     }
 
+    /* K.O.-Modus Toggle Switch (Schieberegler) & Dramatic Show Animations */
+    .ko-card {
+      background: var(--bg-deep);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-card);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 220ms var(--ease), background-color 220ms var(--ease);
+    }
+    .ko-card.active {
+      border-color: rgba(209, 83, 83, 0.52);
+      background: linear-gradient(135deg, rgba(209, 83, 83, 0.11), rgba(216, 162, 74, 0.08));
+    }
+    .ko-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .ko-switch {
+      position: relative;
+      width: 58px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--surface-raised);
+      border: 1px solid var(--hairline-strong);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 220ms var(--ease), border-color 220ms var(--ease);
+    }
+    .ko-switch[aria-checked="true"] {
+      background: var(--berry);
+      border-color: var(--berry);
+    }
+    .ko-switch-knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #faf6ed;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 240ms var(--ease);
+    }
+    .ko-switch[aria-checked="true"] .ko-switch-knob {
+      transform: translateX(26px);
+    }
+
+    .score-pill.eliminated {
+      opacity: 0.4;
+      border-style: dashed;
+      filter: grayscale(0.45);
+      cursor: default;
+    }
+    .score-bonus-pill {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--pine);
+      padding: 2px 6px;
+      border-radius: var(--r-tag);
+      background: var(--pine-tint);
+      border: 1px solid rgba(63, 155, 110, 0.35);
+      flex-shrink: 0;
+    }
+    .score-elim-pill {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--berry);
+      padding: 2px 6px;
+      border-radius: var(--r-tag);
+      background: var(--berry-tint);
+      border: 1px solid rgba(209, 83, 83, 0.35);
+      flex-shrink: 0;
+    }
+
+    @keyframes koCardReveal {
+      from { opacity: 0; transform: translateY(18px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes koElimShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-8px) rotate(-0.6deg); }
+      30% { transform: translateX(8px) rotate(0.6deg); }
+      45% { transform: translateX(-6px); }
+      60% { transform: translateX(6px); }
+      75% { transform: translateX(-3px); }
+    }
+    @keyframes koStampPop {
+      0% { opacity: 0; transform: scale(1.9) rotate(-8deg); }
+      70% { opacity: 1; transform: scale(0.95) rotate(-3deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-3deg); }
+    }
+    @keyframes koTensionGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(209, 83, 83, 0.25); }
+      50% { box-shadow: 0 0 0 12px rgba(209, 83, 83, 0); }
+    }
+    @keyframes koClashInLeft {
+      from { opacity: 0; transform: translateX(-42px) scale(0.95); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes koClashInRight {
+      from { opacity: 0; transform: translateX(42px) scale(0.95); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes koChampionFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .ko-rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+    .ko-rank-card {
+      background: var(--bg-deep);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-card);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: border-color 280ms var(--ease), background-color 280ms var(--ease), opacity 280ms var(--ease);
+    }
+    .ko-rank-card.revealed {
+      animation: koCardReveal 420ms var(--ease) forwards;
+    }
+    .ko-rank-card.is-safe {
+      border-color: rgba(63, 155, 110, 0.45);
+      background: linear-gradient(90deg, rgba(63, 155, 110, 0.12), var(--bg-deep));
+    }
+    .ko-rank-card.is-leader {
+      border-color: var(--accent-border);
+      background: linear-gradient(90deg, rgba(216, 162, 74, 0.16), var(--bg-deep));
+    }
+    .ko-rank-card.is-danger {
+      border-color: rgba(209, 83, 83, 0.75);
+      background: linear-gradient(90deg, rgba(209, 83, 83, 0.22), var(--bg-deep));
+      animation: koCardReveal 380ms var(--ease) forwards, koElimShake 620ms var(--ease) 240ms;
+    }
+    .ko-rank-card.is-tie {
+      border-color: rgba(216, 162, 74, 0.8);
+      background: linear-gradient(90deg, rgba(216, 162, 74, 0.2), rgba(209, 83, 83, 0.12));
+      animation: koCardReveal 380ms var(--ease) forwards, koTensionGlow 1.5s infinite;
+    }
+    .ko-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--r-ctrl);
+      font-weight: 600;
+      font-size: 0.84rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--berry);
+      color: #faf6ed;
+      animation: koStampPop 420ms var(--ease) 320ms both;
+    }
+    .ko-clash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      width: 100%;
+    }
+    .ko-clash-card {
+      background: var(--bg-deep);
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--r-card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+    }
+    .ko-clash-card:nth-child(odd) { animation: koClashInLeft 450ms var(--ease) both; }
+    .ko-clash-card:nth-child(even) { animation: koClashInRight 450ms var(--ease) both; }
+    .ko-clash-card.is-active-tb { border-color: var(--accent-border); background: var(--accent-tint); }
+    .ko-clash-card.is-loser-tb { border-color: var(--berry); background: var(--berry-tint); animation: koElimShake 620ms var(--ease); }
+
+    .ko-roulette-box {
+      width: 100%;
+      padding: 22px 20px;
+      border-radius: var(--r-card);
+      background: var(--bg-deep);
+      border: 1px solid var(--accent-border);
+      text-align: center;
+      transition: transform 140ms var(--ease), border-color 180ms var(--ease);
+    }
+    .ko-roulette-box.spinning {
+      border-color: var(--berry);
+      transform: scale(1.015);
+    }
+
+    .video-modal-card {
+      max-width: 920px !important;
+      width: 100%;
+    }
+    .tutorial-video-el {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--r-card);
+      background: #0d0c0a;
+      border: 1px solid var(--hairline-strong);
+      display: block;
+    }
+
     /* Fullscreen Edge-to-Edge Player Phone Layout */
     body.is-player .app-shell {
       max-width: 100%;
@@ -823,6 +1041,9 @@
     .player-canvas {
       flex: 1;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -830,8 +1051,33 @@
       padding: 8px 0 4px;
     }
 
+    .player-canvas .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-width: 100%;
+      overflow: visible;
+    }
+
+    .player-canvas .score-pill {
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      padding: 8px 9px;
+    }
+
+    .player-canvas .score-pill-top { min-width: 0; gap: 4px; }
+    .player-canvas .score-team-name { font-size: 0.78rem; gap: 5px; }
+    .player-canvas .score-active-pill { font-size: 0.62rem; padding: 1px 5px; }
+    .player-canvas .score-mid { flex-wrap: wrap; gap: 4px; min-width: 0; }
+    .player-canvas .score-points { font-size: 1.2rem; }
+    .player-canvas .score-meta { font-size: 0.68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
     .player-hero {
       flex: 1;
+      max-width: 100%;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -897,6 +1143,8 @@
         <button id="btn-theme" class="icon-btn" type="button" title="Farbschema"></button>
         <button id="btn-custom" class="icon-btn" type="button" title="Eigene Kategorien"></button>
         <button id="btn-rules" class="icon-btn" type="button" title="Spielregeln"></button>
+        <button id="btn-tutorial" class="icon-btn" type="button" title="Erklär-Video ansehen"></button>
+        <button id="btn-ko-tutorial-top" class="icon-btn hidden" type="button" title="K.O.-Modus Tutorial-Video" style="color:var(--accent);"></button>
         <button id="btn-close-room" class="icon-btn" type="button" title="Raum schließen und neuen Code erstellen" style="color:var(--berry);"></button>
         <button id="btn-leave-room" class="icon-btn" type="button" title="Raum verlassen" style="color:var(--berry);"></button>
       </div>
@@ -961,6 +1209,8 @@
       phone: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
       lock: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
       clock: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+      video: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="14" rx="2"/><polygon points="22 7 16 12 22 17 22 7"/></svg>',
+      bolt: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
       pineCorner: '<svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 C8 12, 16 6, 26 4"/><path d="M10 12 L6 7 M14 9 L11 4 M19 6 L18 2 M12 15 L17 16 M16 11 L21 12"/><circle cx="8" cy="18" r="1.6" stroke="#d15353"/></svg>'
     };
 
@@ -991,7 +1241,13 @@
       { id: "a21", tier: 1, title: "Büro & Schule", terms: ["Aktenordner", "Textmarker", "Tacker", "Locher", "Kalenderblatt", "Flipchart", "Kugelschreiber", "Büroklammer", "Notizblock", "Stempel", "Schreibtischlampe", "Whiteboard"] },
       { id: "a22", tier: 2, title: "Deutschland & Europa", terms: ["Zugspitze", "Bodensee", "Brandenburger Tor", "Donau", "Nordseeinsel", "Mittelmeer", "Alpenpass", "Schwarzwald", "Elbphilharmonie", "Rhein", "Kölner Dom", "Nordkap"] },
       { id: "a23", tier: 3, title: "Medien & Sprache", terms: ["Schlagzeile", "Podcast", "Kreuzworträtsel", "Eselsbrücke", "Taschenbuch", "Sprichwort", "Livestream", "Zungenbrecher", "Leserbrief", "Ausrufezeichen", "Untertitel", "Hörbuch"] },
-      { id: "a24", tier: 2, title: "Freizeit & Hobbys", terms: ["Flohmarkt", "Brettspiel", "Campingplatz", "Fotoalbum", "Kletterwand", "Puzzle", "Lagerfeuerlied", "Stricknadel", "Geocaching", "Tischkicker", "Sauna", "Sternwarte"] }
+      { id: "a24", tier: 2, title: "Freizeit & Hobbys", terms: ["Flohmarkt", "Brettspiel", "Campingplatz", "Fotoalbum", "Kletterwand", "Puzzle", "Lagerfeuerlied", "Stricknadel", "Geocaching", "Tischkicker", "Sauna", "Sternwarte"] },
+      { id: "a25", tier: 4, title: "Wirtschaft & Finanzen", terms: ["Inflation", "Börsenkurs", "Zinssatz", "Dividende", "Monopol", "Konjunktur", "Steuererklärung", "Wechselkurs", "Kreditkarte", "Bilanz", "Insolvenz", "Subvention"] },
+      { id: "a26", tier: 4, title: "Kunst & Architektur", terms: ["Aquarell", "Fassade", "Skulptur", "Perspektive", "Barock", "Mosaik", "Atelier", "Kuppelbau", "Gotik", "Leinwand", "Vernissage", "Säulengang"] },
+      { id: "a27", tier: 4, title: "Physik & Chemie", terms: ["Sauerstoff", "Aggregatzustand", "Katalysator", "Wellenlänge", "Reibung", "Elektron", "Vakuum", "Stromkreis", "Photosynthese", "Fliehkraft", "Isotop", "Schallmauer"] },
+      { id: "a28", tier: 4, title: "Politik & Gesellschaft", terms: ["Demokratie", "Parlament", "Koalition", "Wahlkabine", "Verfassung", "Diplomatie", "Referendum", "Bürokratie", "Gewerkschaft", "Grundgesetz", "Stichwahl", "Debatte"] },
+      { id: "a29", tier: 4, title: "Redewendungen & Begriffe", terms: ["Lampenfieber", "Ohrfeige", "Bauchgefühl", "Geduldsfaden", "Sündenbock", "Torschlusspanik", "Fingerspitzengefühl", "Schadenfreude", "Fernweh", "Fremdscham", "Geistesblitz", "Zeitgeist"] },
+      { id: "a30", tier: 4, title: "Weltgeschichte", terms: ["Renaissance", "Industrialisierung", "Seidenstraße", "Völkerwanderung", "Kolonialzeit", "Wirtschaftswunder", "Kalter Krieg", "Mittelalter", "Mondlandung", "Entdeckungsreise", "Antike", "Aufklärung"] }
     ];
 
     const BUILTIN_VORRUNDE_KIDS = [
@@ -1012,7 +1268,11 @@
       { id: "k15", tier: 1, title: "Zuhause & Wohnen", terms: ["Kissen", "Kühlschrank", "Badewanne", "Zahnbürste", "Sofa", "Wecker", "Spiegel", "Bettdecke", "Lampe", "Klingel", "Stuhl", "Handtuch"] },
       { id: "k16", tier: 3, title: "Natur & Himmel", terms: ["Sonne", "Regenbogen", "Wolke", "Blitz", "Schmetterling", "Marienkäfer", "Blume", "Mond", "Sternschnuppe", "Pilz", "Regentropfen", "Igel"] },
       { id: "k17", tier: 3, title: "Musik & Geräusche", terms: ["Gitarre", "Trommel", "Klavier", "Singen", "Klatschen", "Pfeifen", "Flöte", "Klingel", "Wecker", "Donner", "Kichern", "Rassel"] },
-      { id: "k18", tier: 1, title: "Kleidung", terms: ["Gummistiefel", "Mütze", "Socken", "Regenjacke", "Schlafanzug", "Turnschuhe", "Brille", "Handschuh", "T-Shirt", "Pullover", "Hose", "Gürtel"] }
+      { id: "k18", tier: 1, title: "Kleidung", terms: ["Gummistiefel", "Mütze", "Socken", "Regenjacke", "Schlafanzug", "Turnschuhe", "Brille", "Handschuh", "T-Shirt", "Pullover", "Hose", "Gürtel"] },
+      { id: "k19", tier: 4, title: "Weltall & Planeten", terms: ["Rakete", "Astronaut", "Mars", "Weltraum", "Sternbild", "Fernrohr", "Raumanzug", "Saturn", "Meteor", "Raumschiff", "Vollmond", "Sonnensystem"] },
+      { id: "k20", tier: 4, title: "Erfindungen & Technik", terms: ["Roboter", "Computer", "Kamera", "Kompass", "Taschenlampe", "Lautsprecher", "Mikrofon", "Drohne", "Batterie", "Fernseher", "Drucker", "Kopfhörer"] },
+      { id: "k21", tier: 4, title: "Länder & Kontinente", terms: ["Deutschland", "Italien", "Afrika", "Nordpol", "Insel", "Wüste", "Dschungel", "Gebirge", "Ozean", "Weltkarte", "Hauptstadt", "Pyramide"] },
+      { id: "k22", tier: 4, title: "Schlaue Wörter", terms: ["Geheimnis", "Abenteuer", "Schatzkarte", "Detektiv", "Erfindung", "Experiment", "Zeitmaschine", "Überraschung", "Rätsel", "Labyrinth", "Zaubertrick", "Weltrekord"] }
     ];
 
     const BUILTIN_FINALE_ADULT = [
@@ -1175,7 +1435,10 @@
       buzz() { this.tone(150, 0.26, "sawtooth", 0.12, 0); this.tone(115, 0.28, "sawtooth", 0.1, 0.08); },
       tick() { this.tone(980, 0.045, "sine", 0.08, 0); },
       timeUp() { this.tone(330, 0.18, "triangle", 0.18, 0); this.tone(262, 0.22, "triangle", 0.18, 0.18); this.tone(196, 0.45, "triangle", 0.2, 0.36); },
-      fanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.tone(n, 0.25, "triangle", 0.16, i * 0.09)); }
+      fanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.tone(n, 0.25, "triangle", 0.16, i * 0.09)); },
+      tensionTick(step = 0) { this.tone(260 + step * 35, 0.07, "triangle", 0.11, 0); },
+      elimBoom() { this.tone(140, 0.36, "sawtooth", 0.15, 0); this.tone(92, 0.55, "triangle", 0.2, 0.08); },
+      clashHorn() { this.tone(311.13, 0.18, "sawtooth", 0.12, 0); this.tone(440, 0.32, "sawtooth", 0.13, 0.14); }
     };
 
     // =========================================================================
@@ -1222,8 +1485,26 @@
         customCategories: { adult: [], kids: [] },
         currentRound: null,
         finalRound: null,
+        ko: {
+          enabled: false,
+          stage: 1,
+          eliminatedTeamIds: [],
+          bonusTeamId: null,
+          elimReveal: null,
+          tiebreak: null,
+          winnerTeamId: null
+        },
         lastEvent: null // { type: 'correct'|'taboo'|'skip', seq: number, label: string }
       };
+    }
+
+    function ensureKoState() {
+      if (!state.ko || typeof state.ko !== "object") {
+        state.ko = { enabled: false, stage: 1, eliminatedTeamIds: [], bonusTeamId: null, elimReveal: null, tiebreak: null, winnerTeamId: null };
+      }
+      if (!Array.isArray(state.ko.eliminatedTeamIds)) state.ko.eliminatedTeamIds = [];
+      if (!state.ko.stage || state.ko.stage < 1) state.ko.stage = 1;
+      return state.ko;
     }
 
     let state = loadHostState();
@@ -1777,6 +2058,7 @@
         Object.assign(roleInfo, fRoles);
       }
 
+      const ko = ensureKoState();
       return {
         screen: state.screen,
         teams: state.teams.map(t => ({
@@ -1788,6 +2070,22 @@
           kids: (state.boards.kids || []).map(c => ({ slot: c.slot, title: c.title, played: c.played, pointsEarned: c.pointsEarned }))
         },
         settings: state.settings,
+        ko: {
+          enabled: !!ko.enabled,
+          stage: ko.stage || 1,
+          eliminatedTeamIds: ko.eliminatedTeamIds || [],
+          bonusTeamId: ko.bonusTeamId || null,
+          isFinale: !!ko.enabled && getActiveKoTeams().length <= 2,
+          elimReveal: ko.elimReveal || null,
+          tiebreak: ko.tiebreak ? {
+            tiedTeamIds: ko.tiebreak.tiedTeamIds,
+            turnIdx: ko.tiebreak.turnIdx,
+            scores: ko.tiebreak.scores,
+            categoryTitle: ko.tiebreak.category ? ko.tiebreak.category.title : null,
+            phase: ko.tiebreak.phase
+          } : null,
+          winnerTeamId: ko.winnerTeamId || null
+        },
         publicRound,
         publicFinal,
         lastEvent: state.lastEvent,
@@ -2066,8 +2364,50 @@
       return 2;
     }
 
+    function isTeamEliminated(teamId) {
+      const ko = ensureKoState();
+      return !!ko.enabled && ko.eliminatedTeamIds.includes(teamId);
+    }
+
+    function getActiveKoTeams() {
+      const ko = ensureKoState();
+      if (!ko.enabled) return state.teams.slice();
+      return state.teams.filter(t => !ko.eliminatedTeamIds.includes(t.id));
+    }
+
+    function getNextActiveTeamIdx(fromIdx) {
+      const n = state.teams.length;
+      for (let step = 1; step <= n; step++) {
+        const idx = (fromIdx + step) % n;
+        if (!isTeamEliminated(state.teams[idx].id)) return idx;
+      }
+      return 0;
+    }
+
+    function getKoBonusSeconds(team) {
+      const ko = ensureKoState();
+      if (!ko.enabled || !team) return 0;
+      if (getActiveKoTeams().length <= 2) return 0; // Ab dem Finale (2 Teams) keine Extras mehr!
+      return ko.bonusTeamId === team.id ? 5 : 0;
+    }
+
+    function getKoDifficultyInfo() {
+      const ko = ensureKoState();
+      const activeCount = getActiveKoTeams().length;
+      const stage = ko.stage || 1;
+      if (activeCount <= 2) {
+        return { label: "Finale · Extrem (keine Extras)", short: "Finale", isFinale: true, tierBias: 4 };
+      }
+      if (stage === 1) return { label: "Pyramide 1 · Einstieg", short: "Pyramide 1", isFinale: false, tierBias: 1 };
+      if (stage === 2) return { label: "Pyramide 2 · Fortgeschritten", short: "Pyramide 2", isFinale: false, tierBias: 2 };
+      if (stage === 3) return { label: "Pyramide 3 · Schwer", short: "Pyramide 3", isFinale: false, tierBias: 3 };
+      return { label: `Pyramide ${stage} · Extrem`, short: `Pyramide ${stage}`, isFinale: false, tierBias: 4 };
+    }
+
     function getBalancedParams() {
-      const counts = state.teams.map(t => getTeamEffectiveCount(t));
+      const activeTeams = getActiveKoTeams();
+      const teamsToMeasure = activeTeams.length > 0 ? activeTeams : state.teams;
+      const counts = teamsToMeasure.map(t => getTeamEffectiveCount(t));
       const totalPlayers = counts.reduce((a, b) => a + b, 0);
       const maxTeamSize = Math.max(2, ...counts);
 
@@ -2084,8 +2424,8 @@
       if (pref === 6 || pref === 10 || pref === 15 || pref === "6" || pref === "10" || pref === "15") {
         totalFields = Number(pref);
       } else {
-        if (state.teams.length >= 4 || totalPlayers >= 10) totalFields = 15;
-        else if (state.teams.length === 3 || totalPlayers >= 6) totalFields = 10;
+        if (teamsToMeasure.length >= 4 || totalPlayers >= 10) totalFields = 15;
+        else if (teamsToMeasure.length === 3 || totalPlayers >= 6) totalFields = 10;
         else totalFields = 6;
       }
       const rowCounts = totalFields === 15 ? [1, 2, 3, 4, 5] : (totalFields === 10 ? [1, 2, 3, 4] : [1, 2, 3]);
@@ -2093,7 +2433,9 @@
     }
 
     function setTeamCount(targetCount) {
-      const count = Math.max(2, Math.min(5, Number(targetCount)));
+      const ko = ensureKoState();
+      const minCount = ko.enabled ? 3 : 2;
+      const count = Math.max(minCount, Math.min(5, Number(targetCount)));
       while (state.teams.length < count) {
         const i = state.teams.length;
         state.teams.push({
@@ -2121,30 +2463,47 @@
     function dealBoard(level) {
       const pool = getPoolForLevel(level);
       const { totalFields } = getBalancedParams();
+      const ko = ensureKoState();
       let used = state.usedCategoryIds[level] || [];
 
-      const pickTier = (tier, count) => {
+      const pickTiers = (tiers, count, alreadyIds) => {
         if (count <= 0) return [];
-        let tierPool = pool.filter(c => (c.tier || 2) === tier);
+        let tierPool = pool.filter(c => tiers.includes(c.tier || 2) && !alreadyIds.has(c.id));
         let avail = tierPool.filter(c => !used.includes(c.id));
         if (avail.length < count) {
           used = used.filter(id => !tierPool.some(c => c.id === id));
           avail = tierPool.slice();
         }
-        return shuffle(avail).slice(0, Math.min(count, avail.length));
+        const chosen = shuffle(avail).slice(0, Math.min(count, avail.length));
+        chosen.forEach(c => alreadyIds.add(c.id));
+        return chosen;
       };
 
-      // Tier distribution by pyramid size: top hardest (tier 3), middle (tier 2), bottom (tier 1)
-      let c3 = 1, c2 = 2, c1 = 3;
-      if (totalFields === 10) { c3 = 2; c2 = 4; c1 = 4; }
-      else if (totalFields === 15) { c3 = 3; c2 = 6; c1 = 6; }
+      let cTop = 1, cMid = 2, cBase = 3;
+      if (totalFields === 10) { cTop = 2; cMid = 4; cBase = 4; }
+      else if (totalFields === 15) { cTop = 3; cMid = 6; cBase = 6; }
 
-      const picked = [...pickTier(3, c3), ...pickTier(2, c2), ...pickTier(1, c1)];
-      // Fill any remainder if custom/kids pool has fewer in a tier
+      // In K.O.-Modus each new pyramid escalates difficulty (Stage 1 -> 2 -> 3 -> Finale)
+      let topTiers = [3, 4], midTiers = [2], baseTiers = [1];
+      if (ko.enabled) {
+        const diff = getKoDifficultyInfo();
+        if (diff.tierBias === 1) { topTiers = [2, 3]; midTiers = [1, 2]; baseTiers = [1]; }
+        else if (diff.tierBias === 2) { topTiers = [3, 4]; midTiers = [2, 3]; baseTiers = [1, 2]; }
+        else if (diff.tierBias === 3) { topTiers = [4]; midTiers = [3, 4]; baseTiers = [2, 3]; }
+        else { topTiers = [4]; midTiers = [4, 3]; baseTiers = [3, 4]; }
+      }
+
+      const chosenIds = new Set();
+      const picked = [
+        ...pickTiers(topTiers, cTop, chosenIds),
+        ...pickTiers(midTiers, cMid, chosenIds),
+        ...pickTiers(baseTiers, cBase, chosenIds)
+      ];
       while (picked.length < totalFields) {
-        const extra = pool.find(c => !picked.some(p => p.id === c.id));
-        if (!extra) break;
-        picked.push(extra);
+        const fallback = shuffle(pool.filter(c => !chosenIds.has(c.id)))[0];
+        if (!fallback) break;
+        chosenIds.add(fallback.id);
+        picked.push(fallback);
       }
 
       state.usedCategoryIds[level] = [...used, ...picked.map(c => c.id)];
@@ -2269,6 +2628,16 @@
 
       document.getElementById("btn-rules").innerHTML = `${ICONS.help}<span class="btn-label-opt">Regeln</span>`;
 
+      const btnTutorial = document.getElementById("btn-tutorial");
+      if (btnTutorial) btnTutorial.innerHTML = `${ICONS.video}<span class="btn-label-opt">Erklär-Video</span>`;
+
+      const ko = ensureKoState();
+      const btnKoTutorialTop = document.getElementById("btn-ko-tutorial-top");
+      if (btnKoTutorialTop) {
+        btnKoTutorialTop.innerHTML = `${ICONS.bolt}<span class="btn-label-opt">K.O.-Tutorial</span>`;
+        btnKoTutorialTop.classList.toggle("hidden", !(state.role === "host" && ko.enabled));
+      }
+
       const btnCloseRoom = document.getElementById("btn-close-room");
       btnCloseRoom.innerHTML = `${ICONS.x}<span class="btn-label-opt">Raum schließen</span>`;
       btnCloseRoom.classList.toggle("hidden", state.role !== "host");
@@ -2303,6 +2672,9 @@
         case "pre_round": renderPreRound(); break;
         case "playing": renderPlaying(); break;
         case "round_summary": renderRoundSummary(); break;
+        case "ko_elim": renderKoElimination(); break;
+        case "ko_tiebreak": renderKoTiebreak(); break;
+        case "ko_winner": renderKoWinner(); break;
         case "final_setup": renderFinalSetup(); break;
         case "final_playing": renderFinalPlaying(); break;
         case "final_summary": renderFinalSummary(); break;
@@ -2436,8 +2808,33 @@
               <h2 class="section-title">${ICONS.sliders} Balance, Pyramide &amp; Modus</h2>
               <div class="muted">Aktuelle Balance: <strong class="mono-num" style="color:var(--text);font-weight:500;">${bal.totalFields} Pyramiden-Felder</strong> (${bal.rowCounts.join("-")}) · <strong class="mono-num" style="color:var(--text);font-weight:500;">${bal.termsPerCat} Begriffe/Kategorie</strong> · <strong class="mono-num" style="color:var(--text);font-weight:500;">${bal.effectiveSeconds} s</strong></div>
             </div>
-            <span class="meta-tag mono-num">${adultTotal} Erw. · ${kidsTotal} Kinder-Kategorien</span>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <span class="meta-tag mono-num">${adultTotal} Erw. · ${kidsTotal} Kinder-Kategorien</span>
+              <button id="btn-setup-tutorial" class="btn btn-secondary btn-sm" type="button">${ICONS.video} Erklär-Video</button>
+            </div>
           </div>
+
+          <div class="ko-card ${ensureKoState().enabled ? "active" : ""}" style="margin-bottom:16px;">
+            <div class="ko-switch-row">
+              <div style="flex:1 1 280px;">
+                <div style="display:flex; align-items:center; gap:8px; font-weight:600; font-size:1rem;">
+                  <span style="color:${ensureKoState().enabled ? "var(--berry)" : "var(--accent)"};">${ICONS.bolt}</span>
+                  <span>K.O.-Modus (Turnier bis zum Sieger)</span>
+                  ${ensureKoState().enabled ? `<span class="meta-tag err">Aktiv</span>` : ""}
+                </div>
+                <div class="muted" style="margin-top:4px; font-size:0.86rem;">
+                  Nach jeder Pyramide fliegt der letzte Platz raus, jede Pyramide wird schwerer. Der 1. Platz erhält +5 Sek. für die nächste Pyramide (ab dem Finale keine Extras). Bei Gleichstand gibt es ein Stechen.
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px;">
+                ${ensureKoState().enabled ? `<button id="btn-ko-tutorial-setup" class="btn btn-amber btn-sm" type="button">${ICONS.video} K.O.-Tutorial ansehen</button>` : ""}
+                <button id="ko-mode-switch" class="ko-switch" type="button" role="switch" aria-checked="${ensureKoState().enabled ? "true" : "false"}" aria-label="K.O.-Modus umschalten">
+                  <span class="ko-switch-knob"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
           <div class="settings-grid">
             <div>
               <label class="field-label">Pyramiden-Größe</label>
@@ -2482,6 +2879,35 @@
       document.getElementById("btn-toggle-analog").addEventListener("click", toggleAnalog);
       const topAnalogBtn = document.getElementById("btn-toggle-analog-top");
       if (topAnalogBtn) topAnalogBtn.addEventListener("click", toggleAnalog);
+
+      const setupTutBtn = document.getElementById("btn-setup-tutorial");
+      if (setupTutBtn) setupTutBtn.addEventListener("click", () => openVideoModal("basis"));
+      const koTutSetupBtn = document.getElementById("btn-ko-tutorial-setup");
+      if (koTutSetupBtn) koTutSetupBtn.addEventListener("click", () => openVideoModal("ko"));
+
+      const koSwitch = document.getElementById("ko-mode-switch");
+      if (koSwitch) {
+        koSwitch.addEventListener("click", () => {
+          const ko = ensureKoState();
+          ko.enabled = !ko.enabled;
+          ko.stage = 1;
+          ko.eliminatedTeamIds = [];
+          ko.bonusTeamId = null;
+          ko.elimReveal = null;
+          ko.tiebreak = null;
+          ko.winnerTeamId = null;
+          if (ko.enabled && state.teams.length < 3) {
+            setTeamCount(4);
+          } else {
+            dealBoard("adult");
+            dealBoard("kids");
+          }
+          saveHostState();
+          HostNet.pushState();
+          applyPreferences();
+          renderSetup();
+        });
+      }
       const copyJoinBtn = document.getElementById("btn-copy-join");
       if (copyJoinBtn) {
         copyJoinBtn.addEventListener("click", async () => {
@@ -2599,6 +3025,8 @@
 
       document.getElementById("btn-start-game").addEventListener("click", () => {
         AudioEngine.unlock();
+        const ko = ensureKoState();
+        if (ko.enabled && state.teams.length < 3) setTeamCount(4);
         state.teams.forEach((t, i) => {
           if (!t.name.trim()) t.name = "Team " + (i + 1);
           const joined = getTeamJoinedPlayers(t.id);
@@ -2607,6 +3035,12 @@
           t.turns = 0;
           t.explainerIdx = 0;
         });
+        ko.stage = 1;
+        ko.eliminatedTeamIds = [];
+        ko.bonusTeamId = null;
+        ko.elimReveal = null;
+        ko.tiebreak = null;
+        ko.winnerTeamId = null;
         state.activeTeamIdx = 0;
         state.usedCategoryIds = { adult: [], kids: [] };
         dealBoard("adult");
@@ -2618,24 +3052,31 @@
       });
     }
 
-    function renderScoreboardHtml(teamsList, activeIdx, selectable) {
+    function renderScoreboardHtml(teamsList, activeIdx, selectable, koInfoOverride) {
+      const koInfo = koInfoOverride || (state.role === "host" ? ensureKoState() : (playerSession.roomData?.hostState?.ko || { enabled: false, eliminatedTeamIds: [] }));
+      const elimIds = koInfo && koInfo.enabled ? (koInfo.eliminatedTeamIds || []) : [];
+      const activeCount = teamsList.filter(t => !elimIds.includes(t.id)).length;
+      const bonusId = (koInfo && koInfo.enabled && activeCount > 2) ? koInfo.bonusTeamId : null;
       return `
         <div class="scoreboard" style="--team-cols:${teamsList.length};">
           ${teamsList.map((t, idx) => {
-            const active = idx === activeIdx;
-            const tag = (selectable && !active) ? "button" : "div";
-            const attrs = (selectable && !active) ? `type="button" data-select-team="${idx}"` : "";
+            const elim = elimIds.includes(t.id);
+            const active = !elim && idx === activeIdx;
+            const hasBonus = !elim && bonusId === t.id;
+            const canClick = selectable && !active && !elim;
+            const tag = canClick ? "button" : "div";
+            const attrs = canClick ? `type="button" data-select-team="${idx}"` : "";
             return `
-              <${tag} class="score-pill ${active ? "active" : ""}" ${attrs}>
+              <${tag} class="score-pill ${active ? "active" : ""} ${elim ? "eliminated" : ""}" ${attrs}>
                 <div class="score-pill-top">
                   <span class="score-team-name"><span class="status-dot" style="background:${t.color}"></span>${esc(t.name)}</span>
-                  ${active ? `<span class="score-active-pill">Am Zug</span>` : ""}
+                  ${elim ? `<span class="score-elim-pill">Raus</span>` : (active ? `<span class="score-active-pill">Am Zug</span>` : (hasBonus ? `<span class="score-bonus-pill">+5 s</span>` : ""))}
                 </div>
                 <div class="score-mid">
                   <div class="score-points">${t.score}</div>
                   <div class="score-meta">
                     <span class="status-dot" style="background:${levelDotColor(t.level)}"></span>
-                    <span>${levelLabel(t.level)} · <span class="mono-num">${t.turns} Rd.</span></span>
+                    <span>${levelLabel(t.level)} · <span class="mono-num">${t.turns} Rd.</span>${active && hasBonus ? ` · <strong style="color:var(--pine);">+5 s</strong>` : ""}</span>
                   </div>
                 </div>
               </${tag}>
@@ -2648,9 +3089,17 @@
     function renderBoard() {
       stopTimer();
       ensureBoardsReady();
+      const ko = ensureKoState();
+      if (ko.enabled && isTeamEliminated(state.teams[state.activeTeamIdx]?.id)) {
+        state.activeTeamIdx = getNextActiveTeamIdx(state.activeTeamIdx);
+      }
       const team = state.teams[state.activeTeamIdx];
       const roles = getActiveExplainerAndGuesser(team);
       const bal = getBalancedParams();
+      const koBonusSec = getKoBonusSeconds(team);
+      const effectiveWithBonus = bal.effectiveSeconds + koBonusSec;
+      const koDiff = ko.enabled ? getKoDifficultyInfo() : null;
+      const activeKoTeams = getActiveKoTeams();
       const board = state.boards[team.level];
       if (board.filter(c => !c.played).length === 0 || board.length !== bal.totalFields) dealBoard(team.level);
       const currentBoard = state.boards[team.level];
@@ -2682,6 +3131,9 @@
         return `<div class="pyramid-row pyramid-row-${count}" style="--row-cols:${count};">${rowTiles.join("")}</div>`;
       }).join("");
 
+      const allPlayedAtLeastOnce = activeKoTeams.every(t => t.turns > 0);
+      const turnsEqual = allPlayedAtLeastOnce && activeKoTeams.every(t => t.turns === activeKoTeams[0].turns);
+
       mainView.innerHTML = `
         ${renderScoreboardHtml(state.teams, state.activeTeamIdx, true)}
 
@@ -2690,6 +3142,8 @@
             <h2>
               <span class="status-dot" style="background:${team.color}"></span>
               <span>${esc(team.name)}</span>
+              ${ko.enabled ? `<span class="meta-tag ${koDiff.isFinale ? "warn" : "err"}">${ICONS.bolt} ${esc(koDiff.label)}</span>` : ""}
+              ${koBonusSec > 0 ? `<span class="meta-tag ok">+${koBonusSec} s Spitzenreiter-Bonus</span>` : ""}
               ${!state.analogMode ? `<span class="meta-tag mono-num">Code ${HostNet.roomCode || "----"}</span>` : ""}
             </h2>
             <div class="turn-roles">
@@ -2706,8 +3160,8 @@
 
         <section class="panel" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
           <div class="section-header" style="margin-bottom:10px;">
-            <h2 class="section-title">Pyramide (${bal.totalFields} Felder)</h2>
-            <span class="muted">${bal.termsPerCat} Begriffe · ${bal.effectiveSeconds} Sek · geheim für ${esc(roles.explainerName)}</span>
+            <h2 class="section-title">${ko.enabled ? `${esc(koDiff.short)} (${bal.totalFields} Felder)` : `Pyramide (${bal.totalFields} Felder)`}</h2>
+            <span class="muted">${bal.termsPerCat} Begriffe · ${effectiveWithBonus} Sek${koBonusSec > 0 ? ` (inkl. +${koBonusSec} s Bonus)` : ""} · geheim für ${esc(roles.explainerName)}</span>
           </div>
           <div class="pyramid-scroll">
             <div class="pyramid-wrap ${bal.totalFields >= 10 ? "compact-tiles" : ""}" data-rows="${bal.rowCounts.length}" style="--pyr-rows:${bal.rowCounts.length};">
@@ -2718,13 +3172,21 @@
 
         <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
           <button id="btn-back-setup" class="btn btn-secondary" type="button">${ICONS.sliders} Teams &amp; Raum-Code</button>
-          <button id="btn-go-final" class="btn btn-primary" type="button">${ICONS.trophy} Zur Final-Pyramide ${ICONS.arrowRight}</button>
+          ${ko.enabled ? `
+            <button id="btn-eval-ko" class="btn ${turnsEqual ? "btn-primary" : "btn-berry"}" type="button">
+              ${ICONS.bolt} ${koDiff.isFinale ? "Finale auswerten & Sieger küren" : "Pyramide auswerten & K.O.-Entscheidung"} ${ICONS.arrowRight}
+            </button>
+          ` : `
+            <button id="btn-go-final" class="btn btn-primary" type="button">${ICONS.trophy} Zur Final-Pyramide ${ICONS.arrowRight}</button>
+          `}
         </div>
       `;
 
       mainView.querySelectorAll("[data-select-team]").forEach(el => {
         el.addEventListener("click", e => {
-          state.activeTeamIdx = Number(e.currentTarget.dataset.selectTeam);
+          const nextIdx = Number(e.currentTarget.dataset.selectTeam);
+          if (isTeamEliminated(state.teams[nextIdx]?.id)) return;
+          state.activeTeamIdx = nextIdx;
           saveHostState();
           HostNet.pushState();
           renderBoard();
@@ -2753,6 +3215,8 @@
           const cat = state.boards[team.level][slot];
           if (!cat || cat.played) return;
           const activeBal = getBalancedParams();
+          const bonusSec = getKoBonusSeconds(team);
+          const roundSec = activeBal.effectiveSeconds + bonusSec;
           const chosenWords = shuffle(cat.terms).slice(0, Math.min(activeBal.termsPerCat, cat.terms.length));
           state.currentRound = {
             teamIdx: state.activeTeamIdx,
@@ -2760,10 +3224,12 @@
             slot: slot,
             title: cat.title,
             isTop: slot === 0,
+            isTiebreak: false,
+            koBonusSec: bonusSec,
             items: chosenWords.map(w => ({ word: w, status: "pending" })),
             queue: chosenWords.map((_, idx) => idx),
-            timeLeft: activeBal.effectiveSeconds,
-            totalTime: activeBal.effectiveSeconds,
+            timeLeft: roundSec,
+            totalTime: roundSec,
             paused: false
           };
           state.lastEvent = null;
@@ -2781,12 +3247,23 @@
         render();
       });
 
-      document.getElementById("btn-go-final").addEventListener("click", () => {
-        state.screen = "final_setup";
-        saveHostState();
-        HostNet.pushState();
-        render();
-      });
+      const goFinalBtn = document.getElementById("btn-go-final");
+      if (goFinalBtn) {
+        goFinalBtn.addEventListener("click", () => {
+          state.screen = "final_setup";
+          saveHostState();
+          HostNet.pushState();
+          render();
+        });
+      }
+
+      const evalKoBtn = document.getElementById("btn-eval-ko");
+      if (evalKoBtn) {
+        evalKoBtn.addEventListener("click", () => {
+          AudioEngine.unlock();
+          evaluateKoPyramid();
+        });
+      }
     }
 
     function renderPreRound() {
@@ -2796,12 +3273,15 @@
 
       mainView.innerHTML = `
         <section class="panel" style="max-width:620px; width:100%; margin:auto; text-align:center; padding:32px 24px; display:flex; flex-direction:column; gap:16px; align-items:center;">
-          <span class="meta-tag"><span class="status-dot" style="background:${levelDotColor(team.level)}"></span>${levelLabel(team.level)}-Wissen</span>
-          <div class="muted">Gewählte Kategorie</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+            ${r.isTiebreak ? `<span class="meta-tag err">${ICONS.bolt} K.O.-Stechen · Zufalls-Kategorie</span>` : `<span class="meta-tag"><span class="status-dot" style="background:${levelDotColor(team.level)}"></span>${levelLabel(team.level)}-Wissen</span>`}
+            ${r.koBonusSec > 0 ? `<span class="meta-tag ok">+${r.koBonusSec} s Spitzenreiter-Bonus</span>` : ""}
+          </div>
+          <div class="muted">${r.isTiebreak ? `Stechen · ${esc(team.name)}` : "Gewählte Kategorie"}</div>
           <h1 style="margin:0; font-size:clamp(1.5rem, 4vw, 2rem); font-weight:500; color:var(--accent);">${esc(r.title)}</h1>
           <div style="width:100%; background:var(--bg-deep); border-radius:var(--r-card); padding:16px; border:1px solid var(--hairline);">
             <div style="font-size:1rem; margin-bottom:4px;"><strong style="font-weight:500;">${esc(roles.explainerName)}</strong> erklärt für <strong style="font-weight:500;">${esc(roles.guesserName)}</strong></div>
-            <div class="muted mono-num">${r.items.length} Begriffe · ${r.totalTime} Sekunden${r.isTop ? ` · Spitze (+${state.settings.bonusFullCategory} Bonus)` : ""}</div>
+            <div class="muted mono-num">${r.items.length} Begriffe · ${r.totalTime} Sekunden${r.isTop && !r.isTiebreak ? ` · Spitze (+${state.settings.bonusFullCategory} Bonus)` : ""}</div>
           </div>
           <div class="callout-quiet" style="width:100%; text-align:left;">
             ${state.analogMode ? ICONS.eye : ICONS.phone}
@@ -2817,8 +3297,9 @@
       `;
 
       document.getElementById("btn-cancel-round").addEventListener("click", () => {
+        const wasTb = !!r.isTiebreak;
         state.currentRound = null;
-        state.screen = "board";
+        state.screen = wasTb ? "ko_tiebreak" : "board";
         saveHostState();
         HostNet.pushState();
         render();
@@ -3062,20 +3543,486 @@
       document.getElementById("btn-commit-round").addEventListener("click", () => {
         const finalCorrect = r.items.filter(i => i.status === "correct").length;
         const finalAll = finalCorrect === r.items.length;
-        const finalBonus = (finalAll && r.isTop) ? state.settings.bonusFullCategory : (finalAll ? 1 : 0);
+        const finalBonus = (!r.isTiebreak && finalAll && r.isTop) ? state.settings.bonusFullCategory : (!r.isTiebreak && finalAll ? 1 : 0);
         const pts = finalCorrect + finalBonus;
-        team.score += pts;
-        team.turns += 1;
         const count = Math.max(getTeamJoinedPlayers(team.id).length, getTeamPlayers(team).length);
         team.explainerIdx = (team.explainerIdx + 1) % count;
 
+        if (r.isTiebreak && state.ko && state.ko.tiebreak) {
+          const tb = state.ko.tiebreak;
+          tb.scores[team.id] = pts;
+          tb.category = null;
+          tb.turnIdx += 1;
+          if (tb.turnIdx >= tb.tiedTeamIds.length) {
+            tb.phase = "results";
+          } else {
+            tb.phase = "spin";
+          }
+          state.currentRound = null;
+          state.lastEvent = null;
+          state.screen = "ko_tiebreak";
+          saveHostState();
+          HostNet.pushState();
+          render();
+          return;
+        }
+
+        team.score += pts;
+        team.turns += 1;
         const tile = state.boards[r.level][r.slot];
         if (tile) { tile.played = true; tile.playedBy = team.name; tile.pointsEarned = pts; }
 
-        state.activeTeamIdx = (r.teamIdx + 1) % state.teams.length;
+        state.activeTeamIdx = getNextActiveTeamIdx(r.teamIdx);
         state.currentRound = null;
         state.lastEvent = null;
+
+        // Auto-evaluate K.O. pyramid if all tiles on the board are played
+        const ko = ensureKoState();
+        const remAdult = (state.boards.adult || []).filter(c => !c.played).length;
+        const remKids = (state.boards.kids || []).filter(c => !c.played).length;
+        const allBoardPlayed = (state.boards[r.level] || []).filter(c => !c.played).length === 0;
+        if (ko.enabled && allBoardPlayed && getActiveKoTeams().every(t => t.turns > 0)) {
+          evaluateKoPyramid();
+          return;
+        }
+
         state.screen = "board";
+        saveHostState();
+        HostNet.pushState();
+        render();
+      });
+    }
+
+    // =========================================================================
+    // 8B. K.O.-MODUS ENGINE (Dynamic Elimination, Animated Stechen, Champion)
+    // =========================================================================
+    function evaluateKoPyramid() {
+      const ko = ensureKoState();
+      const active = getActiveKoTeams();
+      if (active.length <= 1) {
+        ko.winnerTeamId = active[0]?.id || state.teams[0]?.id;
+        state.screen = "ko_winner";
+        saveHostState();
+        HostNet.pushState();
+        render();
+        return;
+      }
+
+      const ranked = active
+        .map(t => ({ teamId: t.id, name: t.name, color: t.color, score: t.score, turns: t.turns, level: t.level }))
+        .sort((a, b) => b.score - a.score || a.turns - b.turns);
+
+      const minScore = Math.min(...ranked.map(x => x.score));
+      const bottom = ranked.filter(x => x.score === minScore);
+      const topScore = ranked[0].score;
+      const topGroup = ranked.filter(x => x.score === topScore);
+      // Winner of current pyramid gets +5 s next pyramid — ONLY if >2 teams will remain (not in Finale!)
+      const remainingAfterElim = active.length - 1;
+      const nextBonusTeamId = (remainingAfterElim > 2 && topGroup.length === 1) ? topGroup[0].teamId : null;
+
+      ko.elimReveal = {
+        stage: ko.stage,
+        isFinale: active.length <= 2,
+        nextIsFinale: remainingAfterElim <= 2,
+        ranked,
+        status: bottom.length === 1 ? "eliminated" : "tiebreak",
+        elimTeamId: bottom.length === 1 ? bottom[0].teamId : null,
+        tiedIds: bottom.length > 1 ? bottom.map(x => x.teamId) : [],
+        nextBonusTeamId
+      };
+      state.screen = "ko_elim";
+      saveHostState();
+      HostNet.pushState();
+      render();
+    }
+
+    function startKoTiebreak(tiedTeamIds) {
+      const ko = ensureKoState();
+      ko.tiebreak = {
+        tiedTeamIds: tiedTeamIds.slice(),
+        turnIdx: 0,
+        scores: {},
+        category: null,
+        phase: "spin" // "spin" | "results"
+      };
+      AudioEngine.clashHorn();
+      state.screen = "ko_tiebreak";
+      saveHostState();
+      HostNet.pushState();
+      render();
+    }
+
+    function eliminateKoTeamAndContinue(elimTeamId) {
+      const ko = ensureKoState();
+      if (elimTeamId && !ko.eliminatedTeamIds.includes(elimTeamId)) {
+        ko.eliminatedTeamIds.push(elimTeamId);
+      }
+      const remaining = getActiveKoTeams();
+      if (remaining.length <= 1) {
+        ko.winnerTeamId = remaining[0]?.id || null;
+        ko.elimReveal = null;
+        ko.tiebreak = null;
+        state.screen = "ko_winner";
+        AudioEngine.fanfare();
+        saveHostState();
+        HostNet.pushState();
+        render();
+        return;
+      }
+
+      // Advance to next harder pyramid with fresh 0 points for everyone
+      const nextBonus = remaining.length > 2 ? (ko.elimReveal?.nextBonusTeamId || null) : null;
+      ko.stage = (ko.stage || 1) + 1;
+      ko.bonusTeamId = (nextBonus && !ko.eliminatedTeamIds.includes(nextBonus)) ? nextBonus : null;
+      ko.elimReveal = null;
+      ko.tiebreak = null;
+
+      state.teams.forEach(t => {
+        t.score = 0;
+        t.turns = 0;
+      });
+      state.activeTeamIdx = state.teams.findIndex(t => !ko.eliminatedTeamIds.includes(t.id));
+      if (state.activeTeamIdx < 0) state.activeTeamIdx = 0;
+      dealBoard("adult");
+      dealBoard("kids");
+      state.screen = "board";
+      saveHostState();
+      HostNet.pushState();
+      render();
+    }
+
+    function renderKoElimination() {
+      stopTimer();
+      const ko = ensureKoState();
+      const ev = ko.elimReveal;
+      if (!ev) { state.screen = "board"; render(); return; }
+
+      const isTie = ev.status === "tiebreak";
+      const elimTeam = ev.ranked.find(x => x.teamId === ev.elimTeamId);
+
+      mainView.innerHTML = `
+        <section class="panel" style="max-width:780px; width:100%; margin:auto; padding:28px 24px; display:flex; flex-direction:column; gap:18px; align-items:center;">
+          <div style="text-align:center;">
+            <span class="meta-tag ${isTie ? "warn" : "err"}" style="margin-bottom:8px;">${ICONS.bolt} ${ev.isFinale ? "K.O.-Finale Auswertung" : `K.O.-Entscheidung · Pyramide ${ev.stage}`}</span>
+            <h1 id="ko-elim-headline" style="margin:6px 0 4px; font-size:clamp(1.6rem, 4.2vw, 2.35rem); font-weight:600;">Spannung steigt…</h1>
+            <div id="ko-elim-sub" class="muted">Die Plätze werden nacheinander aufgedeckt</div>
+          </div>
+
+          <div class="ko-rank-list" id="ko-rank-list">
+            ${ev.ranked.map((item, idx) => {
+              const isElim = item.teamId === ev.elimTeamId;
+              const isTiedBottom = ev.tiedIds.includes(item.teamId);
+              const isLeaderBonus = !ev.isFinale && !ev.nextIsFinale && ev.nextBonusTeamId === item.teamId;
+              return `
+                <div class="ko-rank-card" data-ko-rank-idx="${idx}" data-ko-role="${isElim ? "danger" : (isTiedBottom ? "tie" : (isLeaderBonus ? "leader" : "safe"))}">
+                  <div style="display:flex; align-items:center; gap:14px; min-width:0;">
+                    <span class="mono-num" style="font-size:1.35rem; font-weight:600; color:var(--text-muted); width:28px;">#${idx + 1}</span>
+                    <span class="status-dot" style="background:${item.color}; width:12px; height:12px;"></span>
+                    <div style="min-width:0;">
+                      <div style="font-size:1.14rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(item.name)}</div>
+                      <div class="muted" style="font-size:0.82rem;">${item.turns} ${item.turns === 1 ? "Runde" : "Runden"} gespielt</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:12px; flex-shrink:0;">
+                    <span class="mono-num" style="font-size:1.6rem; font-weight:600;">${item.score} <span style="font-size:0.85rem; color:var(--text-muted);">Pkt</span></span>
+                    ${isElim
+                      ? `<span class="ko-stamp">${ICONS.x} Raus</span>`
+                      : (isTiedBottom
+                        ? `<span class="meta-tag warn" style="font-weight:600;">${ICONS.bolt} Stechen</span>`
+                        : (isLeaderBonus
+                          ? `<span class="meta-tag ok">${ICONS.star} Weiter · +5 s</span>`
+                          : `<span class="meta-tag ok">${ICONS.check} Weiter</span>`))}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div id="ko-elim-actions" style="width:100%; opacity:0; transition:opacity 320ms var(--ease); display:flex; flex-direction:column; gap:10px;">
+            ${ev.nextIsFinale && !ev.isFinale ? `
+              <div class="callout-quiet" style="justify-content:center; text-align:center;">
+                ${ICONS.trophy} <span>Ab der nächsten Pyramide startet das <strong>große Finale</strong> der letzten 2 Teams – ohne Extras (+5 s entfällt).</span>
+              </div>
+            ` : ""}
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <button id="btn-ko-back-board" class="btn btn-secondary" style="flex:1 1 150px;" type="button">${ICONS.arrowLeft} Zurück</button>
+              ${isTie ? `
+                <button id="btn-ko-start-tb" class="btn btn-primary" style="flex:2 1 240px; min-height:52px; font-size:1.05rem;" type="button">${ICONS.bolt} Stechen starten ${ICONS.arrowRight}</button>
+              ` : `
+                <button id="btn-ko-next-stage" class="btn btn-primary" style="flex:2 1 240px; min-height:52px; font-size:1.05rem;" type="button">
+                  ${ev.isFinale ? `${ICONS.trophy} Turniersieger küren` : (ev.nextIsFinale ? `${ICONS.trophy} Weiter zum großen Finale` : `Weiter zu Pyramide ${ev.stage + 1}`)} ${ICONS.arrowRight}
+                </button>
+              `}
+            </div>
+          </div>
+        </section>
+      `;
+
+      // Dramatic staggered sequential reveal from 1st place down to the elimination/tiebreak reveal
+      const cards = Array.from(mainView.querySelectorAll("[data-ko-rank-idx]"));
+      const headline = document.getElementById("ko-elim-headline");
+      const sub = document.getElementById("ko-elim-sub");
+      const actions = document.getElementById("ko-elim-actions");
+
+      cards.forEach((card, i) => {
+        const isLast = i === cards.length - 1;
+        const delay = 320 + i * 620 + (isLast ? 480 : 0);
+        setTimeout(() => {
+          const role = card.dataset.koRole;
+          card.classList.add("revealed");
+          if (role === "leader") card.classList.add("is-leader");
+          else if (role === "safe") card.classList.add("is-safe");
+          else if (role === "danger") card.classList.add("is-danger");
+          else if (role === "tie") card.classList.add("is-tie");
+
+          if (isLast) {
+            if (isTie) {
+              AudioEngine.clashHorn();
+              triggerScreenFlash("skip");
+              if (headline) headline.textContent = "Gleichstand – Stechen!";
+              if (sub) sub.textContent = "Die punktgleichen Teams treten jetzt mit je einer Zufalls-Kategorie gegeneinander an.";
+            } else {
+              AudioEngine.elimBoom();
+              triggerScreenFlash("taboo");
+              if (headline) headline.textContent = `${elimTeam ? elimTeam.name : "Letzter Platz"} fliegt raus!`;
+              if (sub) sub.textContent = ev.isFinale ? "Damit steht der Turniersieger fest!" : "Die übrigen Teams starten in der nächsten Pyramide wieder bei 0 Punkten.";
+            }
+            if (actions) actions.style.opacity = "1";
+          } else {
+            AudioEngine.tensionTick(i);
+          }
+        }, delay);
+      });
+
+      document.getElementById("btn-ko-back-board").addEventListener("click", () => {
+        ko.elimReveal = null;
+        state.screen = "board";
+        saveHostState();
+        HostNet.pushState();
+        render();
+      });
+
+      const tbBtn = document.getElementById("btn-ko-start-tb");
+      if (tbBtn) tbBtn.addEventListener("click", () => startKoTiebreak(ev.tiedIds));
+
+      const nextBtn = document.getElementById("btn-ko-next-stage");
+      if (nextBtn) nextBtn.addEventListener("click", () => eliminateKoTeamAndContinue(ev.elimTeamId));
+    }
+
+    function renderKoTiebreak() {
+      stopTimer();
+      const ko = ensureKoState();
+      const tb = ko.tiebreak;
+      if (!tb) { state.screen = "board"; render(); return; }
+
+      const tiedTeams = tb.tiedTeamIds.map(id => state.teams.find(t => t.id === id)).filter(Boolean);
+
+      // Phase 2: Stechen Results Comparison
+      if (tb.phase === "results") {
+        const scored = tiedTeams.map(t => ({ team: t, score: tb.scores[t.id] || 0 })).sort((a, b) => b.score - a.score);
+        const minTb = Math.min(...scored.map(s => s.score));
+        const losers = scored.filter(s => s.score === minTb);
+        const stillTied = losers.length > 1;
+        const elimTeam = !stillTied ? losers[0].team : null;
+
+        mainView.innerHTML = `
+          <section class="panel" style="max-width:760px; width:100%; margin:auto; padding:28px 24px; display:flex; flex-direction:column; gap:18px; align-items:center; text-align:center;">
+            <span class="meta-tag ${stillTied ? "warn" : "err"}">${ICONS.bolt} Stechen – Entscheidung</span>
+            <h1 style="margin:0; font-size:clamp(1.6rem, 4.2vw, 2.3rem); font-weight:600;">
+              ${stillTied ? "Wieder Gleichstand – Neues Stechen!" : `${esc(elimTeam.name)} fliegt im Stechen raus!`}
+            </h1>
+            <div class="ko-clash-grid">
+              ${scored.map(s => {
+                const isLoser = losers.some(l => l.team.id === s.team.id);
+                return `
+                  <div class="ko-clash-card ${isLoser && !stillTied ? "is-loser-tb" : ""}">
+                    <div style="display:flex; align-items:center; justify-content:center; gap:8px; font-weight:600; font-size:1.1rem;">
+                      <span class="status-dot" style="background:${s.team.color}; width:11px; height:11px;"></span>
+                      ${esc(s.team.name)}
+                    </div>
+                    <div class="mono-num" style="font-size:2.4rem; font-weight:600; color:${isLoser ? "var(--berry)" : "var(--pine)"};">${s.score}</div>
+                    <div>${isLoser && !stillTied ? `<span class="ko-stamp">${ICONS.x} Ausgeschieden</span>` : (stillTied ? `<span class="meta-tag warn">Nochmals stechen</span>` : `<span class="meta-tag ok">${ICONS.check} Gerettet</span>`)}</div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            <div style="width:100%; margin-top:6px;">
+              ${stillTied ? `
+                <button id="btn-tb-rematch" class="btn btn-primary btn-block" style="min-height:52px; font-size:1.05rem;" type="button">${ICONS.bolt} Neues Stechen starten ${ICONS.arrowRight}</button>
+              ` : `
+                <button id="btn-tb-finish" class="btn btn-primary btn-block" style="min-height:52px; font-size:1.05rem;" type="button">
+                  ${getActiveKoTeams().length <= 2 ? `${ICONS.trophy} Turniersieger küren` : `Weiter zur nächsten Pyramide`} ${ICONS.arrowRight}
+                </button>
+              `}
+            </div>
+          </section>
+        `;
+
+        if (!stillTied) { AudioEngine.elimBoom(); triggerScreenFlash("taboo"); }
+        else { AudioEngine.clashHorn(); }
+
+        const rematchBtn = document.getElementById("btn-tb-rematch");
+        if (rematchBtn) rematchBtn.addEventListener("click", () => startKoTiebreak(losers.map(l => l.team.id)));
+        const finishBtn = document.getElementById("btn-tb-finish");
+        if (finishBtn) finishBtn.addEventListener("click", () => eliminateKoTeamAndContinue(elimTeam.id));
+        return;
+      }
+
+      // Phase 1: Spin Random Category & Play for Current Tied Team
+      const currentTeam = tiedTeams[tb.turnIdx] || tiedTeams[0];
+      const currentTeamIdx = state.teams.findIndex(t => t.id === currentTeam.id);
+      const roles = getActiveExplainerAndGuesser(currentTeam);
+      const bal = getBalancedParams();
+
+      mainView.innerHTML = `
+        <section class="panel" style="max-width:780px; width:100%; margin:auto; padding:28px 24px; display:flex; flex-direction:column; gap:18px; align-items:center; text-align:center;">
+          <span class="meta-tag err">${ICONS.bolt} K.O.-Stechen · Runde ${tb.turnIdx + 1} von ${tiedTeams.length}</span>
+          <h1 style="margin:0; font-size:clamp(1.6rem, 4.2vw, 2.3rem); font-weight:600;">Entscheidungs-Stechen</h1>
+          <div class="muted">Jedes beteiligte Team erklärt eine zufällige Kategorie (ohne Extras). Wer weniger Punkte holt, fliegt raus.</div>
+
+          <div class="ko-clash-grid">
+            ${tiedTeams.map((t, i) => {
+              const done = tb.scores[t.id] !== undefined;
+              const isCur = i === tb.turnIdx;
+              return `
+                <div class="ko-clash-card ${isCur ? "is-active-tb" : ""}">
+                  <div style="display:flex; align-items:center; justify-content:center; gap:8px; font-weight:600;">
+                    <span class="status-dot" style="background:${t.color}; width:10px; height:10px;"></span>
+                    ${esc(t.name)}
+                  </div>
+                  <div class="mono-num" style="font-size:1.7rem; font-weight:600;">${done ? `${tb.scores[t.id]} Pkt` : (isCur ? "Jetzt dran" : "Wartet")}</div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div id="ko-roulette-box" class="ko-roulette-box">
+            <div class="muted" style="margin-bottom:6px;">Zufällige Kategorie für <strong style="color:var(--text);">${esc(currentTeam.name)}</strong> (${esc(roles.explainerName)} → ${esc(roles.guesserName)})</div>
+            <div id="ko-roulette-title" style="font-size:clamp(1.35rem, 3.5vw, 1.9rem); font-weight:600; color:var(--accent);">
+              ${tb.category ? esc(tb.category.title) : "Kategorie noch nicht gezogen"}
+            </div>
+          </div>
+
+          <div style="width:100%; display:flex; gap:12px; flex-wrap:wrap;">
+            <button id="btn-tb-spin" class="btn btn-secondary" style="flex:1 1 200px; min-height:50px;" type="button">${ICONS.shuffle} ${tb.category ? "Andere Zufalls-Kategorie" : "Zufalls-Kategorie auslosen"}</button>
+            <button id="btn-tb-play" class="btn btn-primary" style="flex:2 1 240px; min-height:50px; font-size:1.04rem;" type="button" ${tb.category ? "" : "disabled"}>
+              ${ICONS.play} Stechen-Runde vorbereiten ${ICONS.arrowRight}
+            </button>
+          </div>
+        </section>
+      `;
+
+      const spinBtn = document.getElementById("btn-tb-spin");
+      const playBtn = document.getElementById("btn-tb-play");
+      const box = document.getElementById("ko-roulette-box");
+      const titleEl = document.getElementById("ko-roulette-title");
+
+      spinBtn.addEventListener("click", () => {
+        AudioEngine.unlock();
+        const pool = getPoolForLevel(currentTeam.level);
+        const used = state.usedCategoryIds[currentTeam.level] || [];
+        let avail = pool.filter(c => !used.includes(c.id));
+        if (avail.length === 0) avail = pool.slice();
+        const finalCat = shuffle(avail)[0];
+
+        spinBtn.disabled = true;
+        playBtn.disabled = true;
+        box.classList.add("spinning");
+
+        let ticks = 0;
+        const maxTicks = 12;
+        const stepSpin = () => {
+          ticks++;
+          const preview = pool[Math.floor(Math.random() * pool.length)];
+          if (ticks < maxTicks) {
+            titleEl.textContent = preview.title;
+            AudioEngine.tensionTick(ticks % 6);
+            setTimeout(stepSpin, 60 + ticks * 16);
+          } else {
+            box.classList.remove("spinning");
+            titleEl.textContent = finalCat.title;
+            AudioEngine.ding();
+            tb.category = finalCat;
+            state.usedCategoryIds[currentTeam.level] = [...used, finalCat.id];
+            spinBtn.disabled = false;
+            playBtn.disabled = false;
+            saveHostState();
+            HostNet.pushState();
+          }
+        };
+        stepSpin();
+      });
+
+      playBtn.addEventListener("click", () => {
+        if (!tb.category) return;
+        AudioEngine.unlock();
+        const chosenWords = shuffle(tb.category.terms).slice(0, Math.min(bal.termsPerCat, tb.category.terms.length));
+        state.activeTeamIdx = currentTeamIdx >= 0 ? currentTeamIdx : 0;
+        state.currentRound = {
+          teamIdx: state.activeTeamIdx,
+          level: currentTeam.level,
+          slot: -1,
+          title: tb.category.title,
+          isTop: false,
+          isTiebreak: true,
+          koBonusSec: 0,
+          items: chosenWords.map(w => ({ word: w, status: "pending" })),
+          queue: chosenWords.map((_, idx) => idx),
+          timeLeft: bal.effectiveSeconds,
+          totalTime: bal.effectiveSeconds,
+          paused: false
+        };
+        state.lastEvent = null;
+        state.screen = "pre_round";
+        saveHostState();
+        HostNet.pushState();
+        render();
+      });
+    }
+
+    function renderKoWinner() {
+      stopTimer();
+      const ko = ensureKoState();
+      const winner = state.teams.find(t => t.id === ko.winnerTeamId) || getActiveKoTeams()[0] || state.teams[0];
+      const elimOrder = (ko.eliminatedTeamIds || []).map(id => state.teams.find(t => t.id === id)).filter(Boolean).reverse();
+      const podium = [winner, ...elimOrder];
+
+      mainView.innerHTML = `
+        <section class="panel" style="max-width:760px; width:100%; margin:auto; padding:36px 24px; display:flex; flex-direction:column; gap:20px; align-items:center; text-align:center;">
+          <div style="width:68px; height:68px; border-radius:50%; background:var(--accent-tint); border:2px solid var(--accent-border); display:grid; place-items:center; color:var(--accent); animation:koChampionFloat 2.4s ease-in-out infinite;">
+            ${ICONS.trophy}
+          </div>
+          <div>
+            <span class="meta-tag ok" style="margin-bottom:8px;">K.O.-Turniersieger</span>
+            <h1 style="margin:6px 0 4px; font-size:clamp(2rem, 5vw, 3rem); font-weight:600; color:var(--accent);">${esc(winner.name)}</h1>
+            <div class="secondary">${esc((winner.players || []).join(" · "))}</div>
+          </div>
+
+          <div class="ko-rank-list" style="max-width:520px;">
+            ${podium.map((t, idx) => `
+              <div class="ko-rank-card revealed ${idx === 0 ? "is-leader" : ""}" style="opacity:1; transform:none;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="mono-num" style="font-weight:600; color:${idx === 0 ? "var(--accent)" : "var(--text-muted)"};">Platz ${idx + 1}</span>
+                  <span class="status-dot" style="background:${t.color};"></span>
+                  <span style="font-weight:500;">${esc(t.name)}</span>
+                </div>
+                <span class="meta-tag ${idx === 0 ? "ok" : ""}">${idx === 0 ? "Sieger" : "Ausgeschieden"}</span>
+              </div>
+            `).join("")}
+          </div>
+
+          <button id="btn-ko-restart" class="btn btn-primary" style="min-height:50px; padding:0 28px;" type="button">${ICONS.rotate} Neues Turnier im Setup starten</button>
+        </section>
+      `;
+
+      document.getElementById("btn-ko-restart").addEventListener("click", () => {
+        ko.stage = 1;
+        ko.eliminatedTeamIds = [];
+        ko.bonusTeamId = null;
+        ko.elimReveal = null;
+        ko.tiebreak = null;
+        ko.winnerTeamId = null;
+        state.screen = "setup";
         saveHostState();
         HostNet.pushState();
         render();
@@ -3397,7 +4344,8 @@
               <input id="p-code-input" class="input-field player-input-big mono-num" inputmode="numeric" maxlength="5" placeholder="4829" value="${esc(playerSession.roomCode)}" style="font-size:1.85rem; letter-spacing:0.18em; text-align:center;" />
               ${playerSession.error ? `<div class="meta-tag err">${ICONS.x} ${esc(playerSession.error)}</div>` : ""}
               <button id="btn-p-code" class="btn btn-primary btn-block player-cta-big" type="button">Beitreten ${ICONS.arrowRight}</button>
-              <div style="margin-top:12px; padding-top:14px; border-top:1px solid var(--hairline); display:flex; justify-content:center;">
+              <button id="btn-p-tutorial" class="btn btn-secondary btn-block" type="button">${ICONS.video} Erklär-Video ansehen (Spiel &amp; Handy)</button>
+              <div style="margin-top:8px; padding-top:14px; border-top:1px solid var(--hairline); display:flex; justify-content:center;">
                 <button id="btn-host-lobby" class="btn btn-secondary btn-sm" type="button">${ICONS.tv} Lobby hosten (iPad)</button>
               </div>
             </div>
@@ -3416,6 +4364,7 @@
           }
         };
         document.getElementById("btn-p-code").addEventListener("click", submitCode);
+        document.getElementById("btn-p-tutorial").addEventListener("click", () => openVideoModal("basis"));
         inp.addEventListener("keydown", e => { if (e.key === "Enter") submitCode(); });
         document.getElementById("btn-host-lobby").addEventListener("click", async () => {
           state.role = "host";
@@ -3703,6 +4652,21 @@
         heroEyebrow = "Finale";
         heroTitle = isMyTeamsTurn ? "Ihr spielt das Finale" : "Die Final-Pyramide";
         heroSub = "Gleich startet die Finalrunde";
+      } else if (activeScreen === "ko_elim") {
+        heroEyebrow = hs.ko?.isFinale ? "K.O.-Finale · Auswertung" : `K.O.-Entscheidung · Pyramide ${hs.ko?.stage || 1}`;
+        heroTitle = "Schau auf den großen Bildschirm";
+        heroSub = "Gleich steht fest, wer weiterkommt und wer rausfliegt";
+      } else if (activeScreen === "ko_tiebreak") {
+        const inTb = (hs.ko?.tiebreak?.tiedTeamIds || []).includes(myTeam.id);
+        heroEyebrow = "K.O.-Stechen";
+        heroTitle = inTb ? "Ihr seid im Stechen!" : "Stechen läuft";
+        heroSub = inTb ? "Zufalls-Kategorie – wer weniger Punkte holt, fliegt raus" : "Schau auf das Display, wer im Stechen gewinnt";
+      } else if (activeScreen === "ko_winner") {
+        const winTeam = teams.find(t => t.id === hs.ko?.winnerTeamId) || teams[0];
+        const iWon = winTeam && winTeam.id === myTeam.id;
+        heroEyebrow = "K.O.-Turnier beendet";
+        heroTitle = iWon ? "Ihr habt gewonnen!" : `Sieger: ${winTeam ? winTeam.name : ""}`;
+        heroSub = iWon ? "Herzlichen Glückwunsch zum Turniersieg" : "Danke fürs Mitspielen";
       } else if (activeScreen === "final_summary" && hs.finalRound) {
         const solved = hs.finalRound.counts?.correct || 0;
         heroEyebrow = "Finale beendet";
@@ -3710,6 +4674,12 @@
         heroSub = esc(playingTeam.name);
       } else {
         heroTitle = isMyTeamsTurn ? "Ihr seid gerade am Zug" : "Ihr seid gerade nicht am Zug";
+      }
+
+      if (hs?.ko?.enabled && (hs.ko.eliminatedTeamIds || []).includes(myTeam.id) && activeScreen !== "ko_winner" && activeScreen !== "setup") {
+        heroEyebrow = "Ausgeschieden · Zuschauer-Modus";
+        heroTitle = `${myTeam.name} ist raus`;
+        heroSub = "Du kannst das Turnier live weiter verfolgen";
       }
 
       const teamMembers = (rd.players || []).filter(p => p.teamId === myTeam.id && p.name);
@@ -3754,6 +4724,40 @@
     // 10. MODALS (Rules & Custom Categories)
     // =========================================================================
     function closeModal() { modalRoot.classList.add("hidden"); modalRoot.innerHTML = ""; }
+
+    function openVideoModal(kind) {
+      const isKo = kind === "ko";
+      const src = isKo ? "tutorial-ko.mp4" : "tutorial-basis.mp4";
+      const title = isKo ? "K.O.-Modus · Erklär-Video" : "Die Pyramide · Erklär-Video";
+      const sub = isKo
+        ? "So laufen steigende Pyramiden, +5-Sekunden-Bonus, K.O.-Entscheidung und Stechen ab."
+        : "So funktioniert das Spiel am großen Bildschirm und auf deinem Handy.";
+      modalRoot.classList.remove("hidden");
+      modalRoot.innerHTML = `
+        <div class="modal-card video-modal-card">
+          <div class="section-header" style="margin-bottom:0;">
+            <div>
+              <h2 class="section-title">${ICONS.video} ${esc(title)}</h2>
+              <div class="muted" style="margin-top:2px;">${esc(sub)}</div>
+            </div>
+            <button id="modal-close" class="icon-btn" type="button" style="padding:0 10px;">${ICONS.x}</button>
+          </div>
+          <video id="tutorial-video-player" class="tutorial-video-el" controls playsinline preload="metadata" src="${src}">
+            Dein Browser unterstützt kein MP4-Video.
+          </video>
+          <div style="display:flex; justify-content:flex-end;">
+            <button id="modal-ok" class="btn btn-primary" type="button">Schließen</button>
+          </div>
+        </div>
+      `;
+      const stopAndClose = () => {
+        const v = document.getElementById("tutorial-video-player");
+        if (v) { try { v.pause(); v.currentTime = 0; } catch (e) {} }
+        closeModal();
+      };
+      document.getElementById("modal-close").onclick = stopAndClose;
+      document.getElementById("modal-ok").onclick = stopAndClose;
+    }
 
     function openRulesModal() {
       modalRoot.classList.remove("hidden");
@@ -3856,6 +4860,8 @@
     document.getElementById("btn-sound").addEventListener("click", () => { state.sound = !state.sound; AudioEngine.enabled = state.sound; if (state.sound) AudioEngine.ding(); saveHostState(); applyPreferences(); });
     document.getElementById("btn-theme").addEventListener("click", () => { state.theme = state.theme === "light" ? "dark" : "light"; saveHostState(); applyPreferences(); });
     document.getElementById("btn-rules").addEventListener("click", openRulesModal);
+    document.getElementById("btn-tutorial").addEventListener("click", () => openVideoModal("basis"));
+    document.getElementById("btn-ko-tutorial-top").addEventListener("click", () => openVideoModal("ko"));
     document.getElementById("btn-custom").addEventListener("click", openCustomModal);
     document.getElementById("btn-close-room").addEventListener("click", async () => {
       await HostNet.closeAndRecreateRoom();
@@ -3900,6 +4906,197 @@
     // Boot: EVERYONE starts on Code-Eingabe unless ?host=1 is set
     (async function boot() {
       const params = new URLSearchParams(location.search);
+      const demo = params.get("demo");
+      if (demo) {
+        HostNet.serverMode = "cloudflare";
+        HostNet.hasServer = true;
+        HostNet.roomCode = "4829";
+        HostNet.peerReady = true;
+        HostNet.lanIp = "";
+        state = createDefaultState();
+        state.snow = true;
+        state.teams = [
+          { id: "t1", name: "Team Tannenbaum", players: ["Anna", "Lukas"], level: "adult", manualLevel: false, score: 12, turns: 2, explainerIdx: 0, color: TEAM_COLORS[0] },
+          { id: "t2", name: "Team Schneemann", players: ["Mia", "Ben"], level: "kids", manualLevel: false, score: 9, turns: 2, explainerIdx: 0, color: TEAM_COLORS[1] },
+          { id: "t3", name: "Team Rentier", players: ["Oma", "Tom"], level: "adult", manualLevel: false, score: 9, turns: 2, explainerIdx: 0, color: TEAM_COLORS[2] },
+          { id: "t4", name: "Team Stern", players: ["Lisa", "Max"], level: "adult", manualLevel: false, score: 4, turns: 2, explainerIdx: 0, color: TEAM_COLORS[3] }
+        ];
+        HostNet.joinedPlayers = [
+          { clientId: "c1", name: "Anna", teamId: "t1", level: "adult", joinedAt: 1 },
+          { clientId: "c2", name: "Lukas", teamId: "t1", level: "adult", joinedAt: 2 },
+          { clientId: "c3", name: "Mia", teamId: "t2", level: "kids", joinedAt: 3 },
+          { clientId: "c4", name: "Ben", teamId: "t2", level: "kids", joinedAt: 4 },
+          { clientId: "c5", name: "Oma", teamId: "t3", level: "adult", joinedAt: 5 },
+          { clientId: "c6", name: "Tom", teamId: "t3", level: "adult", joinedAt: 6 },
+          { clientId: "c7", name: "Lisa", teamId: "t4", level: "adult", joinedAt: 7 },
+          { clientId: "c8", name: "Max", teamId: "t4", level: "adult", joinedAt: 8 }
+        ];
+        const fakeHostUrl = "https://kaputzekings.github.io/die-pyramide";
+        const origGetJoinLinks = getJoinLinks;
+        // Override displayed join URL in demo captures to the real GitHub Pages address
+        state.role = demo.startsWith("ph_") ? "player" : "host";
+        dealBoard("adult");
+        dealBoard("kids");
+        const setSampleRound = (isGreen) => {
+          state.currentRound = {
+            teamIdx: 0, level: "adult", slot: 3, title: "Weihnachten & Winter", isTop: false, isTiebreak: false, koBonusSec: 0,
+            items: [
+              { word: "Adventskranz", status: "correct" },
+              { word: "Glühwein", status: "correct" },
+              { word: "Spekulatius", status: "pending" },
+              { word: "Mistelzweig", status: "pending" },
+              { word: "Christstollen", status: "pending" },
+              { word: "Nussknacker", status: "pending" },
+              { word: "Lebkuchenhaus", status: "pending" }
+            ],
+            queue: [2, 3, 4, 5, 6], timeLeft: 44, totalTime: 60, paused: false
+          };
+          if (isGreen) state.lastEvent = { type: "correct", label: "Richtig", seq: 7 };
+        };
+
+        if (demo === "tv_setup") { state.screen = "setup"; state.teams.forEach(t => { t.score = 0; t.turns = 0; }); }
+        else if (demo === "tv_board") { state.screen = "board"; }
+        else if (demo === "tv_preround") { setSampleRound(false); state.screen = "pre_round"; }
+        else if (demo === "tv_playing") { setSampleRound(false); state.screen = "playing"; }
+        else if (demo === "tv_playing_green") { setSampleRound(true); state.screen = "playing"; }
+        else if (demo === "tv_finale") {
+          state.finalRound = {
+            teamIdx: 0, activeIdx: 2, timeLeft: 38, totalTime: 60, paused: false,
+            bricks: [
+              { idx: 0, tier: 1, title: "Rote Lebensmittel", status: "solved" },
+              { idx: 1, tier: 1, title: "Dinge aus Holz", status: "solved" },
+              { idx: 2, tier: 2, title: "Berufe mit Uniform", status: "open" },
+              { idx: 3, tier: 2, title: "Dinge im Badezimmer", status: "open" },
+              { idx: 4, tier: 2, title: "Kleidung für den Winter", status: "open" },
+              { idx: 5, tier: 3, title: "Dinge mit Zähnen", status: "open" }
+            ]
+          };
+          state.screen = "final_playing";
+        }
+        else if (demo === "tv_ko_setup") {
+          state.ko.enabled = true; state.screen = "setup";
+          state.teams.forEach(t => { t.score = 0; t.turns = 0; });
+        }
+        else if (demo === "tv_ko_board_p2") {
+          state.ko.enabled = true; state.ko.stage = 2; state.ko.eliminatedTeamIds = ["t4"]; state.ko.bonusTeamId = "t1";
+          state.teams.forEach(t => { t.score = 0; t.turns = 0; });
+          dealBoard("adult"); dealBoard("kids");
+          state.screen = "board";
+        }
+        else if (demo === "tv_ko_elim") {
+          state.ko.enabled = true; state.ko.stage = 1;
+          evaluateKoPyramid();
+        }
+        else if (demo === "tv_ko_tiebreak") {
+          state.ko.enabled = true; state.ko.stage = 2; state.ko.eliminatedTeamIds = ["t4"];
+          state.ko.tiebreak = {
+            tiedTeamIds: ["t2", "t3"], turnIdx: 0, scores: {},
+            category: BUILTIN_VORRUNDE_ADULT[3], phase: "spin"
+          };
+          state.screen = "ko_tiebreak";
+        }
+        else if (demo === "tv_ko_finale") {
+          state.ko.enabled = true; state.ko.stage = 3; state.ko.eliminatedTeamIds = ["t4", "t3"]; state.ko.bonusTeamId = null;
+          state.teams[0].score = 7; state.teams[1].score = 6;
+          dealBoard("adult"); dealBoard("kids");
+          state.screen = "board";
+        }
+        else if (demo === "tv_ko_winner") {
+          state.ko.enabled = true; state.ko.stage = 3; state.ko.eliminatedTeamIds = ["t4", "t3", "t2"]; state.ko.winnerTeamId = "t1";
+          state.screen = "ko_winner";
+        }
+        else if (demo.startsWith("ph_")) {
+          playerSession.roomCode = "4829";
+          playerSession.name = "Anna";
+          playerSession.teamId = "t1";
+          playerSession.level = "adult";
+          state.screen = "setup";
+          if (demo === "ph_code") { playerSession.step = "code"; playerSession.roomCode = "4829"; }
+          else if (demo === "ph_name") { playerSession.step = "name"; }
+          else if (demo === "ph_team") { playerSession.step = "team"; }
+          else if (demo === "ph_level") { playerSession.step = "level"; }
+          else if (demo === "ph_lobby") { playerSession.step = "lobby"; }
+          else if (demo === "ph_explainer") {
+            playerSession.step = "lobby";
+            setSampleRound(false);
+            state.screen = "playing";
+            HostNet.joinedPlayers[0].clientId = MY_CLIENT_ID;
+          }
+          else if (demo === "ph_guesser") {
+            playerSession.step = "lobby";
+            playerSession.name = "Lukas";
+            setSampleRound(false);
+            state.screen = "playing";
+            HostNet.joinedPlayers[1].clientId = MY_CLIENT_ID;
+          }
+          else if (demo === "ph_waiting") {
+            playerSession.step = "lobby";
+            playerSession.name = "Mia";
+            playerSession.teamId = "t2";
+            setSampleRound(false);
+            state.screen = "playing";
+          }
+          else if (demo === "ph_ko_elim") {
+            playerSession.step = "lobby";
+            playerSession.name = "Lisa";
+            playerSession.teamId = "t4";
+            state.ko.enabled = true; state.ko.stage = 2; state.ko.eliminatedTeamIds = ["t4"];
+            state.screen = "board";
+          }
+          else if (demo === "ph_ko_tiebreak") {
+            playerSession.step = "lobby";
+            playerSession.name = "Mia";
+            playerSession.teamId = "t2";
+            state.ko.enabled = true; state.ko.stage = 2; state.ko.eliminatedTeamIds = ["t4"];
+            state.ko.tiebreak = { tiedTeamIds: ["t2", "t3"], turnIdx: 0, scores: {}, category: BUILTIN_VORRUNDE_ADULT[3], phase: "spin" };
+            state.screen = "ko_tiebreak";
+          }
+          playerSession.roomData = HostNet.buildPeerClientPayload(MY_CLIENT_ID);
+        }
+
+        SnowEngine.init();
+        render();
+        // Replace localhost link text in demo banner with real live GitHub Pages URL
+        mainView.querySelectorAll(".mono-num").forEach(el => {
+          if (el.textContent.includes("localhost") || el.textContent.includes("192.168")) {
+            el.textContent = fakeHostUrl + "/";
+          }
+        });
+        if (demo === "tv_playing_green") {
+          const stage = mainView.querySelector(".spectator-stage");
+          if (stage) { stage.style.backgroundColor = "rgba(63, 155, 110, 0.28)"; stage.style.borderColor = "var(--pine)"; }
+        }
+        if (demo === "tv_ko_setup") {
+          const banner = mainView.querySelector(".room-banner");
+          if (banner) banner.style.display = "none";
+        }
+        if (demo === "tv_ko_elim") {
+          // Immediately reveal all ranked cards & RAUS stamp for crisp screenshot capture
+          mainView.querySelectorAll("[data-ko-rank-idx]").forEach(card => {
+            card.style.opacity = "1";
+            card.style.transform = "none";
+            card.classList.add("revealed");
+            const role = card.dataset.koRole;
+            if (role === "leader") card.classList.add("is-leader");
+            else if (role === "safe") card.classList.add("is-safe");
+            else if (role === "danger") card.classList.add("is-danger");
+            else if (role === "tie") card.classList.add("is-tie");
+          });
+          mainView.querySelectorAll(".ko-stamp").forEach(st => {
+            st.style.animation = "none";
+            st.style.opacity = "1";
+            st.style.transform = "rotate(-3deg)";
+          });
+          const hl = document.getElementById("ko-elim-headline");
+          const sb = document.getElementById("ko-elim-sub");
+          const act = document.getElementById("ko-elim-actions");
+          if (hl) hl.textContent = "Team Stern fliegt raus!";
+          if (sb) sb.textContent = "Die übrigen Teams starten in der nächsten Pyramide wieder bei 0 Punkten.";
+          if (act) act.style.opacity = "1";
+        }
+        return;
+      }
+
       const urlRoom = (params.get("room") || "").replace(/\D/g, "");
       if (params.has("host")) {
         state.role = "host";

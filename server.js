@@ -78,7 +78,8 @@ function buildClientPayload(room, clientId) {
       explainerClientId: hs.explainerClientId || null,
       guesserClientId: hs.guesserClientId || null,
       explainerName: hs.explainerName || "",
-      guesserName: hs.guesserName || ""
+      guesserName: hs.guesserName || "",
+      ko: hs.ko || null
     },
     mySecret: isExplainer ? (hs.secretForExplainer || null) : null
   };
@@ -126,6 +127,38 @@ const server = http.createServer(async (req, res) => {
         "Cache-Control": "no-store"
       });
       res.end(html);
+    });
+    return;
+  }
+
+  if (req.method === "GET" && (pathname === "/tutorial-basis.mp4" || pathname === "/tutorial-ko.mp4")) {
+    const filePath = path.join(__dirname, path.basename(pathname));
+    fs.stat(filePath, (err, stat) => {
+      if (err || !stat.isFile()) {
+        res.writeHead(404);
+        res.end("Video not found");
+        return;
+      }
+      const range = req.headers.range;
+      if (range) {
+        const parts = range.replace(/bytes=/, "").split("-");
+        const start = parseInt(parts[0], 10) || 0;
+        const end = parts[1] ? parseInt(parts[1], 10) : stat.size - 1;
+        res.writeHead(206, {
+          "Content-Range": `bytes ${start}-${end}/${stat.size}`,
+          "Accept-Ranges": "bytes",
+          "Content-Length": end - start + 1,
+          "Content-Type": "video/mp4"
+        });
+        fs.createReadStream(filePath, { start, end }).pipe(res);
+      } else {
+        res.writeHead(200, {
+          "Content-Length": stat.size,
+          "Content-Type": "video/mp4",
+          "Accept-Ranges": "bytes"
+        });
+        fs.createReadStream(filePath).pipe(res);
+      }
     });
     return;
   }
