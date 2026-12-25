@@ -1288,7 +1288,7 @@
 
     function getJoinLinks(code) {
       const isLoopback = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-      const base = (isLoopback && HostNet.hasServer && HostNet.lanIp && HostNet.lanIp !== "localhost")
+      const base = (isLoopback && HostNet.hasServer && HostNet.serverMode === "local" && HostNet.lanIp && HostNet.lanIp !== "localhost")
         ? `http://${HostNet.lanIp}:${HostNet.port}`
         : `${location.origin}${location.pathname.replace(/index\.html$/, "")}`.replace(/\/$/, "");
       return {
@@ -1297,8 +1297,12 @@
       };
     }
 
-    // Host Room Network State (SSE via server.js, or PeerJS WebRTC fallback on static HTTPS hosts)
+    const CLOUDFLARE_RELAY_URL = "https://die-pyramide-relay.theopatz49.workers.dev";
+
+    // Host Room Network State (local server.js, Cloudflare Worker + DO, or PeerJS fallback)
     const HostNet = {
+      apiBase: "",
+      serverMode: "none", // "local" | "cloudflare" | "none"
       hasServer: false,
       lanIp: "localhost",
       port: 8766,
@@ -1320,6 +1324,9 @@
           { urls: "stun:stun1.l.google.com:19302" }
         ]
       },
+      apiUrl(path) {
+        return (this.apiBase || "") + path;
+      },
       syncMergedPlayers() {
         const byId = new Map();
         (this.serverPlayers || []).forEach(p => { if (p && p.clientId) byId.set(p.clientId, p); });
@@ -1330,16 +1337,32 @@
         applyJoinedPlayersToTeams(this.joinedPlayers);
       },
       async init() {
-        try {
-          const res = await fetch("/api/ping", { cache: "no-store" });
-          if (res.ok) {
-            const info = await res.json();
-            this.hasServer = true;
-            this.lanIp = info.lanIp || "localhost";
-            this.port = info.port || location.port || 8766;
-          }
-        } catch (e) {
-          this.hasServer = false;
+        const isStaticPages = (location.hostname || "").endsWith("github.io");
+        if (!isStaticPages) {
+          try {
+            const res = await fetch("/api/ping", { cache: "no-store" });
+            if (res.ok) {
+              const info = await res.json();
+              this.apiBase = "";
+              this.hasServer = true;
+              this.serverMode = "local";
+              this.lanIp = info.lanIp || "localhost";
+              this.port = info.port || location.port || 8766;
+            }
+          } catch (e) {}
+        }
+        if (!this.hasServer && CLOUDFLARE_RELAY_URL) {
+          try {
+            const res = await fetch(CLOUDFLARE_RELAY_URL + "/api/ping", { cache: "no-store" });
+            if (res.ok) {
+              const info = await res.json();
+              if (info && info.ok) {
+                this.apiBase = CLOUDFLARE_RELAY_URL;
+                this.hasServer = true;
+                this.serverMode = "cloudflare";
+              }
+            }
+          } catch (e) {}
         }
         if (typeof BroadcastChannel !== "undefined") {
           this.bc = new BroadcastChannel("die_pyramide_room_bc");
@@ -1354,7 +1377,7 @@
           try {
             const savedRoom = sessionStorage.getItem("pyramide_host_room");
             const parsedSaved = savedRoom ? JSON.parse(savedRoom) : null;
-            const res = await fetch("/api/room/create", {
+            const res = await fetch(this.apiUrl("/api/room/create"), {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
@@ -1369,8 +1392,10 @@
               try { sessionStorage.setItem("pyramide_host_room", JSON.stringify({ roomCode: data.roomCode, hostToken: data.hostToken })); } catch (e) {}
               this.openHostStream();
               render();
-              await this.initPeerHost();
-              render();
+              if (this.serverMode === "local") {
+                await this.initPeerHost();
+                render();
+              }
               return;
             }
           } catch (e) {}
@@ -1499,7 +1524,7 @@
       openHostStream() {
         if (!this.hasServer || !this.roomCode) return;
         if (this.sse) this.sse.close();
-        this.sse = new EventSource(`/api/stream?room=${encodeURIComponent(this.roomCode)}&clientId=${encodeURIComponent(MY_CLIENT_ID)}`);
+        this.sse = new EventSource(this.apiUrl(`/api/stream?room=${encodeURIComponent(this.roomCode)}&clientId=${encodeURIComponent(MY_CLIENT_ID)}`));
         this.sse.addEventListener("state", ev => {
           try {
             const payload = JSON.parse(ev.data);
@@ -1518,11 +1543,13 @@
         if (this.bc) {
           try { this.bc.postMessage({ type: "host_state", roomCode: this.roomCode, payload }); } catch (e) {}
         }
-        this.broadcastPeerStates();
+        if (this.serverMode !== "cloudflare") {
+          this.broadcastPeerStates();
+        }
         if (!this.hasServer) return;
         if (!this.roomCode || !this.hostToken) return;
         try {
-          await fetch("/api/room/host-state", {
+          await fetch(this.apiUrl("/api/room/host-state"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -1538,7 +1565,7 @@
         if (this.sse) { this.sse.close(); this.sse = null; }
         if (this.hasServer && this.roomCode && this.hostToken) {
           try {
-            await fetch("/api/room/close", {
+            await fetch(this.apiUrl("/api/room/close"), {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ roomCode: this.roomCode, hostToken: this.hostToken })
@@ -1800,7 +1827,7 @@
           return this.joinViaPeer();
         }
         try {
-          const res = await fetch("/api/room/join", {
+          const res = await fetch(HostNet.apiUrl("/api/room/join"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -1814,7 +1841,7 @@
           const data = await res.json();
           if (!res.ok || !data.ok) {
             if (res.status === 404) {
-              this.resetToJoin("Raum geschlossen oder ungültiger Code. Bitte neu beitreten.");
+              this.resetToJoin("Raum geschlossen oder ungültiger Code. Bitte Code prüfen.");
             } else {
               playerSession.error = data.error || "Raum nicht gefunden";
               render();
@@ -1939,7 +1966,7 @@
       openStream() {
         if (!HostNet.hasServer || !playerSession.roomCode) return;
         if (this.sse) this.sse.close();
-        this.sse = new EventSource(`/api/stream?room=${encodeURIComponent(playerSession.roomCode)}&clientId=${encodeURIComponent(MY_CLIENT_ID)}`);
+        this.sse = new EventSource(HostNet.apiUrl(`/api/stream?room=${encodeURIComponent(playerSession.roomCode)}&clientId=${encodeURIComponent(MY_CLIENT_ID)}`));
         this.sse.addEventListener("closed", () => {
           this.resetToJoin("Der Raum wurde geschlossen. Bitte neuen Code eingeben.");
         });
@@ -2307,7 +2334,7 @@
         ${!isAnalog ? `
           <section class="room-banner">
             <div style="flex:1 1 340px; min-width:0;">
-              <div class="meta-tag ${HostNet.peerReady ? "ok" : (HostNet.peerError ? "err" : "warn")}" style="margin-bottom:8px;">${ICONS.phone} ${HostNet.peerReady ? "Handy-Modus · Raum bereit" : (HostNet.peerError ? `Raum-Dienst Fehler (${esc(HostNet.peerError)})` : "Handy-Modus · Verbinde Raum…")}</div>
+              <div class="meta-tag ${HostNet.serverMode === "cloudflare" || HostNet.peerReady || (HostNet.hasServer && HostNet.serverMode === "local") ? "ok" : (HostNet.peerError ? "err" : "warn")}" style="margin-bottom:8px;">${ICONS.phone} ${HostNet.serverMode === "cloudflare" ? "Cloudflare · Raum bereit" : (HostNet.peerReady || (HostNet.hasServer && HostNet.serverMode === "local") ? "Handy-Modus · Raum bereit" : (HostNet.peerError ? `Raum-Dienst Fehler (${esc(HostNet.peerError)})` : "Handy-Modus · Verbinde Raum…"))}</div>
               <h1 style="margin:0 0 6px; font-size:1.35rem; font-weight:500;">Mit dem Handy beitreten</h1>
               <div class="secondary" style="margin-bottom:10px;">Alle Spieler öffnen diese Adresse am Handy und geben den Code ein:</div>
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -3786,12 +3813,19 @@
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible") return;
       if (state.role === "host") {
-        if (HostNet.peer && !HostNet.peer.destroyed && HostNet.peer.disconnected) {
+        if (HostNet.hasServer && HostNet.roomCode && (!HostNet.sse || HostNet.sse.readyState === EventSource.CLOSED)) {
+          HostNet.openHostStream();
+        }
+        if (HostNet.serverMode !== "cloudflare" && HostNet.peer && !HostNet.peer.destroyed && HostNet.peer.disconnected) {
           try { HostNet.peer.reconnect(); } catch (e) {}
         }
         HostNet.pushState();
-      } else if (state.role === "player" && !HostNet.hasServer && playerSession.step !== "code" && playerSession.roomCode) {
-        if (!PlayerNet.conn || !PlayerNet.conn.open) {
+      } else if (state.role === "player" && playerSession.step !== "code" && playerSession.roomCode) {
+        if (HostNet.hasServer) {
+          if (!PlayerNet.sse || PlayerNet.sse.readyState === EventSource.CLOSED) {
+            PlayerNet.joinOrUpdate({});
+          }
+        } else if (!PlayerNet.conn || !PlayerNet.conn.open) {
           PlayerNet.joinViaPeer(0);
         }
       }
