@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Die Pyramide" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <meta name="theme-color" content="#161513" />
   <title>Die Pyramide – Familienquiz</title>
   <style>
@@ -118,13 +121,57 @@
     #main-view { flex: 1; display: flex; flex-direction: column; gap: 14px; }
 
     @media (min-width: 768px) {
-      .app-shell { padding: 18px 24px 28px; gap: 16px; }
-      #main-view { gap: 16px; }
+      .app-shell { padding: 14px 22px 16px; gap: 12px; }
+      #main-view { gap: 12px; }
+
+      /* Rigid, scroll-free iPad / TV host stage */
+      html:has(body.is-host), body.is-host {
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+      }
+      body.is-host .app-shell {
+        height: 100dvh;
+        max-height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+        padding: calc(10px + env(safe-area-inset-top)) 22px calc(12px + env(safe-area-inset-bottom));
+        gap: 8px;
+      }
+      body.is-host { padding: 0; }
+      body.is-host .topbar { min-height: 40px; padding-bottom: 6px; gap: 6px; flex-shrink: 0; flex-wrap: nowrap; }
+      body.is-host .brand-title { font-size: 1rem; }
+      body.is-host .brand-sub { font-size: 0.74rem; }
+      body.is-host .topbar-actions { gap: 5px; flex-wrap: nowrap; }
+      body.is-host .icon-btn { height: 32px; padding: 0 8px; gap: 5px; font-size: 0.78rem; }
+      body.is-host .clock-pill { height: 32px; padding: 0 9px; font-size: 0.78rem; }
+      body.is-host .garland-strip { height: 14px; margin: -4px 0 -2px; flex-shrink: 0; }
+      body.is-host #main-view { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; gap: 9px; scrollbar-width: thin; }
+      body.is-host .panel { padding: 11px 15px; }
+      body.is-host .section-header { margin-bottom: 8px; }
+      body.is-host .room-banner { padding: 10px 15px; gap: 10px; flex-shrink: 0; }
+      body.is-host .room-code-box { font-size: clamp(1.45rem, 2.6vw, 1.95rem); padding: 5px 14px; }
+      body.is-host .team-card { padding: 8px 10px; gap: 5px; }
+      body.is-host .ko-card { padding: 9px 13px; margin-bottom: 10px !important; }
+      body.is-host .score-pill { padding: 8px 11px; }
+      body.is-host .score-points { font-size: 1.4rem; }
+      body.is-host .turn-banner { padding: 8px 14px; flex-shrink: 0; }
+      body.is-host .stage-container { flex: 1; min-height: 0; gap: 10px; }
+      body.is-host .word-card,
+      body.is-host .spectator-stage { flex: 1; min-height: 0; padding: 16px 20px; }
+      body.is-host .controls-bar .btn { min-height: 56px; }
+      body.is-host .review-list,
+      body.is-host .ko-rank-list { max-height: 46dvh; overflow-y: auto; }
+    }
+
+    @media (min-width: 768px) and (max-width: 1160px) {
+      body.is-host .icon-btn .btn-label-opt { display: none; }
     }
 
     @media (min-width: 1024px) {
-      .app-shell { padding: 20px 32px 32px; gap: 18px; }
-      #main-view { gap: 18px; }
+      .app-shell { padding: 16px 28px 18px; gap: 12px; }
+      #main-view { gap: 12px; }
+      body.is-host .app-shell { padding: calc(12px + env(safe-area-inset-top)) 28px calc(14px + env(safe-area-inset-bottom)); gap: 10px; }
     }
 
     .ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
@@ -469,7 +516,7 @@
       display: grid;
       grid-template-columns: repeat(var(--row-cols, 1), minmax(0, 1fr));
       gap: var(--pyr-gap);
-      width: calc((100% - (var(--pyr-rows) - 1) * var(--pyr-gap)) * var(--row-cols, 1) / var(--pyr-rows) + (var(--row-cols, 1) - 1) * var(--pyr-gap));
+      width: calc((100% - (var(--pyr-max-cols, var(--pyr-rows)) - 1) * var(--pyr-gap)) * var(--row-cols, 1) / var(--pyr-max-cols, var(--pyr-rows)) + (var(--row-cols, 1) - 1) * var(--pyr-gap));
       max-width: 100%;
     }
     .pyramid-row-1 { --row-cols: 1; }
@@ -522,8 +569,9 @@
     }
 
     @media (min-width: 1024px) {
-      .pyramid-tile { min-height: 112px; padding: 16px 12px; }
-      .pyramid-wrap.compact-tiles .pyramid-tile { min-height: 92px; padding: 12px 10px; }
+      .pyramid-tile { min-height: clamp(64px, 12vh, 102px); padding: 10px 10px; gap: 4px; }
+      .pyramid-wrap.compact-tiles .pyramid-tile { min-height: clamp(54px, 9vh, 80px); padding: 8px 8px; gap: 3px; }
+      .pyramid-wrap[data-rows="5"] .pyramid-tile { min-height: clamp(46px, 7.2vh, 64px); padding: 6px 6px; gap: 2px; }
     }
 
     /* Active Stage & Live Animations */
@@ -2679,7 +2727,7 @@
           break;
         }
         case "set_group_count":
-          if (state.screen === "setup") clickSel(`[data-group-count="${Number(p.count)}"]`);
+          if (state.screen === "setup") clickSel(`[data-team-count="${Number(p.count)}"]`);
           break;
         case "rename_team": {
           const idx = Number(p.idx);
@@ -2911,18 +2959,30 @@
       else if (maxTeamSize >= 4) { termsPerCat = 11; extraSeconds = 25; }
       const effectiveSeconds = (state.settings.roundSeconds || 60) + extraSeconds;
 
-      // Scale pyramid size (6 = 1-2-3, 10 = 1-2-3-4, 15 = 1-2-3-4-5) so every player gets enough turns
+      // Scale pyramid size: in K.O.-Modus keep pyramids compact & EXACTLY divisible by active teams so every team plays equal turns!
+      const ko = ensureKoState();
+      const teamCount = Math.max(2, teamsToMeasure.length);
       let totalFields = 6;
       const pref = state.settings.pyramidSize;
-      if (pref === 6 || pref === 10 || pref === 15 || pref === "6" || pref === "10" || pref === "15") {
+      if ([6, 8, 10, 15, "6", "8", "10", "15"].includes(pref)) {
         totalFields = Number(pref);
+      } else if (ko.enabled) {
+        // 5 teams -> 10 (2 turns each), 4 teams -> 8 (2 turns each), 3 teams -> 6 (2 turns each), 2 teams Finale -> 6 (3 turns each)
+        if (teamCount >= 5) totalFields = 10;
+        else if (teamCount === 4) totalFields = 8;
+        else totalFields = 6;
       } else {
-        if (teamsToMeasure.length >= 4 || totalPlayers >= 10) totalFields = 15;
-        else if (teamsToMeasure.length === 3 || totalPlayers >= 6) totalFields = 10;
+        if (teamCount >= 4 || totalPlayers >= 10) totalFields = 10;
         else totalFields = 6;
       }
-      const rowCounts = totalFields === 15 ? [1, 2, 3, 4, 5] : (totalFields === 10 ? [1, 2, 3, 4] : [1, 2, 3]);
-      return { totalFields, rowCounts, termsPerCat, effectiveSeconds, maxTeamSize, totalPlayers };
+      const rowCounts = totalFields === 15
+        ? [1, 2, 3, 4, 5]
+        : (totalFields === 10
+          ? [1, 2, 3, 4]
+          : (totalFields === 8 ? [1, 3, 4] : [1, 2, 3]));
+      const maxCols = Math.max(...rowCounts);
+      const turnsPerTeam = Math.max(1, Math.floor(totalFields / teamCount));
+      return { totalFields, rowCounts, maxCols, turnsPerTeam, termsPerCat, effectiveSeconds, maxTeamSize, totalPlayers };
     }
 
     function setTeamCount(targetCount) {
@@ -2973,7 +3033,8 @@
       };
 
       let cTop = 1, cMid = 2, cBase = 3;
-      if (totalFields === 10) { cTop = 2; cMid = 4; cBase = 4; }
+      if (totalFields === 8) { cTop = 1; cMid = 3; cBase = 4; }
+      else if (totalFields === 10) { cTop = 2; cMid = 4; cBase = 4; }
       else if (totalFields === 15) { cTop = 3; cMid = 6; cBase = 6; }
 
       // In K.O.-Modus each new pyramid escalates difficulty (Stage 1 -> 2 -> 3 -> Finale)
@@ -3086,6 +3147,7 @@
       document.body.classList.toggle("theme-light", isLight);
       const themeMeta = document.querySelector('meta[name="theme-color"]');
       if (themeMeta) themeMeta.setAttribute("content", isLight ? "#f6f2ea" : "#161513");
+      document.body.classList.toggle("is-host", state.role === "host");
       document.body.classList.toggle("is-player", state.role === "player");
       document.body.classList.toggle("is-admin", state.role === "admin");
       document.body.classList.toggle("tv-display-only", state.role === "host" && !!state.tvDisplayOnly);
@@ -3331,7 +3393,7 @@
           <div class="section-header">
             <div>
               <h2 class="section-title">${ICONS.sliders} Balance, Pyramide &amp; Modus</h2>
-              <div class="muted">Aktuelle Balance: <strong class="mono-num" style="color:var(--text);font-weight:500;">${bal.totalFields} Pyramiden-Felder</strong> (${bal.rowCounts.join("-")}) · <strong class="mono-num" style="color:var(--text);font-weight:500;">${bal.termsPerCat} Begriffe/Kategorie</strong> · <strong class="mono-num" style="color:var(--text);font-weight:500;">${bal.effectiveSeconds} s</strong></div>
+              <div class="muted">Aktuelle Balance: <strong class="mono-num" style="color:var(--text);font-weight:500;">${bal.totalFields} Pyramiden-Felder</strong> (${bal.rowCounts.join("-")}${ensureKoState().enabled ? ` · exakt ${bal.turnsPerTeam} Züge/Team` : ""}) · <strong class="mono-num" style="color:var(--text);font-weight:500;">${bal.termsPerCat} Begriffe/Kategorie</strong> · <strong class="mono-num" style="color:var(--text);font-weight:500;">${bal.effectiveSeconds} s</strong></div>
             </div>
             <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
               <span class="meta-tag mono-num">${adultTotal} Erw. · ${kidsTotal} Kinder-Kategorien</span>
@@ -3363,8 +3425,8 @@
           <div class="settings-grid">
             <div>
               <label class="field-label">Pyramiden-Größe</label>
-              <div class="segmented" style="grid-template-columns:repeat(4, 1fr);">
-                ${[["auto","Auto"],[6,"6"],[10,"10"],[15,"15"]].map(([val, lbl]) => `<button type="button" class="seg-btn mono-num ${String(state.settings.pyramidSize || "auto") === String(val) ? "active" : ""}" data-pyr-size="${val}">${lbl}</button>`).join("")}
+              <div class="segmented" style="grid-template-columns:repeat(5, 1fr);">
+                ${[["auto","Auto"],[6,"6"],[8,"8"],[10,"10"],[15,"15"]].map(([val, lbl]) => `<button type="button" class="seg-btn mono-num ${String(state.settings.pyramidSize || "auto") === String(val) ? "active" : ""}" data-pyr-size="${val}">${lbl}</button>`).join("")}
               </div>
             </div>
             <div>
@@ -3584,6 +3646,7 @@
       const elimIds = koInfo && koInfo.enabled ? (koInfo.eliminatedTeamIds || []) : [];
       const activeCount = teamsList.filter(t => !elimIds.includes(t.id)).length;
       const bonusId = (koInfo && koInfo.enabled && activeCount > 2) ? koInfo.bonusTeamId : null;
+      const koBal = (koInfo && koInfo.enabled && state.role === "host") ? getBalancedParams() : null;
       return `
         <div class="scoreboard" style="--team-cols:${teamsList.length};">
           ${teamsList.map((t, idx) => {
@@ -3593,6 +3656,7 @@
             const canClick = selectable && !active && !elim;
             const tag = canClick ? "button" : "div";
             const attrs = canClick ? `type="button" data-select-team="${idx}"` : "";
+            const turnTxt = koBal ? `${t.turns}/${koBal.turnsPerTeam} Rd.` : `${t.turns} Rd.`;
             return `
               <${tag} class="score-pill ${active ? "active" : ""} ${elim ? "eliminated" : ""}" ${attrs}>
                 <div class="score-pill-top">
@@ -3603,7 +3667,7 @@
                   <div class="score-points">${t.score}</div>
                   <div class="score-meta">
                     <span class="status-dot" style="background:${levelDotColor(t.level)}"></span>
-                    <span>${levelLabel(t.level)} · <span class="mono-num">${t.turns} Rd.</span>${active && hasBonus ? ` · <strong style="color:var(--pine);">+5 s</strong>` : ""}</span>
+                    <span>${levelLabel(t.level)} · <span class="mono-num">${turnTxt}</span>${active && hasBonus ? ` · <strong style="color:var(--pine);">+5 s</strong>` : ""}</span>
                   </div>
                 </div>
               </${tag}>
@@ -3685,13 +3749,13 @@
           </div>
         </div>
 
-        <section class="panel" style="flex:1; display:flex; flex-direction:column; justify-content:center;">
-          <div class="section-header" style="margin-bottom:10px;">
-            <h2 class="section-title">${ko.enabled ? `${esc(koDiff.short)} (${bal.totalFields} Felder)` : `Pyramide (${bal.totalFields} Felder)`}</h2>
+        <section class="panel pyramid-panel" style="flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; overflow:hidden;">
+          <div class="section-header" style="margin-bottom:8px;">
+            <h2 class="section-title">${ko.enabled ? `${esc(koDiff.short)} (${bal.totalFields} Felder · ${bal.turnsPerTeam} Züge/Team)` : `Pyramide (${bal.totalFields} Felder)`}</h2>
             <span class="muted">${bal.termsPerCat} Begriffe · ${effectiveWithBonus} Sek${koBonusSec > 0 ? ` (inkl. +${koBonusSec} s Bonus)` : ""} · geheim für ${esc(roles.explainerName)}</span>
           </div>
           <div class="pyramid-scroll">
-            <div class="pyramid-wrap ${bal.totalFields >= 10 ? "compact-tiles" : ""}" data-rows="${bal.rowCounts.length}" style="--pyr-rows:${bal.rowCounts.length};">
+            <div class="pyramid-wrap ${bal.totalFields >= 8 ? "compact-tiles" : ""}" data-rows="${bal.rowCounts.length}" style="--pyr-rows:${bal.rowCounts.length}; --pyr-max-cols:${bal.maxCols};">
               ${pyramidRowsHtml}
             </div>
           </div>
@@ -4103,12 +4167,13 @@
         state.currentRound = null;
         state.lastEvent = null;
 
-        // Auto-evaluate K.O. pyramid if all tiles on the board are played
+        // Auto-evaluate K.O. pyramid as soon as EVERY active team played the exact equal number of turns for this pyramid
         const ko = ensureKoState();
-        const remAdult = (state.boards.adult || []).filter(c => !c.played).length;
-        const remKids = (state.boards.kids || []).filter(c => !c.played).length;
+        const balNow = getBalancedParams();
+        const activeTeamsNow = getActiveKoTeams();
+        const allEqualTurnsDone = activeTeamsNow.length > 0 && activeTeamsNow.every(t => t.turns >= balNow.turnsPerTeam);
         const allBoardPlayed = (state.boards[r.level] || []).filter(c => !c.played).length === 0;
-        if (ko.enabled && allBoardPlayed && getActiveKoTeams().every(t => t.turns > 0)) {
+        if (ko.enabled && (allEqualTurnsDone || (allBoardPlayed && activeTeamsNow.every(t => t.turns > 0)))) {
           evaluateKoPyramid();
           return;
         }
@@ -5381,7 +5446,7 @@
               <div>
                 <div class="field-label">Pyramide</div>
                 <div class="segmented">
-                  ${[["auto","Auto"],[6,"6"],[10,"10"],[15,"15"]].map(([v, l]) => `<button type="button" class="seg-btn mono-num ${String(hs.settings?.pyramidSize || "auto") === String(v) ? "active" : ""}" data-adm-pyr="${v}" style="padding:6px 4px; font-size:0.78rem;">${l}</button>`).join("")}
+                  ${[["auto","Auto"],[6,"6"],[8,"8"],[10,"10"],[15,"15"]].map(([v, l]) => `<button type="button" class="seg-btn mono-num ${String(hs.settings?.pyramidSize || "auto") === String(v) ? "active" : ""}" data-adm-pyr="${v}" style="padding:6px 4px; font-size:0.78rem;">${l}</button>`).join("")}
                 </div>
               </div>
               <div>
