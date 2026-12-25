@@ -1399,7 +1399,7 @@
         this.peerConns.clear();
         this.peerPlayers.clear();
         try {
-          const peer = new window.Peer("pyramide-weihnachten-" + this.roomCode, { config: this.iceConfig });
+          const peer = new window.Peer("pyramide-weihnachten-" + this.roomCode, { pingInterval: 10000, config: this.iceConfig });
           this.peer = peer;
           peer.on("open", () => {
             this.peerReady = true;
@@ -1410,7 +1410,11 @@
             if (state.screen === "setup" || state.screen === "board" || state.screen === "pre_round") render();
           });
           peer.on("disconnected", () => {
-            try { peer.reconnect(); } catch (e) {}
+            setTimeout(() => {
+              if (this.peer === peer && !peer.destroyed && peer.disconnected) {
+                try { peer.reconnect(); } catch (e) {}
+              }
+            }, 800);
           });
           peer.on("error", err => {
             const errType = err?.type || "error";
@@ -1422,10 +1426,19 @@
               this.initPeerHost(attempt + 1);
               return;
             }
+            // Keep existing WebRTC connections alive on transient PeerJS signaling drops
+            if ((errType === "network" || errType === "disconnected" || errType === "socket-closed") && this.peerConns.size > 0 && !peer.destroyed) {
+              setTimeout(() => {
+                if (this.peer === peer && !peer.destroyed && peer.disconnected) {
+                  try { peer.reconnect(); } catch (e) {}
+                }
+              }, 2000);
+              return;
+            }
             this.peerReady = false;
             this.peerError = errType;
             if (state.screen === "setup") render();
-            if ((errType === "network" || errType === "server-error" || errType === "socket-error") && attempt < 3) {
+            if ((errType === "network" || errType === "server-error" || errType === "socket-error" || errType === "socket-closed") && attempt < 5) {
               setTimeout(() => {
                 if (state.role === "host" && this.roomCode) this.initPeerHost(attempt + 1);
               }, 2500);
@@ -1844,24 +1857,24 @@
         return new Promise(resolve => {
           let settled = false;
           let explicitlyClosed = false;
+          let gotReply = false;
           const finish = (val) => { if (!settled) { settled = true; resolve(val); } };
           try {
             if (this.peer) { try { this.peer.destroy(); } catch (e) {} }
-            const peer = new window.Peer({ config: HostNet.iceConfig });
+            const peer = new window.Peer({ pingInterval: 10000, config: HostNet.iceConfig });
             this.peer = peer;
             const timer = setTimeout(() => {
-              if (attempt < 1 && playerSession.roomCode) {
+              if (attempt < 2 && playerSession.roomCode) {
                 finish(this.joinViaPeer(attempt + 1));
                 return;
               }
-              playerSession.error = "Raum-Code nicht erreichbar. Prüfe den Code auf dem iPad.";
+              playerSession.error = "Raum-Code nicht erreichbar. Prüfe Code & WLAN.";
               render();
               finish(false);
             }, 7000);
             peer.on("open", () => {
               const conn = peer.connect("pyramide-weihnachten-" + playerSession.roomCode, { reliable: true });
               this.conn = conn;
-              let gotReply = false;
               conn.on("open", () => {
                 sendJoin();
                 setTimeout(() => { if (!gotReply && conn.open) sendJoin(); }, 750);
@@ -1887,7 +1900,6 @@
               });
               conn.on("close", () => {
                 if (explicitlyClosed || playerSession.step === "code") return;
-                // Reconnect silently if phone screen briefly locked on Wi-Fi
                 setTimeout(() => {
                   if (!explicitlyClosed && state.role === "player" && playerSession.step !== "code" && playerSession.roomCode) {
                     this.joinViaPeer(0);
@@ -1896,15 +1908,24 @@
               });
             });
             peer.on("error", err => {
-              clearTimeout(timer);
               const errType = err?.type || "unbekannt";
-              if (errType === "peer-unavailable" && attempt < 2 && playerSession.roomCode) {
+              // Ignore signaling socket drops once WebRTC P2P DataChannel is already established
+              if ((gotReply || (this.conn && this.conn.open)) && (errType === "network" || errType === "disconnected" || errType === "socket-closed")) {
+                return;
+              }
+              clearTimeout(timer);
+              const retryable = errType === "peer-unavailable" || errType === "network" || errType === "socket-error" || errType === "socket-closed" || errType === "server-error";
+              if (retryable && attempt < 3 && playerSession.roomCode) {
                 setTimeout(() => finish(this.joinViaPeer(attempt + 1)), 1200);
                 return;
               }
-              playerSession.error = errType === "peer-unavailable"
-                ? `Raum ${playerSession.roomCode} nicht gefunden (prüfe Code & grünen Status am Host).`
-                : `Verbindungsfehler (${errType}).`;
+              if (errType === "peer-unavailable") {
+                playerSession.error = `Raum ${playerSession.roomCode} nicht gefunden (prüfe Code & grünen Status am Host).`;
+              } else if (errType === "network" || errType === "socket-error" || errType === "socket-closed") {
+                playerSession.error = `Netzwerkfehler (${errType}) – gleiches WLAN nutzen und VPN/Private Relay/Adblocker testen.`;
+              } else {
+                playerSession.error = `Verbindungsfehler (${errType}).`;
+              }
               render();
               finish(false);
             });
